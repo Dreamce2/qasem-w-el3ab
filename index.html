@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
         * {
@@ -28,24 +28,30 @@
             word-break: normal;
             overflow-wrap: break-word;
         }
-        :root {
-            --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
-            --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
-        }
-        html, body {
-            overflow-x: hidden;
+        html {
+            overflow-x: clip;
+            overflow-y: auto;
             width: 100%;
+            height: auto;
+            min-height: 100%;
             background-color: #0b1120;
             color-scheme: only dark;
             forced-color-adjust: none;
-            overscroll-behavior-y: contain;
+            overscroll-behavior-y: none;
+            -webkit-overflow-scrolling: touch;
         }
         body {
+            overflow-x: clip;
+            overflow-y: visible;
+            width: 100%;
+            height: auto;
+            min-height: 100%;
             background-color: #0b1120;
             color: #f8fafc;
             margin: 0;
             padding: 0;
-            touch-action: manipulation;
+            overscroll-behavior-y: none;
+            touch-action: pan-y;
         }
 
         /* Solid top safe-area strip so mobile status bar (clock, battery, signal) remains visible */
@@ -54,7 +60,7 @@
             top: 0;
             left: 0;
             right: 0;
-            height: var(--sat);
+            height: env(safe-area-inset-top, 0px);
             background-color: #0b1120;
             z-index: 95;
             pointer-events: none;
@@ -63,14 +69,15 @@
         .app-shell {
             min-height: 100vh;
             min-height: 100dvh;
+            height: auto;
             width: 100%;
             display: flex;
             flex-direction: column;
-            padding-top: max(2.5rem, calc(var(--sat) + 2rem));
-            padding-bottom: max(2rem, calc(var(--sab) + 1.5rem));
+            padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
+            padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
         }
         #toastContainer {
-            top: max(1.35rem, calc(var(--sat) + 0.75rem));
+            top: max(1.35rem, calc(env(safe-area-inset-top, 0px) + 1.05rem));
         }
 
         /* Smooth responsive buttons without creating stray stacking contexts that bleed into dropdowns */
@@ -131,7 +138,6 @@
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             color: #ffffff;
             border: 1px solid #34d399;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
         }
         .pro-card-bg {
             background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 48%), linear-gradient(180deg, #0b1120 0%, #131c31 50%, #0b1120 100%);
@@ -228,8 +234,8 @@
     <!-- Safe Area Status Bar Top Strip -->
     <div class="status-bar-safe-bg" aria-hidden="true"></div>
 
-    <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed left-1/2 -translate-x-1/2 z-[90] pointer-events-none flex flex-col items-center max-w-[92vw] px-2"></div>
+    <!-- Toast Notification Container (Always above modals & OLED Power Saver) -->
+    <div id="toastContainer" class="fixed left-1/2 -translate-x-1/2 z-[110] pointer-events-none flex flex-col items-center max-w-[92vw] px-2"></div>
 
     <div class="app-shell px-2.5">
         <div class="w-full max-w-md mx-auto space-y-2.5">
@@ -273,7 +279,7 @@
                 <h1 class="text-lg sm:text-xl font-black tracking-tight text-white whitespace-nowrap">قسّم والعب</h1>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="headerTimerBtn" onclick="openMatchTimerModal()" title="تايمر الماتش وعداد الأهداف" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
+                <button type="button" id="headerTimerBtn" onclick="openMatchTimerModal()" title="تايمر الماتش وعداد الأهداف" class="badge-stable px-2.5 py-1.5 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
                     <span id="headerTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="10" y1="2" x2="14" y2="2"/>
@@ -282,7 +288,7 @@
                     </svg>
                     <span id="headerTimerLabel" class="tabular-nums">الماتش</span>
                 </button>
-                <button type="button" onclick="clearAllPlayers(false)" title="مسح وإعادة ضبط" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
+                <button type="button" onclick="clearAllPlayers(false)" title="مسح وإعادة ضبط" class="badge-stable px-2.5 py-1.5 rounded-xl bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -320,7 +326,7 @@
         <section id="panel-single" class="glass-card p-2.5 space-y-2 border border-emerald-500/25">
             <div class="flex items-center gap-1.5">
                 <input type="text" id="playerNameInput" placeholder="اكتب اسم اللاعب..." onkeypress="if(event.key==='Enter') addSinglePlayer()" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
-                <button type="button" onclick="addSinglePlayer()" class="px-3.5 py-2 rounded-lg font-extrabold text-xs btn-active transition active:scale-[0.97] shadow-md shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
+                <button type="button" onclick="addSinglePlayer()" class="badge-stable px-3.5 py-2 rounded-lg font-extrabold text-xs btn-active transition active:scale-[0.97] shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="12" y1="5" x2="12" y2="19"/>
                         <line x1="5" y1="12" x2="19" y2="12"/>
@@ -450,16 +456,16 @@
             </div>
 
             <div id="playersListBody" class="p-2.5 space-y-2">
-                <!-- Quick Action Buttons: Saved Squad, Random Names, Clear List, Paste & Copy Names -->
+                <!-- Quick Action Buttons: Saved Squad, Random Names, Clear List, Paste & Copy Names (Compact Single Row) -->
                 <div class="flex items-center gap-1 pb-1.5 border-b border-slate-800/80">
                     <div class="grid grid-cols-3 gap-1 flex-1 min-w-0">
-                        <button type="button" onclick="openSavedSquadModal()" class="py-1.5 px-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+                        <button type="button" onclick="openSavedSquadModal()" class="badge-stable h-[34px] px-1 rounded-lg bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                             </svg>
                             <span>المحفوظين</span>
                         </button>
-                        <button type="button" onclick="openRandomNamesModal()" class="py-1.5 px-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/45 text-indigo-200 text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+                        <button type="button" onclick="openRandomNamesModal()" class="badge-stable h-[34px] px-1 rounded-lg bg-[#1e224a] border border-[#4b52a8] text-[#c7d2fe] text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="3" y="3" width="18" height="18" rx="3"/>
                                 <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
@@ -470,7 +476,7 @@
                             </svg>
                             <span>عشوائي</span>
                         </button>
-                        <button type="button" onclick="clearAllPlayers(true)" class="py-1.5 px-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+                        <button type="button" onclick="clearAllPlayers(true)" class="badge-stable h-[34px] px-1 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polyline points="3 6 5 6 21 6"/>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -480,23 +486,25 @@
                             <span>مسح القائمة</span>
                         </button>
                     </div>
-                    <button type="button" onclick="pasteRosterNames()" title="لصق أسماء من الحافظة" aria-label="لصق أسماء من الحافظة" class="w-7 h-[30px] shrink-0 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/45 text-sky-200 flex items-center justify-center transition active:scale-95">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <button type="button" onclick="pasteRosterNames()" title="لصق أسماء من الحافظة" aria-label="لصق أسماء من الحافظة" class="badge-stable w-9 sm:w-10 h-[34px] shrink-0 rounded-lg bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
+                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
                             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
                             <path d="M12 11v6"/>
                             <path d="m9 14 3 3 3-3"/>
                         </svg>
+                        <span class="text-[8.5px] font-black leading-none">لصق</span>
                     </button>
-                    <button type="button" onclick="copyRosterNames()" title="نسخ أسماء اللاعبين" aria-label="نسخ أسماء اللاعبين" class="w-7 h-[30px] shrink-0 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 flex items-center justify-center transition active:scale-95">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <button type="button" onclick="copyRosterNames()" title="نسخ أسماء اللاعبين" aria-label="نسخ أسماء اللاعبين" class="badge-stable w-9 sm:w-10 h-[34px] shrink-0 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
+                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                         </svg>
+                        <span class="text-[8.5px] font-black leading-none">نسخ</span>
                     </button>
                 </div>
 
-                <div id="playersContainer" class="scroll-isolated space-y-1 max-h-56 overflow-y-auto overscroll-contain pr-0.5">
+                <div id="playersContainer" class="space-y-1 max-h-56 overflow-y-auto pr-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-y;">
                     <p class="text-center text-xs text-slate-500 py-5">لا يوجد لاعبين .. قم بإضافة لاعبين</p>
                 </div>
             </div>
@@ -550,14 +558,14 @@
 
                     <!-- Side-by-Side Calm Action Buttons -->
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="addConstraint('link')" class="py-2 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                        <button type="button" onclick="addConstraint('link')" class="badge-stable py-2 px-2 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                             </svg>
                             <span>يلعبوا معاً</span>
                         </button>
-                        <button type="button" onclick="addConstraint('avoid')" class="py-2 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                        <button type="button" onclick="addConstraint('avoid')" class="badge-stable py-2 px-2 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9"/>
                                 <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
@@ -595,7 +603,7 @@
                 <!-- Row 1: Team Count + Single Draw -->
                 <div class="grid grid-cols-12 gap-1.5">
                     <!-- 1. Team Count Rectangular Bar -->
-                    <div class="col-span-7 h-9 px-2 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-between gap-1 select-none">
+                    <div class="badge-stable col-span-7 h-9 px-2 rounded-lg bg-[#0e2940] border border-[#1f628c] flex items-center justify-between gap-1 select-none">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <svg class="w-3.5 h-3.5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="3" y="3" width="7" height="7" rx="1.5"/>
@@ -605,19 +613,19 @@
                             </svg>
                             <span class="text-[11px] font-extrabold text-sky-100 truncate">عدد الفرق</span>
                         </div>
-                        <div dir="ltr" class="flex items-center gap-0.5 bg-slate-950/90 p-0.5 rounded-md border border-sky-500/35 shrink-0">
-                            <button type="button" id="btnDecTeam" onclick="changeTeamCount(-1)" aria-label="تقليل عدد الفرق" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-sky-300 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
+                        <div dir="ltr" class="flex items-center gap-0.5 bg-slate-950/90 p-0.5 rounded-md border border-[#1f628c] shrink-0">
+                            <button type="button" id="btnDecTeam" onclick="changeTeamCount(-1)" aria-label="تقليل عدد الفرق" class="w-5 h-5 rounded bg-slate-800 active:scale-95 border border-slate-700 text-sky-300 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
                                 −
                             </button>
                             <span id="teamCountDisplay" class="w-6 text-center text-xs font-black text-white tabular-nums">3</span>
-                            <button type="button" id="btnIncTeam" onclick="changeTeamCount(1)" aria-label="زيادة عدد الفرق" class="w-5 h-5 rounded bg-sky-500/25 hover:bg-sky-500/35 active:scale-95 border border-sky-500/45 text-sky-200 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
+                            <button type="button" id="btnIncTeam" onclick="changeTeamCount(1)" aria-label="زيادة عدد الفرق" class="badge-stable w-5 h-5 rounded bg-[#143d5e] active:scale-95 border border-[#2b7db0] text-sky-200 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
                                 +
                             </button>
                         </div>
                     </div>
 
                     <!-- 2. Single Draw Rectangular Button -->
-                    <button type="button" id="btnDrawOnce" onclick="generateTeams()" class="col-span-5 h-9 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-sm disabled:opacity-50">
+                    <button type="button" id="btnDrawOnce" onclick="generateTeams()" class="badge-stable col-span-5 h-9 px-2 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] disabled:opacity-50">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="16 3 21 3 21 8"/>
                             <line x1="4" y1="20" x2="21" y2="3"/>
@@ -632,30 +640,30 @@
                 <!-- Row 2: Multi Draw + Clear Divisions -->
                 <div class="grid grid-cols-12 gap-1.5">
                     <!-- 3. Multi Draw Rectangular Bar with Embedded Counter -->
-                    <div class="col-span-7 h-9 px-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/45 flex items-center justify-between gap-1 shadow-sm transition select-none">
-                        <button type="button" id="btnDrawMulti" onclick="generateTeamsMultiple()" class="flex-1 h-full text-indigo-200 font-extrabold text-[11px] flex items-center justify-start gap-1.5 active:scale-[0.98] transition disabled:opacity-50 min-w-0">
+                    <div class="badge-stable col-span-7 h-9 px-2 rounded-lg bg-[#1e224a] border border-[#4b52a8] flex items-center justify-between gap-1 transition select-none">
+                        <button type="button" id="btnDrawMulti" onclick="generateTeamsMultiple()" class="flex-1 h-full text-[#c7d2fe] font-extrabold text-[11px] flex items-center justify-start gap-1.5 active:scale-[0.98] transition disabled:opacity-50 min-w-0">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polygon points="12 2 2 7 12 12 22 7 12 2"/>
                                 <polyline points="2 12 12 17 22 12"/>
                                 <polyline points="2 17 12 22 22 17"/>
                             </svg>
-                            <span id="btnDrawMultiText" class="truncate">قسم أكتر</span>
+                            <span id="btnDrawMultiText" class="truncate">قسّم أكتر</span>
                         </button>
 
                         <!-- Compact Inline Counter: Stepper Only (No Manual Typing) -->
-                        <div dir="ltr" onclick="event.stopPropagation()" class="flex items-center gap-0.5 bg-slate-950/90 p-0.5 rounded-md border border-indigo-400/35 shrink-0">
-                            <button type="button" id="btnDecMulti" onclick="changeMultiDrawCount(-1)" aria-label="تقليل عدد المرات" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-indigo-300 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
+                        <div dir="ltr" onclick="event.stopPropagation()" class="flex items-center gap-0.5 bg-slate-950/90 p-0.5 rounded-md border border-[#4b52a8] shrink-0">
+                            <button type="button" id="btnDecMulti" onclick="changeMultiDrawCount(-1)" aria-label="تقليل عدد المرات" class="w-5 h-5 rounded bg-slate-800 active:scale-95 border border-slate-700 text-indigo-300 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
                                 −
                             </button>
                             <span id="multiDrawCountDisplay" class="w-6 text-center text-xs font-black text-white tabular-nums select-none">3</span>
-                            <button type="button" id="btnIncMulti" onclick="changeMultiDrawCount(1)" aria-label="زيادة عدد المرات" class="w-5 h-5 rounded bg-indigo-500/25 hover:bg-indigo-500/40 active:scale-95 border border-indigo-400/45 text-indigo-200 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
+                            <button type="button" id="btnIncMulti" onclick="changeMultiDrawCount(1)" aria-label="زيادة عدد المرات" class="badge-stable w-5 h-5 rounded bg-[#2c326e] active:scale-95 border border-[#5c65c4] text-indigo-200 font-black text-xs flex items-center justify-center transition disabled:opacity-35 disabled:pointer-events-none">
                                 +
                             </button>
                         </div>
                     </div>
 
                     <!-- 4. Clear Divisions Rectangular Button -->
-                    <button type="button" id="btnClearDraw" onclick="clearGeneratedTeams()" class="col-span-5 h-9 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] disabled:opacity-50">
+                    <button type="button" id="btnClearDraw" onclick="clearGeneratedTeams()" class="badge-stable col-span-5 h-9 px-2 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] disabled:opacity-50">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
                             <path d="M22 21H7"/>
@@ -853,8 +861,8 @@
         </div>
     </div>
 
-    <!-- Custom In-App Alert / Confirm Modal -->
-    <div id="customModal" onclick="if(event.target===this){ this.classList.add('hidden'); this.classList.remove('flex'); }" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-50 p-3">
+    <!-- Custom In-App Alert / Confirm Modal (Above Match Manager & OLED Overlay) -->
+    <div id="customModal" onclick="if(event.target===this){ this.classList.add('hidden'); this.classList.remove('flex'); }" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-[105] p-3">
         <div class="bg-slate-900 border border-slate-700 rounded-xl p-3.5 max-w-sm w-full space-y-2.5 shadow-2xl text-center">
             <div id="modalIcon" class="w-10 h-10 mx-auto rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1077,7 +1085,7 @@
 
     <!-- Match Timer, Scoreboard & Toss Modal -->
     <div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-50 p-3">
-        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3.5 max-w-sm w-full h-[555px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3 max-w-sm w-full h-[575px] max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <!-- Header -->
             <div class="flex items-center justify-between pb-2 border-b border-slate-800/90 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -1120,7 +1128,7 @@
             </div>
 
             <!-- Segmented Tabs: Timer & Scoreboard | Toss (Who Starts + Coin Flip) -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 mt-2.5 rounded-xl bg-slate-950/85 border border-slate-800 shrink-0">
+            <div class="grid grid-cols-2 gap-1.5 p-1 mt-2 rounded-xl bg-slate-950/85 border border-slate-800 shrink-0">
                 <button type="button" id="matchTabBtn-timer" onclick="switchMatchModalTab('timer')" class="py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="10" y1="2" x2="14" y2="2"/>
@@ -1140,23 +1148,23 @@
             </div>
 
             <!-- Fixed-Height Scrollable Tab Body (Prevents Modal Resizing) -->
-            <div class="flex-1 overflow-y-auto mt-2.5 pr-0.5 space-y-2.5">
+            <div class="flex-1 overflow-y-auto mt-2 pr-0.5 space-y-2">
             <!-- Tab 1: Timer & Scoreboard -->
-            <div id="matchTab-timer" class="space-y-2.5">
+            <div id="matchTab-timer" class="space-y-2">
             <!-- Countdown Clock Box -->
-            <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3 space-y-2.5 text-center">
-                <div class="flex items-center justify-between gap-2 py-1">
+            <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-2 text-center">
+                <div class="flex items-center justify-between gap-2 py-0.5">
                     <!-- Right Arrow: Increase Time (+1 min) -->
-                    <button type="button" onclick="adjustTimerMinutes(1)" title="زيادة دقيقة" aria-label="زيادة دقيقة" class="w-10 h-10 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 flex items-center justify-center transition active:scale-90 shrink-0">
+                    <button type="button" onclick="adjustTimerMinutes(1)" title="زيادة دقيقة" aria-label="زيادة دقيقة" class="w-9 h-9 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 flex items-center justify-center transition active:scale-90 shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="9 6 15 12 9 18"></polyline>
                         </svg>
                     </button>
 
-                    <div id="timerDisplay" class="text-5xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center">15:00</div>
+                    <div id="timerDisplay" class="text-[42px] sm:text-5xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center">15:00</div>
 
                     <!-- Left Arrow: Decrease Time (-1 min) -->
-                    <button type="button" onclick="adjustTimerMinutes(-1)" title="تقليل دقيقة" aria-label="تقليل دقيقة" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition active:scale-90 shrink-0">
+                    <button type="button" onclick="adjustTimerMinutes(-1)" title="تقليل دقيقة" aria-label="تقليل دقيقة" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition active:scale-90 shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="15 6 9 12 15 18"></polyline>
                         </svg>
@@ -1169,47 +1177,50 @@
                 </div>
 
                 <!-- Quick Duration Presets (5 / 10 / 15 min) -->
-                <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-                    <button type="button" onclick="setTimerPreset(5)" id="preset-5" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95">5 د</button>
-                    <button type="button" onclick="setTimerPreset(10)" id="preset-10" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95">10 د</button>
-                    <button type="button" onclick="setTimerPreset(15)" id="preset-15" class="py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition active:scale-95">15 د</button>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="setTimerPreset(5)" id="preset-5" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95">5 د</button>
+                    <button type="button" onclick="setTimerPreset(10)" id="preset-10" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95">10 د</button>
+                    <button type="button" onclick="setTimerPreset(15)" id="preset-15" class="py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition active:scale-95">15 د</button>
                 </div>
 
-                <!-- Target Goals to Win Control -->
-                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <span class="text-[11px] font-extrabold text-slate-300 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <circle cx="12" cy="12" r="5"/>
-                            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
-                        </svg>
-                        <span>أهداف الفوز</span>
-                    </span>
-                    <div dir="ltr" class="flex items-center gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-700/80">
-                        <button type="button" id="btnDecTargetGoals" onclick="changeTargetGoals(-1)" aria-label="تقليل أهداف الفوز" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35">−</button>
-                        <span id="targetGoalsDisplay" dir="rtl" class="min-w-[54px] px-1 text-center text-[11px] font-black text-amber-200 tabular-nums select-none">3 أهداف</span>
-                        <button type="button" id="btnIncTargetGoals" onclick="changeTargetGoals(1)" aria-label="زيادة أهداف الفوز" class="w-6 h-6 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35">+</button>
+                <!-- Compact Side-by-Side Row: Target Goals + Match Power Saver (Fits Without Scrolling) -->
+                <div class="grid grid-cols-2 gap-1.5">
+                    <!-- Target Goals to Win Control -->
+                    <div class="flex flex-col justify-between gap-1 px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-[10px] font-extrabold text-slate-300 flex items-center justify-center gap-1">
+                            <svg class="w-3 h-3 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <circle cx="12" cy="12" r="5"/>
+                                <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span>أهداف الفوز</span>
+                        </span>
+                        <div dir="ltr" class="flex items-center justify-between gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-700/80">
+                            <button type="button" id="btnDecTargetGoals" onclick="changeTargetGoals(-1)" aria-label="تقليل أهداف الفوز" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35 shrink-0">−</button>
+                            <span id="targetGoalsDisplay" dir="rtl" class="flex-1 text-center text-[10.5px] font-black text-amber-200 tabular-nums select-none whitespace-nowrap">3 أهداف</span>
+                            <button type="button" id="btnIncTargetGoals" onclick="changeTargetGoals(1)" aria-label="زيادة أهداف الفوز" class="w-6 h-6 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35 shrink-0">+</button>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Match Power Saver Control (Manual or Auto on Match Start) -->
-                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <span class="text-[11px] font-extrabold text-slate-300 flex items-center gap-1.5 min-w-0">
-                        <svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
-                            <line x1="22" y1="11" x2="22" y2="13"/>
-                            <path d="M9 10l-1.5 2H11l-1.5 2"/>
-                        </svg>
-                        <span class="truncate">توفير الطاقة</span>
-                    </span>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="btnPowerSaverAuto" onclick="togglePowerSaverAuto()" title="تشغيل تلقائي عند بدء الماتش" class="h-6 px-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-extrabold transition active:scale-95">تلقائي</button>
-                        <button type="button" onclick="enterPowerSaverMode()" title="تشغيل وضع توفير الطاقة الآن" class="h-6 px-2.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 text-[10px] font-black transition active:scale-95">تشغيل</button>
+                    <!-- Match Power Saver Control (Manual or Auto on Match Start/Resume) -->
+                    <div class="flex flex-col justify-between gap-1 px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-[10px] font-extrabold text-slate-300 flex items-center justify-center gap-1">
+                            <svg class="w-3 h-3 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
+                                <line x1="22" y1="11" x2="22" y2="13"/>
+                                <path d="M9 10l-1.5 2H11l-1.5 2"/>
+                            </svg>
+                            <span>توفير الطاقة</span>
+                        </span>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button type="button" id="btnPowerSaverAuto" onclick="togglePowerSaverAuto()" title="تشغيل تلقائي عند بدء أو استكمال الماتش" class="h-7 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-extrabold whitespace-nowrap transition active:scale-95">تلقائي</button>
+                            <button type="button" onclick="enterPowerSaverMode()" title="تشغيل وضع توفير الطاقة الآن" class="h-7 px-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 text-[10px] font-black whitespace-nowrap transition active:scale-95">تشغيل</button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Play / Pause / Reset -->
-                <div class="grid grid-cols-12 gap-2 pt-0.5">
+                <div class="grid grid-cols-12 gap-2">
                     <button type="button" id="timerStartPauseBtn" onclick="toggleMatchTimer()" class="col-span-8 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-md">
                         <span id="timerStartPauseIcon" class="flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -1227,21 +1238,21 @@
             </div>
 
             <!-- Live Scoreboard -->
-            <div class="rounded-2xl bg-slate-950/75 border border-slate-800 p-2.5 space-y-2">
-                <div class="flex items-center justify-between px-1">
-                    <span class="text-[11px] font-black text-slate-300 flex items-center gap-1">
+            <div class="rounded-2xl bg-slate-950/75 border border-slate-800 p-2 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <span class="text-[11px] font-black text-slate-300 flex items-center gap-1 min-w-0">
                         <svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/>
                             <polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/>
                             <path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/>
                         </svg>
-                        <span>عداد الأهداف <span class="text-[10px] font-bold text-slate-500">(اضغط على الرقم للزيادة)</span></span>
+                        <span class="truncate">عداد الأهداف <span class="text-[9.5px] font-bold text-slate-500">(اضغط للزيادة)</span></span>
                     </span>
-                    <button type="button" onclick="resetMatchScores()" class="text-[10px] font-extrabold text-rose-200 hover:text-white px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 transition active:scale-95">تصفير الأهداف</button>
+                    <button type="button" onclick="resetMatchScores()" class="text-[10px] font-extrabold text-rose-200 hover:text-white px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 whitespace-nowrap shrink-0 transition active:scale-95">تصفير الأهداف</button>
                 </div>
 
                 <!-- Target Goals Winner Announcement Banner -->
-                <div id="matchWinnerBanner" class="hidden items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">
+                <div id="matchWinnerBanner" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">
                     <div class="flex items-center gap-1.5 min-w-0">
                         <svg class="w-4 h-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
@@ -1266,16 +1277,16 @@
 
                     <div class="grid grid-cols-2">
                         <!-- Team A Side -->
-                        <div class="p-2.5 pl-4 flex flex-col items-center gap-1.5">
+                        <div class="p-2 pl-4 flex flex-col items-center gap-1">
                             <div class="w-full flex flex-col items-center">
-                                <input type="text" id="scoreTeamAName" value="الفريق الأول" maxlength="20" oninput="onScoreTeamNameInput('A', this.value)" onblur="onScoreTeamNameBlur('A', this)" aria-label="اسم الفريق الأول" class="w-full bg-transparent hover:bg-emerald-500/10 focus:bg-slate-900/90 border-b border-transparent focus:border-emerald-400/70 rounded-t-md px-1 py-0.5 text-sm font-black text-emerald-300 text-center focus:outline-none transition" />
-                                <span id="scoreTeamASub" class="hidden text-[10px] font-bold text-slate-400 truncate max-w-full leading-tight"></span>
+                                <input type="text" id="scoreTeamAName" value="الفريق الأول" maxlength="20" oninput="onScoreTeamNameInput('A', this.value)" onblur="onScoreTeamNameBlur('A', this)" aria-label="اسم الفريق الأول" class="w-full bg-transparent hover:bg-emerald-500/10 focus:bg-slate-900/90 border-b border-transparent focus:border-emerald-400/70 rounded-t-md px-1 py-0.5 text-xs sm:text-sm font-black text-emerald-300 text-center focus:outline-none transition" />
+                                <span id="scoreTeamASub" class="hidden text-[9.5px] font-bold text-slate-400 truncate max-w-full leading-tight"></span>
                             </div>
 
                             <div class="w-full rounded-xl bg-emerald-500/15 border border-emerald-500/35 overflow-hidden flex flex-col">
-                                <button type="button" onclick="changeMatchScore('A', 1)" title="اضغط لإضافة هدف" class="relative w-full py-2 hover:bg-emerald-500/25 flex items-center justify-center transition active:scale-95 select-none">
-                                    <span id="scoreTeamAVal" class="text-4xl font-black text-white tabular-nums leading-none">0</span>
-                                    <span class="absolute top-1.5 left-2 text-[10px] font-black text-emerald-400/75">+</span>
+                                <button type="button" onclick="changeMatchScore('A', 1)" title="اضغط لإضافة هدف" class="relative w-full py-1.5 hover:bg-emerald-500/25 flex items-center justify-center transition active:scale-95 select-none">
+                                    <span id="scoreTeamAVal" class="text-3xl sm:text-4xl font-black text-white tabular-nums leading-none">0</span>
+                                    <span class="absolute top-1 left-2 text-[10px] font-black text-emerald-400/75">+</span>
                                 </button>
                                 <button type="button" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="w-full h-6 bg-slate-950/60 hover:bg-slate-950/85 border-t border-emerald-500/25 text-slate-300 hover:text-rose-300 flex items-center justify-center transition active:bg-slate-950">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
@@ -1286,16 +1297,16 @@
                         </div>
 
                         <!-- Team B Side -->
-                        <div class="p-2.5 pr-4 flex flex-col items-center gap-1.5">
+                        <div class="p-2 pr-4 flex flex-col items-center gap-1">
                             <div class="w-full flex flex-col items-center">
-                                <input type="text" id="scoreTeamBName" value="الفريق الثاني" maxlength="20" oninput="onScoreTeamNameInput('B', this.value)" onblur="onScoreTeamNameBlur('B', this)" aria-label="اسم الفريق الثاني" class="w-full bg-transparent hover:bg-sky-500/10 focus:bg-slate-900/90 border-b border-transparent focus:border-sky-400/70 rounded-t-md px-1 py-0.5 text-sm font-black text-sky-300 text-center focus:outline-none transition" />
-                                <span id="scoreTeamBSub" class="hidden text-[10px] font-bold text-slate-400 truncate max-w-full leading-tight"></span>
+                                <input type="text" id="scoreTeamBName" value="الفريق الثاني" maxlength="20" oninput="onScoreTeamNameInput('B', this.value)" onblur="onScoreTeamNameBlur('B', this)" aria-label="اسم الفريق الثاني" class="w-full bg-transparent hover:bg-sky-500/10 focus:bg-slate-900/90 border-b border-transparent focus:border-sky-400/70 rounded-t-md px-1 py-0.5 text-xs sm:text-sm font-black text-sky-300 text-center focus:outline-none transition" />
+                                <span id="scoreTeamBSub" class="hidden text-[9.5px] font-bold text-slate-400 truncate max-w-full leading-tight"></span>
                             </div>
 
                             <div class="w-full rounded-xl bg-sky-500/15 border border-sky-500/35 overflow-hidden flex flex-col">
-                                <button type="button" onclick="changeMatchScore('B', 1)" title="اضغط لإضافة هدف" class="relative w-full py-2 hover:bg-sky-500/25 flex items-center justify-center transition active:scale-95 select-none">
-                                    <span id="scoreTeamBVal" class="text-4xl font-black text-white tabular-nums leading-none">0</span>
-                                    <span class="absolute top-1.5 left-2 text-[10px] font-black text-sky-400/75">+</span>
+                                <button type="button" onclick="changeMatchScore('B', 1)" title="اضغط لإضافة هدف" class="relative w-full py-1.5 hover:bg-sky-500/25 flex items-center justify-center transition active:scale-95 select-none">
+                                    <span id="scoreTeamBVal" class="text-3xl sm:text-4xl font-black text-white tabular-nums leading-none">0</span>
+                                    <span class="absolute top-1 left-2 text-[10px] font-black text-sky-400/75">+</span>
                                 </button>
                                 <button type="button" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="w-full h-6 bg-slate-950/60 hover:bg-slate-950/85 border-t border-sky-500/25 text-slate-300 hover:text-rose-300 flex items-center justify-center transition active:bg-slate-950">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
@@ -1463,6 +1474,14 @@
                 </span>
                 <span id="powerSaverPlayPauseText">ابدأ الماتش</span>
             </button>
+            <button type="button" id="powerSaverNewMatchBtn" onclick="startNewMatch(true)" class="hidden flex-1 py-3 rounded-xl bg-black border border-emerald-800/90 text-[#86c7ac] font-black text-xs items-center justify-center gap-2 active:opacity-75">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                <span>ماتش جديد</span>
+            </button>
             <button type="button" onclick="playRefereeWhistle(false)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 11l18-5v12L3 14v-3z"/>
@@ -1485,9 +1504,6 @@
     let isResultsVisible = true;
     let isMultiDrawing = false;
     let isSingleDrawing = false;
-    let drawToken = 0;          // bumps to cancel an in-flight draw
-    let dataVersion = 0;        // bumps when players / rules / team count change
-    let forceMultiLayout = false;
     let multiDrawCount = 3;
     let allGeneratedDraws = [];
     let lastDrawMode = 'single'; // 'single' | 'multi'
@@ -1547,6 +1563,7 @@
     const SOUND_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
     const PLAY_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
     const PAUSE_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+    const NEW_MATCH_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
     const RULE_BULLET_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></svg>`;
 
     // Map notification/modal icon tokens to unified crisp outline SVG icons
@@ -1609,14 +1626,12 @@
         try {
             const tempArea = document.createElement('textarea');
             tempArea.value = text;
-            tempArea.setAttribute('readonly', '');
             tempArea.style.position = 'fixed';
             tempArea.style.opacity = '0';
             tempArea.style.pointerEvents = 'none';
             document.body.appendChild(tempArea);
             tempArea.focus();
             tempArea.select();
-            tempArea.setSelectionRange(0, text.length);
             const ok = document.execCommand('copy');
             document.body.removeChild(tempArea);
             return ok;
@@ -1626,35 +1641,26 @@
         }
     }
 
-    // Tries the legacy copy first, then the async Clipboard API as a fallback
-    async function copyTextReliable(text) {
-        let ok = copyTextSilently(text);
-        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
-            try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
-        }
-        return ok;
-    }
-
-    async function copyRosterNames() {
+    function copyRosterNames() {
         if (!players.length) {
             showToast('القائمة فارغة', '⚠️', 1600);
             return;
         }
         const text = players.map(p => p.name).join('\n');
-        if (await copyTextReliable(text)) {
+        if (copyTextSilently(text)) {
             showToast(`تم نسخ ${players.length} اسم`, '📋', 1600);
         } else {
             showToast('تعذر النسخ', '⚠️', 1800);
         }
     }
 
-    async function copySavedSquadNames() {
+    function copySavedSquadNames() {
         if (!savedSquad.length) {
             showToast('لا يوجد محفوظين للنسخ', '⚠️', 1600);
             return;
         }
         const text = savedSquad.map(p => p.name).join('\n');
-        if (await copyTextReliable(text)) {
+        if (copyTextSilently(text)) {
             showToast(`تم نسخ ${savedSquad.length} اسم`, '📋', 1600);
         } else {
             showToast('تعذر النسخ', '⚠️', 1800);
@@ -1738,7 +1744,6 @@
 
     // Reset draw freshness history whenever roster, rules, or team count changes
     function resetDrawHistory() {
-        dataVersion++;
         recentDrawSignatures.clear();
         recentPairCounts.clear();
         redrawStrictnessLevel = 0;
@@ -2916,7 +2921,6 @@
     }
 
     function renderConstraints() {
-        dataVersion++;
         const list = document.getElementById('constraintsList');
         const badge = document.getElementById('rulesCountBadge');
         if (!list) return;
@@ -3638,138 +3642,27 @@
         return { teams: orderedTeams, warnings };
     }
 
-    // ---- Solver runs off the main thread (Web Worker) so buttons never freeze ----
-    let solverWorker = null;
-    let solverWorkerFailed = false;
-    let solverReqId = 0;
-    const solverPending = new Map();
-
-    function failSolverWorker() {
-        solverWorkerFailed = true;
-        try { solverWorker && solverWorker.terminate(); } catch (e) {}
-        solverWorker = null;
-        const pending = Array.from(solverPending.values());
-        solverPending.clear();
-        pending.forEach(p => setTimeout(() => p.resolve(computeBalancedTeams(p.used, p.options)), 0));
-    }
-
-    function getSolverWorker() {
-        if (solverWorker) return solverWorker;
-        if (solverWorkerFailed || typeof Worker === 'undefined') return null;
-        try {
-            const code = [
-                'let players = [], constraints = [], teamCount = 3;',
-                shuffle.toString(),
-                getLinkedGroupIds.toString(),
-                getDivisionSignature.toString(),
-                computeBalancedTeams.toString(),
-                'onmessage = function (e) {',
-                '  const d = e.data;',
-                '  players = d.players; constraints = d.constraints; teamCount = d.teamCount;',
-                '  try {',
-                '    const r = computeBalancedTeams(new Set(d.used), { strictnessBoost: d.strictnessBoost, pairHistory: new Map(d.pairHistory) });',
-                '    postMessage({ id: d.id, teams: r.teams.map(t => t.map(p => p.id)), warnings: r.warnings });',
-                '  } catch (err) { postMessage({ id: d.id, error: String(err) }); }',
-                '};'
-            ].join('\n');
-            const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
-            w.onmessage = (e) => {
-                const d = e.data;
-                const p = solverPending.get(d.id);
-                if (!p) return;
-                solverPending.delete(d.id);
-                if (d.error) {
-                    p.resolve(computeBalancedTeams(p.used, p.options));
-                    return;
-                }
-                const byId = new Map(p.playersSnapshot.map(pl => [pl.id, pl]));
-                p.resolve({ teams: d.teams.map(ids => ids.map(id => byId.get(id)).filter(Boolean)), warnings: d.warnings });
-            };
-            w.onerror = () => failSolverWorker();
-            solverWorker = w;
-            return w;
-        } catch (e) {
-            solverWorkerFailed = true;
-            return null;
-        }
-    }
-
-    function computeBalancedTeamsAsync(used, options) {
-        return new Promise(resolve => {
-            const w = getSolverWorker();
-            if (!w) {
-                // Fallback (no Worker support): yield one frame, then compute on the main thread
-                requestAnimationFrame(() => setTimeout(() => resolve(computeBalancedTeams(used, options)), 0));
-                return;
-            }
-            const id = ++solverReqId;
-            const playersSnapshot = players.slice();
-            solverPending.set(id, { resolve, used, options, playersSnapshot });
-            w.postMessage({
-                id,
-                players: playersSnapshot,
-                constraints,
-                teamCount,
-                used: Array.from(used || []),
-                strictnessBoost: (options && options.strictnessBoost) || 0,
-                pairHistory: Array.from((options && options.pairHistory) || [])
-            });
-        });
-    }
-
-    const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
-    const waitMs = (ms) => new Promise(r => setTimeout(r, ms));
-
-    function setDrawBusy(btn, busy) {
-        if (!btn) return;
-        btn.classList.toggle('opacity-60', busy);
-        btn.setAttribute('aria-busy', busy ? 'true' : 'false');
-    }
-
-    function resetMultiDrawUI() {
-        const btnMultiText = document.getElementById('btnDrawMultiText');
-        if (btnMultiText) btnMultiText.textContent = 'قسم أكتر';
-        setDrawBusy(document.getElementById('btnDrawMulti'), false);
-    }
-
-    // Cancels whatever draw is running (used by "clear" so no button is ever locked)
-    function cancelActiveDraw() {
-        drawToken++;
-        if (isMultiDrawing) {
-            isMultiDrawing = false;
-            forceMultiLayout = false;
-            resetMultiDrawUI();
-        }
-        if (isSingleDrawing) {
-            isSingleDrawing = false;
-            setDrawBusy(document.getElementById('btnDrawOnce'), false);
-        }
-    }
-
-    // Single team generation (non-blocking)
+    // Single team generation (Non-blocking UI frame handoff to prevent button lag)
     async function generateTeams(shouldScroll = true, strictnessBoost = 0) {
         if (isSingleDrawing || isMultiDrawing) return false;
         if (!canGenerateTeams()) return false;
 
-        const token = ++drawToken;
-        const ver = dataVersion;
         isSingleDrawing = true;
         const btnOnce = document.getElementById('btnDrawOnce');
-        setDrawBusy(btnOnce, true);
+        const btnRedraw = document.getElementById('redrawBtn');
+        if (btnOnce) btnOnce.disabled = true;
+        if (btnRedraw) btnRedraw.disabled = true;
 
         try {
-            await nextFrame();
-            const { teams, warnings } = await computeBalancedTeamsAsync(recentDrawSignatures, {
-                strictnessBoost: strictnessBoost + 1,
-                pairHistory: recentPairCounts
-            });
-            if (token !== drawToken || ver !== dataVersion) return false; // cancelled or data changed meanwhile
-
+            await yieldUiFrame();
             lastDrawMode = 'single';
             swapModeDrawIdx = null;
             swapSelection = null;
             lastSwappedKeys.clear();
-            forceMultiLayout = false;
+            const { teams, warnings } = computeBalancedTeams(recentDrawSignatures, {
+                strictnessBoost: strictnessBoost + 1,
+                pairHistory: recentPairCounts
+            });
             recordDrawInHistory(teams);
             allGeneratedDraws = [teams];
             renderAllResults(shouldScroll, 0);
@@ -3777,62 +3670,69 @@
                 showToast(warnings[0], '⚠️', 2600);
             }
             return true;
-        } catch (err) {
-            console.error(err);
-            return false;
         } finally {
-            if (token === drawToken) {
-                isSingleDrawing = false;
-                setDrawBusy(btnOnce, false);
-            }
+            isSingleDrawing = false;
+            if (btnOnce) btnOnce.disabled = false;
+            if (btnRedraw) btnRedraw.disabled = false;
         }
     }
 
-    // Multiple consecutive draws: computed off-thread, appended one by one
+    // Multiple consecutive draws stacked under each other
     async function generateTeamsMultiple(customRounds = null, strictnessBoost = 0) {
         if (isMultiDrawing || isSingleDrawing) return;
         if (!canGenerateTeams()) return;
 
-        const token = ++drawToken;
-        const ver = dataVersion;
         lastDrawMode = 'multi';
         swapModeDrawIdx = null;
         swapSelection = null;
         lastSwappedKeys.clear();
         isMultiDrawing = true;
+        const btnMulti = document.getElementById('btnDrawMulti');
         const btnMultiText = document.getElementById('btnDrawMultiText');
-        setDrawBusy(document.getElementById('btnDrawMulti'), true);
+        const btnOnce = document.getElementById('btnDrawOnce');
+        const btnClear = document.getElementById('btnClearDraw');
+        const btnRedraw = document.getElementById('redrawBtn');
+        const origLabel = 'قسّم أكتر';
+
+        if (btnMulti) btnMulti.disabled = true;
+        if (btnOnce) btnOnce.disabled = true;
+        if (btnClear) btnClear.disabled = true;
+        if (btnRedraw) btnRedraw.disabled = true;
 
         try {
+            await yieldUiFrame();
             const totalRounds = customRounds !== null ? customRounds : multiDrawCount;
-            forceMultiLayout = totalRounds > 1;
             allGeneratedDraws = [];
             const usedSignatures = new Set(recentDrawSignatures);
 
             for (let round = 1; round <= totalRounds; round++) {
-                if (btnMultiText) btnMultiText.textContent = `جولة ${round} / ${totalRounds}...`;
-
-                const job = computeBalancedTeamsAsync(usedSignatures, {
+                if (btnMultiText) {
+                    btnMultiText.textContent = `جولة ${round} / ${totalRounds}...`;
+                }
+                const { teams } = computeBalancedTeams(usedSignatures, {
                     strictnessBoost: strictnessBoost + 1,
                     pairHistory: recentPairCounts
                 });
-                // keep the staggered reveal, overlapped with the computation
-                const [{ teams }] = await Promise.all([job, round > 1 ? waitMs(160) : nextFrame()]);
-                if (token !== drawToken || ver !== dataVersion) return; // cancelled
-
-                usedSignatures.add(getDivisionSignature(teams));
+                const sig = getDivisionSignature(teams);
+                usedSignatures.add(sig);
                 recordDrawInHistory(teams);
+
                 allGeneratedDraws.push(teams);
-                renderAllResults(round === 1, round - 1, round > 1 ? round - 1 : -1);
+                renderAllResults(round === 1, round - 1);
+
+                if (round < totalRounds) {
+                    await new Promise(resolve => setTimeout(resolve, 260));
+                }
             }
         } catch (err) {
             console.error(err);
         } finally {
-            if (token === drawToken) {
-                isMultiDrawing = false;
-                forceMultiLayout = false;
-                resetMultiDrawUI();
-            }
+            isMultiDrawing = false;
+            if (btnMulti) btnMulti.disabled = false;
+            if (btnOnce) btnOnce.disabled = false;
+            if (btnClear) btnClear.disabled = false;
+            if (btnRedraw) btnRedraw.disabled = false;
+            if (btnMultiText) btnMultiText.textContent = origLabel;
         }
     }
 
@@ -3855,7 +3755,7 @@
 
     // Clear only generated team divisions silently
     function clearGeneratedTeams() {
-        cancelActiveDraw();
+        if (isMultiDrawing || isSingleDrawing) return;
         const wrapper = document.getElementById('resultWrapper');
         const grid = document.getElementById('teamsOutputGrid');
 
@@ -3928,13 +3828,13 @@
     }
 
     // Copy a specific division cleanly to the clipboard
-    async function copyDrawToClipboard(drawIdx) {
+    function copyDrawToClipboard(drawIdx) {
         try {
             const text = buildDrawShareText(drawIdx);
             if (!text) return;
             const isMulti = allGeneratedDraws.length > 1;
 
-            if (await copyTextReliable(text)) {
+            if (copyTextSilently(text)) {
                 showToast(isMulti ? `تم نسخ التقسيمة ${drawIdx + 1}` : 'تم نسخ التقسيمة', '📋', 1600);
             } else {
                 showToast('تعذر النسخ', '⚠️', 1800);
@@ -4135,7 +4035,7 @@
         return `
             <div class="${gridClass} items-stretch">
                 ${teams.map((team, idx) => {
-                    const cardDelay = idx * 60;
+                    const cardDelay = idx * 80;
                     const cardAnimClass = animate ? 'draw-card-anim' : '';
                     const cardAnimStyle = animate ? `style="animation-delay: ${cardDelay}ms;"` : '';
                     return `
@@ -4145,7 +4045,7 @@
                         </div>
                         <div class="${isThreeCol ? 'p-1 space-y-1' : 'p-1.5 space-y-1'} flex-1">
                             ${team.map((p, i) => {
-                                const playerDelay = cardDelay + 90 + Math.min(i, 10) * 30;
+                                const playerDelay = cardDelay + 110 + i * 55;
                                 const pAnimClass = animate ? 'draw-player-anim' : '';
                                 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
                                 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
@@ -4174,17 +4074,16 @@
     }
 
     // Render one or multiple divisions with action controls beside each division
-    function renderAllResults(shouldScroll = true, animateDrawIdx = -1, appendIdx = -1) {
+    function renderAllResults(shouldScroll = true, animateDrawIdx = -1) {
         const wrapper = document.getElementById('resultWrapper');
         const container = document.getElementById('teamsOutputGrid');
         const headerBadge = document.getElementById('resultHeaderBadge');
         if (!wrapper || !container) return;
 
-        const isMulti = allGeneratedDraws.length > 1 || forceMultiLayout;
+        const isMulti = allGeneratedDraws.length > 1;
         if (headerBadge) {
-            const showBadge = allGeneratedDraws.length > 1;
-            headerBadge.classList.toggle('hidden', !showBadge);
-            headerBadge.textContent = showBadge ? `${allGeneratedDraws.length} تقسيمات` : '';
+            headerBadge.classList.toggle('hidden', !isMulti);
+            headerBadge.textContent = isMulti ? `${allGeneratedDraws.length} تقسيمات` : '';
         }
         updateSwapHintBar();
 
@@ -4219,7 +4118,7 @@
             </div>
         `;
 
-        const renderBlock = (drawTeams, dIdx) => {
+        container.innerHTML = allGeneratedDraws.map((drawTeams, dIdx) => {
             const shouldAnimate = animateDrawIdx !== -2 && (animateDrawIdx === -1 || animateDrawIdx === dIdx);
             const isSwapHere = swapModeDrawIdx === dIdx;
 
@@ -4248,13 +4147,7 @@
                     ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
                 </div>
             `;
-        };
-
-        if (appendIdx >= 0 && isMulti && container.childElementCount === appendIdx && allGeneratedDraws[appendIdx]) {
-            container.insertAdjacentHTML('beforeend', renderBlock(allGeneratedDraws[appendIdx], appendIdx));
-        } else {
-            container.innerHTML = allGeneratedDraws.map(renderBlock).join('');
-        }
+        }).join('');
 
         wrapper.classList.remove('hidden');
         setResultsVisibility(true);
@@ -5122,6 +5015,7 @@
         running: null,
         hasStarted: null,
         remainingPositive: null,
+        winnerActive: null,
         soundEnabled: null,
         durationSec: null
     };
@@ -5139,8 +5033,8 @@
         const btn = document.getElementById('btnPowerSaverAuto');
         if (!btn) return;
         btn.className = powerSaverAuto
-            ? 'h-6 px-2 rounded-md bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-black transition active:scale-95'
-            : 'h-6 px-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-extrabold transition active:scale-95';
+            ? 'h-7 px-1 rounded-lg bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-black whitespace-nowrap transition active:scale-95'
+            : 'h-7 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-extrabold whitespace-nowrap transition active:scale-95';
         btn.textContent = powerSaverAuto ? 'تلقائي ✓' : 'تلقائي';
     }
 
@@ -5150,7 +5044,7 @@
             localStorage.setItem(POWER_SAVER_AUTO_STORAGE_KEY, powerSaverAuto ? '1' : '0');
         } catch (err) {}
         updatePowerSaverAutoUI();
-        showToast(powerSaverAuto ? 'سيعمل توفير الطاقة تلقائياً مع بدء الماتش' : 'تم إيقاف التشغيل التلقائي لتوفير الطاقة', 'info', 1800);
+        showToast(powerSaverAuto ? 'سيعمل توفير الطاقة تلقائياً مع بدء واستكمال الماتش' : 'تم إيقاف التشغيل التلقائي لتوفير الطاقة', 'info', 1800);
     }
 
     function updatePowerSaverUI(clockOnly = false) {
@@ -5165,6 +5059,7 @@
         const playBtn = document.getElementById('powerSaverPlayPauseBtn');
         const playIcon = document.getElementById('powerSaverPlayPauseIcon');
         const playText = document.getElementById('powerSaverPlayPauseText');
+        const newMatchBtn = document.getElementById('powerSaverNewMatchBtn');
 
         const formatted = formatClockTime(timerRemainingSec);
         const isRed = timerRemainingSec <= 10 && timerRemainingSec > 0;
@@ -5181,12 +5076,17 @@
         if (nameAEl) nameAEl.textContent = scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx);
         if (nameBEl) nameBEl.textContent = scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx);
 
+        const isMatchEnded = Boolean(matchWinnerSide) || (!timerRunning && timerRemainingSec <= 0);
+
         if (statusEl) {
             if (matchWinnerSide) {
                 const winnerName = matchWinnerSide === 'A'
                     ? (scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx))
                     : (scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx));
                 statusEl.textContent = `انتهى الماتش! فاز ${winnerName}`;
+                statusEl.className = 'text-xs font-extrabold text-[#c7a96b] min-h-[18px]';
+            } else if (!timerRunning && timerRemainingSec <= 0) {
+                statusEl.textContent = 'انتهى وقت الماتش';
                 statusEl.className = 'text-xs font-extrabold text-[#c7a96b] min-h-[18px]';
             } else {
                 statusEl.textContent = matchTargetGoals > 0
@@ -5202,15 +5102,28 @@
                 : 'w-2 h-2 rounded-full bg-amber-800';
         }
 
-        if (playBtn && playText) {
-            if (timerRunning) {
-                if (playIcon) playIcon.innerHTML = PAUSE_ICON_SVG;
-                playText.textContent = 'إيقاف مؤقت';
-                playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-amber-900/80 text-[#c4a166] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+        if (playBtn && newMatchBtn) {
+            if (isMatchEnded) {
+                playBtn.classList.add('hidden');
+                playBtn.classList.remove('flex');
+                newMatchBtn.classList.remove('hidden');
+                newMatchBtn.classList.add('flex');
             } else {
-                if (playIcon) playIcon.innerHTML = PLAY_ICON_SVG;
-                playText.textContent = (timerHasStarted && timerRemainingSec > 0) ? 'استكمال' : 'ابدأ الماتش';
-                playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+                newMatchBtn.classList.add('hidden');
+                newMatchBtn.classList.remove('flex');
+                playBtn.classList.remove('hidden');
+                playBtn.classList.add('flex');
+                if (playText) {
+                    if (timerRunning) {
+                        if (playIcon) playIcon.innerHTML = PAUSE_ICON_SVG;
+                        playText.textContent = 'إيقاف مؤقت';
+                        playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-amber-900/80 text-[#c4a166] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+                    } else {
+                        if (playIcon) playIcon.innerHTML = PLAY_ICON_SVG;
+                        playText.textContent = (timerHasStarted && timerRemainingSec > 0) ? 'استكمال' : 'ابدأ الماتش';
+                        playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+                    }
+                }
             }
         }
     }
@@ -5499,9 +5412,9 @@
             if (!powerSaverActive) {
                 releaseMatchWakeLock();
             }
-            updateMatchTimerUI(true);
         }
 
+        updateMatchTimerUI(true);
         updateScoreboardUI();
         updatePowerSaverUI(false);
         playRefereeWhistle(true);
@@ -5509,8 +5422,34 @@
         showToast(`انتهى الماتش! فاز ${winnerName}`, 'trophy', 3000);
     }
 
+    // Start a clean new match after finishing by target goals or time
+    function startNewMatch(keepPowerSaver = false) {
+        stopTimerTicker();
+        matchScoreA = 0;
+        matchScoreB = 0;
+        matchWinnerSide = null;
+        timerRemainingSec = timerDurationSec;
+        timerHasStarted = true;
+        twoMinAlertPlayed = timerRemainingSec <= 120;
+        timerRunning = true;
+        timerEndTimestamp = Date.now() + timerRemainingSec * 1000;
+        timerLastRenderedSec = timerRemainingSec;
+
+        requestMatchWakeLock();
+        unlockMatchAudioContext();
+        playRefereeWhistle(false);
+
+        if (!keepPowerSaver && powerSaverAuto && !powerSaverActive) {
+            enterPowerSaverMode();
+        }
+
+        updateScoreboardUI();
+        updateMatchTimerUI(true);
+        updatePowerSaverUI(false);
+        scheduleNextTimerTick();
+    }
+
     function openMatchTimerModal() {
-        tossTeamCount = Math.min(8, Math.max(2, teamCount || 3));
         syncMatchCaptainNames();
         renderTossTeamInputs();
         updateTargetGoalsUI();
@@ -5531,32 +5470,29 @@
 
     function switchMatchModalTab(tab) {
         matchModalTab = tab === 'toss' ? 'toss' : 'timer';
-        const timerPanel = document.getElementById('matchTab-timer');
-        const tossPanel = document.getElementById('matchTab-toss');
-        const timerBtn = document.getElementById('matchTabBtn-timer');
-        const tossBtn = document.getElementById('matchTabBtn-toss');
+        const timerTab = document.getElementById('matchTab-timer');
+        const tossTab = document.getElementById('matchTab-toss');
+        const btnTimer = document.getElementById('matchTabBtn-timer');
+        const btnToss = document.getElementById('matchTabBtn-toss');
 
-        if (timerPanel) timerPanel.classList.toggle('hidden', matchModalTab !== 'timer');
-        if (tossPanel) tossPanel.classList.toggle('hidden', matchModalTab !== 'toss');
+        if (timerTab) timerTab.classList.toggle('hidden', matchModalTab !== 'timer');
+        if (tossTab) tossTab.classList.toggle('hidden', matchModalTab !== 'toss');
 
         const activeCls = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]';
         const idleCls = 'py-1.5 px-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]';
+        if (btnTimer) btnTimer.className = matchModalTab === 'timer' ? activeCls : idleCls;
+        if (btnToss) btnToss.className = matchModalTab === 'toss' ? activeCls : idleCls;
 
-        if (timerBtn) timerBtn.className = matchModalTab === 'timer' ? activeCls : idleCls;
-        if (tossBtn) tossBtn.className = matchModalTab === 'toss' ? activeCls : idleCls;
+        if (matchModalTab === 'toss') {
+            syncMatchCaptainNames();
+            renderTossTeamInputs();
+        }
     }
 
     function onTossTeamNameInput(idx, val) {
+        const trimmed = (val || '').trim();
+        tossCustomNamesManual[idx] = trimmed.length > 0;
         tossCustomNames[idx] = val;
-        tossCustomNamesManual[idx] = val.trim().length > 0;
-        if (!scoreTeamAManual && scoreTeamAIdx === idx) {
-            scoreTeamAText = val.trim() || getDefaultTeamDisplayName(idx);
-            updateScoreboardUI();
-        }
-        if (!scoreTeamBManual && scoreTeamBIdx === idx) {
-            scoreTeamBText = val.trim() || getDefaultTeamDisplayName(idx);
-            updateScoreboardUI();
-        }
     }
 
     function renderTossTeamInputs() {
@@ -5572,13 +5508,16 @@
 
         grid.className = (tossTeamCount === 2 || tossTeamCount === 4) ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-1.5';
         grid.innerHTML = Array.from({ length: tossTeamCount }, (_, idx) => {
-            const label = tossCustomNames[idx] || getDefaultTeamDisplayName(idx);
             const cap = getTeamCaptainName(idx);
-            const sub = cap && !tossCustomNamesManual[idx] ? (teamNames[idx] || `الفريق ${idx + 1}`) : '';
+            const hasAutoCap = Boolean(cap) && !tossCustomNamesManual[idx];
+            // Display clean captain name inside narrow 3-col input while team number sits right underneath
+            const inputVal = hasAutoCap ? cap : (tossCustomNames[idx] || getDefaultTeamDisplayName(idx));
+            const sub = hasAutoCap ? (teamNames[idx] || `الفريق ${idx + 1}`) : '';
+            const fontSizeCls = inputVal.length > 11 ? 'text-[10px]' : 'text-[11px]';
             return `
-                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-1.5 py-1 flex flex-col items-center">
-                    <input type="text" value="${escapeHtml(label)}" maxlength="20" oninput="onTossTeamNameInput(${idx}, this.value)" aria-label="اسم الفريق ${idx + 1}" class="w-full bg-transparent text-[11px] font-extrabold text-slate-100 text-center focus:outline-none focus:text-emerald-300 truncate" />
-                    ${sub ? `<span class="text-[9px] font-bold text-slate-500 leading-tight truncate max-w-full">${escapeHtml(sub)}</span>` : ''}
+                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-1 py-1 flex flex-col items-center">
+                    <input type="text" value="${escapeHtml(inputVal)}" maxlength="20" oninput="onTossTeamNameInput(${idx}, this.value)" aria-label="اسم الفريق ${idx + 1}" class="w-full bg-transparent ${fontSizeCls} font-extrabold text-slate-100 text-center focus:outline-none focus:text-emerald-300" />
+                    ${sub ? `<span class="text-[9px] font-bold text-slate-400 leading-tight whitespace-nowrap">${escapeHtml(sub)}</span>` : ''}
                 </div>
             `;
         }).join('');
@@ -5599,7 +5538,12 @@
         if (btn) btn.disabled = true;
 
         const indices = Array.from({ length: tossTeamCount }, (_, i) => i);
-        const getName = (i) => (tossCustomNames[i] || '').trim() || getDefaultTeamDisplayName(i);
+        const getName = (i) => {
+            if (tossCustomNamesManual[i]) {
+                return (tossCustomNames[i] || '').trim() || getDefaultTeamDisplayName(i);
+            }
+            return getDefaultTeamDisplayName(i);
+        };
 
         let ticks = 0;
         const maxTicks = 9;
@@ -5619,22 +5563,23 @@
             if (box) {
                 if (ticks < maxTicks) {
                     box.innerHTML = `
-                        <div class="flex items-center justify-center gap-2 text-xs font-extrabold text-slate-300">
-                            <span class="truncate max-w-[40%]">${escapeHtml(nameA)}</span>
-                            <span class="text-[10px] font-black text-slate-500">VS</span>
-                            <span class="truncate max-w-[40%]">${escapeHtml(nameB)}</span>
+                        <div class="flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-slate-300">
+                            <span class="flex-1 text-center leading-tight">${escapeHtml(nameA)}</span>
+                            <span class="text-[10px] font-black text-slate-500 shrink-0">VS</span>
+                            <span class="flex-1 text-center leading-tight">${escapeHtml(nameB)}</span>
                         </div>
                     `;
                 } else {
                     const waiting = pick.slice(2).map(getName);
+                    const pillTextCls = (nameA.length > 13 || nameB.length > 13) ? 'text-[10.5px]' : 'text-[11px]';
                     box.innerHTML = `
-                        <div class="toss-reveal-anim space-y-1">
-                            <div class="flex items-center justify-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 text-xs font-black truncate max-w-[42%]">${escapeHtml(nameA)}</span>
-                                <span class="text-[10px] font-black text-slate-400">VS</span>
-                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/45 text-sky-200 text-xs font-black truncate max-w-[42%]">${escapeHtml(nameB)}</span>
+                        <div class="toss-reveal-anim space-y-1.5">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <span class="flex-1 min-w-0 px-1.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 ${pillTextCls} font-black text-center leading-tight">${escapeHtml(nameA)}</span>
+                                <span class="text-[10px] font-black text-slate-400 shrink-0">VS</span>
+                                <span class="flex-1 min-w-0 px-1.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/45 text-sky-200 ${pillTextCls} font-black text-center leading-tight">${escapeHtml(nameB)}</span>
                             </div>
-                            ${waiting.length ? `<p class="text-[10px] font-bold text-slate-400 truncate">في الانتظار: ${escapeHtml(waiting.join(' ، '))}</p>` : ''}
+                            ${waiting.length ? `<p class="text-[10px] font-bold text-slate-400 leading-relaxed">في الانتظار: ${escapeHtml(waiting.join(' ، '))}</p>` : ''}
                         </div>
                     `;
                 }
@@ -5646,70 +5591,77 @@
                 isTossingTeams = false;
                 if (btn) btn.disabled = false;
 
-                // Automatically link the two starting teams to the scoreboard before match kickoff
-                if (!timerHasStarted && matchScoreA === 0 && matchScoreB === 0) {
+                // Automatically link the drawn teams to the scoreboard before kickoff
+                if (!timerRunning && !timerHasStarted && matchScoreA === 0 && matchScoreB === 0) {
                     scoreTeamAIdx = idxA;
                     scoreTeamBIdx = idxB;
-                    if (!scoreTeamAManual) scoreTeamAText = nameA;
-                    if (!scoreTeamBManual) scoreTeamBText = nameB;
+                    scoreTeamAManual = Boolean(tossCustomNamesManual[idxA]);
+                    scoreTeamBManual = Boolean(tossCustomNamesManual[idxB]);
+                    scoreTeamAText = nameA;
+                    scoreTeamBText = nameB;
                     updateScoreboardUI();
                 }
             }
-        }, 70);
+        }, 90);
     }
 
     function flipMatchCoin() {
         if (isFlippingCoin) return;
         isFlippingCoin = true;
 
-        const btn = document.getElementById('btnFlipCoin');
         const disc = document.getElementById('coinDisc');
         const iconEl = document.getElementById('coinIcon');
         const labelEl = document.getElementById('coinLabel');
         const statusEl = document.getElementById('coinStatusText');
+        const btn = document.getElementById('btnFlipCoin');
 
         if (btn) btn.disabled = true;
+        if (statusEl) {
+            statusEl.textContent = 'جاري لف العملة...';
+            statusEl.className = 'w-full text-xs font-extrabold text-amber-300 text-center bg-slate-950/75 border border-amber-500/35 rounded-lg py-1.5 px-2.5 truncate';
+        }
+
         if (disc) {
             disc.classList.remove('coin-spin-anim');
             void disc.offsetWidth;
             disc.classList.add('coin-spin-anim');
         }
-        if (statusEl) {
-            statusEl.textContent = 'جاري لف العملة...';
-            statusEl.className = 'w-full text-xs font-extrabold text-amber-200 text-center bg-slate-950/75 border border-amber-500/30 rounded-lg py-1.5 px-2.5 truncate';
-        }
 
-        if (coinFlipTimeout) {
-            clearTimeout(coinFlipTimeout);
-            coinFlipTimeout = null;
-        }
-        if (coinSpinCleanupTimeout) {
-            clearTimeout(coinSpinCleanupTimeout);
-            coinSpinCleanupTimeout = null;
-        }
+        const isHeads = Math.random() < 0.5;
+        if (coinFlipTimeout) clearTimeout(coinFlipTimeout);
+        if (coinSpinCleanupTimeout) clearTimeout(coinSpinCleanupTimeout);
 
         coinFlipTimeout = setTimeout(() => {
             coinFlipTimeout = null;
-            const isHeads = Math.random() < 0.5;
             if (iconEl) iconEl.innerHTML = isHeads ? COIN_CROWN_SVG : COIN_BALL_SVG;
             if (labelEl) labelEl.textContent = isHeads ? 'ملك' : 'كتابة';
             if (statusEl) {
-                statusEl.className = isHeads
-                    ? 'w-full text-xs font-black text-amber-300 text-center bg-amber-500/15 border border-amber-400/40 rounded-lg py-1.5 px-2.5 truncate'
-                    : 'w-full text-xs font-black text-emerald-300 text-center bg-emerald-500/15 border border-emerald-400/40 rounded-lg py-1.5 px-2.5 truncate';
                 statusEl.textContent = isHeads ? 'النتيجة: ملك' : 'النتيجة: كتابة';
+                statusEl.className = isHeads
+                    ? 'w-full text-xs font-black text-amber-200 text-center bg-amber-500/15 border border-amber-400/45 rounded-lg py-1.5 px-2.5 truncate'
+                    : 'w-full text-xs font-black text-emerald-200 text-center bg-emerald-500/15 border border-emerald-400/45 rounded-lg py-1.5 px-2.5 truncate';
             }
-            coinSpinCleanupTimeout = setTimeout(() => {
-                disc?.classList.remove('coin-spin-anim');
-                coinSpinCleanupTimeout = null;
-            }, 140);
-            if (btn) btn.disabled = false;
+        }, 520);
+
+        coinSpinCleanupTimeout = setTimeout(() => {
+            coinSpinCleanupTimeout = null;
+            disc?.classList.remove('coin-spin-anim');
             isFlippingCoin = false;
-        }, 720);
+            if (btn) btn.disabled = false;
+        }, 840);
     }
 
-    // Reset everything inside Match Manager (Timer, Scoreboard, Team Names, Toss & Coin Flip)
+    // Reset everything inside Match Manager (with quick confirm protection if match/scores active)
     function resetAllMatchManager() {
+        const hasActiveMatchState = timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || Boolean(matchWinnerSide);
+        if (hasActiveMatchState) {
+            showConfirm('هل تريد تصفير التايمر والنتيجة وكافة بيانات الماتش؟', performResetAllMatchManager, 'warn', 'تصفير إدارة الماتش');
+            return;
+        }
+        performResetAllMatchManager();
+    }
+
+    function performResetAllMatchManager() {
         stopTimerTicker();
         if (tossTickInterval) {
             clearInterval(tossTickInterval);
@@ -5723,17 +5675,21 @@
             clearTimeout(coinSpinCleanupTimeout);
             coinSpinCleanupTimeout = null;
         }
+        isTossingTeams = false;
+        isFlippingCoin = false;
+
         if (powerSaverActive) {
             exitPowerSaverMode();
         }
+        releaseMatchWakeLock();
 
+        timerDurationSec = 15 * 60;
+        timerRemainingSec = 15 * 60;
         timerRunning = false;
         timerHasStarted = false;
         twoMinAlertPlayed = false;
+        timerEndTimestamp = 0;
         timerLastRenderedSec = -1;
-        timerDurationSec = 15 * 60;
-        timerRemainingSec = 15 * 60;
-        releaseMatchWakeLock();
 
         matchScoreA = 0;
         matchScoreB = 0;
@@ -5743,96 +5699,106 @@
         scoreTeamBIdx = 1;
         scoreTeamAManual = false;
         scoreTeamBManual = false;
+        tossTeamCount = teamCount;
         tossCustomNamesManual = {};
-
-        isTossingTeams = false;
-        isFlippingCoin = false;
-        tossTeamCount = Math.min(8, Math.max(2, teamCount || 3));
-        tossCustomNames = [...teamNames];
         syncMatchCaptainNames();
 
         const btnToss = document.getElementById('btnRunTeamToss');
-        if (btnToss) btnToss.disabled = false;
-        const tossBox = document.getElementById('teamTossResultBox');
-        if (tossBox) {
-            tossBox.innerHTML = `<p class="text-[11px] font-bold text-slate-400">اضغط لاختيار أول فريقين ينزلوا الملعب</p>`;
-        }
-
+        const box = document.getElementById('teamTossResultBox');
         const btnFlip = document.getElementById('btnFlipCoin');
-        if (btnFlip) btnFlip.disabled = false;
-        const disc = document.getElementById('coinDisc');
-        disc?.classList.remove('coin-spin-anim');
+        const coinDisc = document.getElementById('coinDisc');
         const coinIcon = document.getElementById('coinIcon');
-        if (coinIcon) coinIcon.innerHTML = COIN_CROWN_SVG;
         const coinLabel = document.getElementById('coinLabel');
-        if (coinLabel) coinLabel.textContent = 'ملك';
         const coinStatus = document.getElementById('coinStatusText');
+
+        if (btnToss) btnToss.disabled = false;
+        if (box) box.innerHTML = `<p class="text-[11px] font-bold text-slate-400">اضغط لاختيار أول فريقين ينزلوا الملعب</p>`;
+        if (btnFlip) btnFlip.disabled = false;
+        coinDisc?.classList.remove('coin-spin-anim');
+        if (coinIcon) coinIcon.innerHTML = COIN_CROWN_SVG;
+        if (coinLabel) coinLabel.textContent = 'ملك';
         if (coinStatus) {
-            coinStatus.className = 'w-full text-xs font-extrabold text-slate-300 text-center bg-slate-950/75 border border-slate-800/90 rounded-lg py-1.5 px-2.5 truncate';
             coinStatus.textContent = 'جاهز للقرعة';
+            coinStatus.className = 'w-full text-xs font-extrabold text-slate-300 text-center bg-slate-950/75 border border-slate-800/90 rounded-lg py-1.5 px-2.5 truncate';
         }
 
         renderTossTeamInputs();
         updateTargetGoalsUI();
-        updateMatchTimerUI(true);
         updateScoreboardUI();
-        showToast('تم تصفير إدارة الماتش', 'trash', 1600);
+        updateMatchTimerUI(true);
+        showToast('تم تصفير إدارة الماتش', 'trash', 1700);
     }
 
     function formatClockTime(totalSec) {
-        const clamped = Math.max(0, Math.floor(totalSec));
-        const mins = Math.floor(clamped / 60);
-        const secs = clamped % 60;
-        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        const safe = Math.max(0, Math.floor(totalSec));
+        const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+        const secs = String(safe % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
     }
 
-    // Diff-based timer UI updater: avoids redundant DOM writes & class mutations during countdown ticks
     function updateMatchTimerUI(forceFull = false) {
         const formatted = formatClockTime(timerRemainingSec);
-        const isRed = timerRemainingSec <= 10 && timerRemainingSec > 0;
         const pct = timerDurationSec > 0 ? Math.max(0, Math.min(100, Math.round((timerRemainingSec / timerDurationSec) * 100))) : 0;
+        const isRed = timerRemainingSec <= 10 && timerRemainingSec > 0;
         const remainingPositive = timerRemainingSec > 0;
-
-        if (powerSaverActive) {
-            const stateChanged = forceFull || timerUiCache.running !== timerRunning || timerUiCache.hasStarted !== timerHasStarted;
-            updatePowerSaverUI(!stateChanged);
-            if (!forceFull) {
-                timerUiCache.formatted = formatted;
-                timerUiCache.isRed = isRed;
-                timerUiCache.running = timerRunning;
-                timerUiCache.hasStarted = timerHasStarted;
-                timerUiCache.remainingPositive = remainingPositive;
-                return;
-            }
-        }
 
         if (forceFull || timerUiCache.formatted !== formatted || timerUiCache.isRed !== isRed) {
             const displayEl = document.getElementById('timerDisplay');
             if (displayEl) {
-                if (displayEl.textContent !== formatted) displayEl.textContent = formatted;
-                if (forceFull || timerUiCache.isRed !== isRed) {
-                    displayEl.classList.toggle('text-rose-400', isRed);
-                    displayEl.classList.toggle('text-white', !isRed);
-                }
+                displayEl.textContent = formatted;
+                displayEl.className = isRed
+                    ? 'text-[42px] sm:text-5xl font-black text-rose-400 tracking-wider tabular-nums leading-none flex-1 text-center'
+                    : 'text-[42px] sm:text-5xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center';
+            }
+            const headerLabel = document.getElementById('headerTimerLabel');
+            if (headerLabel) {
+                headerLabel.textContent = (timerRunning || (timerHasStarted && timerRemainingSec < timerDurationSec))
+                    ? formatted
+                    : 'الماتش';
             }
         }
 
-        if (forceFull || timerUiCache.pct !== pct) {
-            const progressEl = document.getElementById('timerProgressBar');
-            if (progressEl) progressEl.style.width = `${pct}%`;
+        if (forceFull || timerUiCache.pct !== pct || timerUiCache.isRed !== isRed) {
+            const bar = document.getElementById('timerProgressBar');
+            if (bar) {
+                bar.style.width = `${pct}%`;
+                bar.className = isRed
+                    ? 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300'
+                    : 'h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300';
+            }
+        }
+
+        const headerDot = document.getElementById('headerTimerDot');
+        if (headerDot && (forceFull || timerUiCache.running !== timerRunning)) {
+            headerDot.classList.toggle('hidden', !timerRunning);
+        }
+
+        if (forceFull || timerUiCache.soundEnabled !== timerSoundEnabled) {
+            const soundBtn = document.getElementById('timerSoundBtn');
+            if (soundBtn) {
+                soundBtn.innerHTML = timerSoundEnabled ? SOUND_ON_ICON_SVG : SOUND_OFF_ICON_SVG;
+                soundBtn.className = timerSoundEnabled
+                    ? 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition active:scale-95'
+                    : 'w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-300 flex items-center justify-center transition active:scale-95';
+            }
         }
 
         const controlsChanged = forceFull
             || timerUiCache.running !== timerRunning
             || timerUiCache.hasStarted !== timerHasStarted
-            || timerUiCache.remainingPositive !== remainingPositive;
+            || timerUiCache.remainingPositive !== remainingPositive
+            || timerUiCache.winnerActive !== Boolean(matchWinnerSide);
 
         if (controlsChanged) {
             const startPauseBtn = document.getElementById('timerStartPauseBtn');
             const startPauseIcon = document.getElementById('timerStartPauseIcon');
             const startPauseText = document.getElementById('timerStartPauseText');
             if (startPauseBtn && startPauseText) {
-                if (timerRunning) {
+                if (matchWinnerSide) {
+                    if (startPauseIcon) startPauseIcon.innerHTML = NEW_MATCH_ICON_SVG;
+                    startPauseText.textContent = 'ماتش جديد';
+                    startPauseBtn.className = 'col-span-8 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-md';
+                } else if (timerRunning) {
                     if (startPauseIcon) startPauseIcon.innerHTML = PAUSE_ICON_SVG;
                     startPauseText.textContent = 'إيقاف مؤقت';
                     startPauseBtn.className = 'col-span-8 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-300/60 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-md';
@@ -5844,34 +5810,14 @@
             }
         }
 
-        if (controlsChanged || timerUiCache.formatted !== formatted) {
-            const headerLabel = document.getElementById('headerTimerLabel');
-            const headerDot = document.getElementById('headerTimerDot');
-            if (headerLabel && headerDot) {
-                if (timerRunning) {
-                    if (headerLabel.textContent !== formatted) headerLabel.textContent = formatted;
-                    headerDot.classList.remove('hidden');
-                } else {
-                    const nextLabel = (timerHasStarted && remainingPositive) ? formatted : 'الماتش';
-                    if (headerLabel.textContent !== nextLabel) headerLabel.textContent = nextLabel;
-                    headerDot.classList.add('hidden');
-                }
-            }
-        }
-
-        if (forceFull || timerUiCache.soundEnabled !== timerSoundEnabled) {
-            const soundBtn = document.getElementById('timerSoundBtn');
-            if (soundBtn) soundBtn.innerHTML = timerSoundEnabled ? SOUND_ON_ICON_SVG : SOUND_OFF_ICON_SVG;
-        }
-
         if (forceFull || timerUiCache.durationSec !== timerDurationSec) {
             [5, 10, 15].forEach(mins => {
                 const btn = document.getElementById(`preset-${mins}`);
                 if (!btn) return;
                 const isActive = timerDurationSec === mins * 60;
                 btn.className = isActive
-                    ? 'py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition active:scale-95'
-                    : 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95';
+                    ? 'py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition active:scale-95'
+                    : 'py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95';
             });
         }
 
@@ -5881,59 +5827,70 @@
         timerUiCache.running = timerRunning;
         timerUiCache.hasStarted = timerHasStarted;
         timerUiCache.remainingPositive = remainingPositive;
+        timerUiCache.winnerActive = Boolean(matchWinnerSide);
         timerUiCache.soundEnabled = timerSoundEnabled;
         timerUiCache.durationSec = timerDurationSec;
+
+        if (powerSaverActive) {
+            updatePowerSaverUI(!forceFull && !controlsChanged);
+        }
     }
 
     function setTimerPreset(mins) {
         stopTimerTicker();
         timerRunning = false;
         timerHasStarted = false;
-        timerLastRenderedSec = -1;
         if (!powerSaverActive) {
             releaseMatchWakeLock();
         }
-        timerDurationSec = mins * 60;
+        timerDurationSec = Math.max(1, parseInt(mins, 10) || 15) * 60;
         timerRemainingSec = timerDurationSec;
         twoMinAlertPlayed = timerRemainingSec <= 120;
+        timerLastRenderedSec = -1;
         updateMatchTimerUI(true);
     }
-    // Battery-friendly timer tick: computes exact delta from Date.now() and schedules aligned 1-second updates
+
     function syncRunningTimerTick() {
         if (!timerRunning) return;
-        const left = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
-        if (left !== timerLastRenderedSec || left <= 0) {
-            timerRemainingSec = left;
-            timerLastRenderedSec = left;
-            updateMatchTimerUI(false);
+        const nextSec = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
 
-            // Trigger audible alert when reaching the final 2 minutes
-            if (!twoMinAlertPlayed && left <= 120 && left > 0) {
-                twoMinAlertPlayed = true;
-                playTwoMinWarningTone();
-                showToast('متبقي دقيقتين على نهاية الماتش', 'clock', 2400);
-            }
+        if (!twoMinAlertPlayed && timerDurationSec > 120 && nextSec <= 120 && nextSec > 0) {
+            twoMinAlertPlayed = true;
+            playTwoMinWarningTone();
+            showToast('باقي دقيقتين على نهاية الماتش', 'clock', 2600);
         }
 
-        if (left <= 0) {
-            stopTimerTicker();
+        timerRemainingSec = nextSec;
+
+        if (nextSec <= 0) {
             timerRunning = false;
-            timerHasStarted = false;
-            twoMinAlertPlayed = false;
+            stopTimerTicker();
             if (!powerSaverActive) {
                 releaseMatchWakeLock();
             }
+            timerLastRenderedSec = 0;
             updateMatchTimerUI(true);
+            updatePowerSaverUI(false);
             playRefereeWhistle(true);
-            try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
-            showToast('انتهى وقت الماتش', 'clock', 2600);
+            try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 420]); } catch (e) {}
+            showToast('انتهى وقت الماتش!', 'clock', 3000);
             return;
         }
 
+        if (timerLastRenderedSec !== nextSec) {
+            timerLastRenderedSec = nextSec;
+            updateMatchTimerUI(false);
+        }
         scheduleNextTimerTick();
     }
 
     function toggleMatchTimer() {
+        // Prevent resuming a finished match after goal victory — launch a clean new match instead
+        if (matchWinnerSide) {
+            startNewMatch(powerSaverActive);
+            return;
+        }
+
         if (timerRunning) {
             // Pause timer (no whistle on pause)
             timerRunning = false;
@@ -5967,9 +5924,10 @@
 
         if (isFreshStart) {
             playRefereeWhistle(false);
-            if (powerSaverAuto && !powerSaverActive) {
-                enterPowerSaverMode();
-            }
+        }
+        // Auto-enter OLED Power Saver on both fresh kickoff and resume when Auto is enabled
+        if (powerSaverAuto && !powerSaverActive) {
+            enterPowerSaverMode();
         }
 
         updateMatchTimerUI(true);
@@ -5980,12 +5938,12 @@
         stopTimerTicker();
         timerRunning = false;
         timerHasStarted = false;
-        timerLastRenderedSec = -1;
         if (!powerSaverActive) {
             releaseMatchWakeLock();
         }
         timerRemainingSec = timerDurationSec;
         twoMinAlertPlayed = timerRemainingSec <= 120;
+        timerLastRenderedSec = -1;
         updateMatchTimerUI(true);
     }
 
@@ -6029,32 +5987,38 @@
     }
 
     function adjustTimerMinutes(delta) {
-        const deltaSec = delta * 60;
+        const deltaSec = (parseInt(delta, 10) || 0) * 60;
+        if (!deltaSec) return;
+
         if (timerRunning) {
-            const nextRem = Math.max(60, Math.min(90 * 60, timerRemainingSec + deltaSec));
+            const currentRem = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
+            const nextRem = Math.min(90 * 60, Math.max(60, currentRem + deltaSec));
             timerRemainingSec = nextRem;
-            timerDurationSec = Math.max(timerDurationSec, nextRem);
-            timerEndTimestamp = Date.now() + timerRemainingSec * 1000;
-            if (timerRemainingSec > 120) {
-                twoMinAlertPlayed = false;
-            }
+            if (nextRem > timerDurationSec) timerDurationSec = nextRem;
+            timerEndTimestamp = Date.now() + nextRem * 1000;
+            if (nextRem > 120) twoMinAlertPlayed = false;
+            timerLastRenderedSec = nextRem;
+            updateMatchTimerUI(true);
+            scheduleNextTimerTick();
+        } else if (timerHasStarted) {
+            const nextRem = Math.min(90 * 60, Math.max(60, timerRemainingSec + deltaSec));
+            timerRemainingSec = nextRem;
+            if (nextRem > timerDurationSec) timerDurationSec = nextRem;
+            if (nextRem > 120) twoMinAlertPlayed = false;
+            timerLastRenderedSec = -1;
+            updateMatchTimerUI(true);
         } else {
-            const nextDur = Math.max(60, Math.min(90 * 60, timerRemainingSec + deltaSec));
-            timerDurationSec = timerHasStarted ? Math.max(timerDurationSec, nextDur) : nextDur;
-            timerRemainingSec = nextDur;
-            if (timerRemainingSec > 120) {
-                twoMinAlertPlayed = false;
-            } else if (!timerHasStarted) {
-                twoMinAlertPlayed = true;
-            }
+            timerDurationSec = Math.min(90 * 60, Math.max(60, timerDurationSec + deltaSec));
+            timerRemainingSec = timerDurationSec;
+            twoMinAlertPlayed = timerRemainingSec <= 120;
+            timerLastRenderedSec = -1;
+            updateMatchTimerUI(true);
         }
-        timerLastRenderedSec = timerRemainingSec;
-        updateMatchTimerUI(true);
     }
 
-    // Distinct audible two-minute warning chime (separate from referee whistle)
+    // High-audibility stadium 2-minute warning alert (3 crisp compressed beeps clearly audible on phone speakers)
     function playTwoMinWarningTone() {
-        try { if (navigator.vibrate) navigator.vibrate([180, 100, 180]); } catch (e) {}
+        try { if (navigator.vibrate) navigator.vibrate([200, 90, 200, 90, 320]); } catch (e) {}
         if (!timerSoundEnabled) return;
         try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -6071,28 +6035,51 @@
             }
 
             const now = whistleAudioCtx.currentTime;
-            const chimes = [
-                { start: 0, dur: 0.18, freq: 880 },
-                { start: 0.24, dur: 0.24, freq: 1175 }
+            const compressor = whistleAudioCtx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-10, now);
+            compressor.knee.setValueAtTime(12, now);
+            compressor.ratio.setValueAtTime(8, now);
+            compressor.attack.setValueAtTime(0.003, now);
+            compressor.release.setValueAtTime(0.15, now);
+
+            const masterGain = whistleAudioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.95, now);
+            compressor.connect(masterGain);
+            masterGain.connect(whistleAudioCtx.destination);
+
+            const beeps = [
+                { start: 0.0, dur: 0.16, freq: 1396 },
+                { start: 0.22, dur: 0.16, freq: 1396 },
+                { start: 0.44, dur: 0.34, freq: 1864 }
             ];
 
             let maxEnd = 0;
-            chimes.forEach(({ start, dur, freq }) => {
-                const osc = whistleAudioCtx.createOscillator();
+            beeps.forEach(({ start, dur, freq }) => {
+                const oscMain = whistleAudioCtx.createOscillator();
+                const oscHarm = whistleAudioCtx.createOscillator();
                 const gain = whistleAudioCtx.createGain();
+                const harmGain = whistleAudioCtx.createGain();
 
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq, now + start);
+                oscMain.type = 'triangle';
+                oscMain.frequency.setValueAtTime(freq, now + start);
+                oscHarm.type = 'sine';
+                oscHarm.frequency.setValueAtTime(freq * 1.5, now + start);
+                harmGain.gain.setValueAtTime(0.32, now + start);
 
                 gain.gain.setValueAtTime(0.0001, now + start);
-                gain.gain.linearRampToValueAtTime(0.28, now + start + 0.02);
+                gain.gain.linearRampToValueAtTime(0.72, now + start + 0.015);
+                gain.gain.setValueAtTime(0.68, now + start + Math.max(0.03, dur - 0.03));
                 gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
 
-                osc.connect(gain);
-                gain.connect(whistleAudioCtx.destination);
+                oscMain.connect(gain);
+                oscHarm.connect(harmGain);
+                harmGain.connect(gain);
+                gain.connect(compressor);
 
-                osc.start(now + start);
-                osc.stop(now + start + dur + 0.02);
+                oscMain.start(now + start);
+                oscHarm.start(now + start);
+                oscMain.stop(now + start + dur + 0.02);
+                oscHarm.stop(now + start + dur + 0.02);
                 maxEnd = Math.max(maxEnd, start + dur);
             });
 
@@ -6280,9 +6267,9 @@
             updateScoreboardUI();
 
             // Protect in-place dropdowns & players list from triggering pull-to-refresh
+            // Protect floating rules dropdowns from scrolling the page behind them
             attachScrollIsolation(document.getElementById('picker-list-ruleP1'));
             attachScrollIsolation(document.getElementById('picker-list-ruleP2'));
-            attachScrollIsolation(document.getElementById('playersContainer'));
 
             // Keep single-line team names neatly fitted on viewport resize/orientation change (single coalesced rAF)
             window.addEventListener('resize', () => {
