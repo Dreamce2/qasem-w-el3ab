@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
     <style>
         * {
@@ -27,6 +27,10 @@
             box-sizing: border-box;
             word-break: normal;
             overflow-wrap: break-word;
+        }
+        :root {
+            --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+            --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
         }
         html, body {
             overflow-x: hidden;
@@ -50,7 +54,7 @@
             top: 0;
             left: 0;
             right: 0;
-            height: env(safe-area-inset-top, 0px);
+            height: var(--sat);
             background-color: #0b1120;
             z-index: 95;
             pointer-events: none;
@@ -62,11 +66,11 @@
             width: 100%;
             display: flex;
             flex-direction: column;
-            padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
-            padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
+            padding-top: max(2.5rem, calc(var(--sat) + 2rem));
+            padding-bottom: max(2rem, calc(var(--sab) + 1.5rem));
         }
         #toastContainer {
-            top: max(1.35rem, calc(env(safe-area-inset-top, 0px) + 1.05rem));
+            top: max(1.35rem, calc(var(--sat) + 0.75rem));
         }
 
         /* Smooth responsive buttons without creating stray stacking contexts that bleed into dropdowns */
@@ -635,7 +639,7 @@
                                 <polyline points="2 12 12 17 22 12"/>
                                 <polyline points="2 17 12 22 22 17"/>
                             </svg>
-                            <span id="btnDrawMultiText" class="truncate">قسّم أكتر</span>
+                            <span id="btnDrawMultiText" class="truncate">قسم أكتر</span>
                         </button>
 
                         <!-- Compact Inline Counter: Stepper Only (No Manual Typing) -->
@@ -1481,6 +1485,9 @@
     let isResultsVisible = true;
     let isMultiDrawing = false;
     let isSingleDrawing = false;
+    let drawToken = 0;          // bumps to cancel an in-flight draw
+    let dataVersion = 0;        // bumps when players / rules / team count change
+    let forceMultiLayout = false;
     let multiDrawCount = 3;
     let allGeneratedDraws = [];
     let lastDrawMode = 'single'; // 'single' | 'multi'
@@ -1602,12 +1609,14 @@
         try {
             const tempArea = document.createElement('textarea');
             tempArea.value = text;
+            tempArea.setAttribute('readonly', '');
             tempArea.style.position = 'fixed';
             tempArea.style.opacity = '0';
             tempArea.style.pointerEvents = 'none';
             document.body.appendChild(tempArea);
             tempArea.focus();
             tempArea.select();
+            tempArea.setSelectionRange(0, text.length);
             const ok = document.execCommand('copy');
             document.body.removeChild(tempArea);
             return ok;
@@ -1617,26 +1626,35 @@
         }
     }
 
-    function copyRosterNames() {
+    // Tries the legacy copy first, then the async Clipboard API as a fallback
+    async function copyTextReliable(text) {
+        let ok = copyTextSilently(text);
+        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+        }
+        return ok;
+    }
+
+    async function copyRosterNames() {
         if (!players.length) {
             showToast('القائمة فارغة', '⚠️', 1600);
             return;
         }
         const text = players.map(p => p.name).join('\n');
-        if (copyTextSilently(text)) {
+        if (await copyTextReliable(text)) {
             showToast(`تم نسخ ${players.length} اسم`, '📋', 1600);
         } else {
             showToast('تعذر النسخ', '⚠️', 1800);
         }
     }
 
-    function copySavedSquadNames() {
+    async function copySavedSquadNames() {
         if (!savedSquad.length) {
             showToast('لا يوجد محفوظين للنسخ', '⚠️', 1600);
             return;
         }
         const text = savedSquad.map(p => p.name).join('\n');
-        if (copyTextSilently(text)) {
+        if (await copyTextReliable(text)) {
             showToast(`تم نسخ ${savedSquad.length} اسم`, '📋', 1600);
         } else {
             showToast('تعذر النسخ', '⚠️', 1800);
@@ -1720,6 +1738,7 @@
 
     // Reset draw freshness history whenever roster, rules, or team count changes
     function resetDrawHistory() {
+        dataVersion++;
         recentDrawSignatures.clear();
         recentPairCounts.clear();
         redrawStrictnessLevel = 0;
@@ -2897,6 +2916,7 @@
     }
 
     function renderConstraints() {
+        dataVersion++;
         const list = document.getElementById('constraintsList');
         const badge = document.getElementById('rulesCountBadge');
         if (!list) return;
@@ -3618,27 +3638,138 @@
         return { teams: orderedTeams, warnings };
     }
 
-    // Single team generation (Non-blocking UI frame handoff to prevent button lag)
+    // ---- Solver runs off the main thread (Web Worker) so buttons never freeze ----
+    let solverWorker = null;
+    let solverWorkerFailed = false;
+    let solverReqId = 0;
+    const solverPending = new Map();
+
+    function failSolverWorker() {
+        solverWorkerFailed = true;
+        try { solverWorker && solverWorker.terminate(); } catch (e) {}
+        solverWorker = null;
+        const pending = Array.from(solverPending.values());
+        solverPending.clear();
+        pending.forEach(p => setTimeout(() => p.resolve(computeBalancedTeams(p.used, p.options)), 0));
+    }
+
+    function getSolverWorker() {
+        if (solverWorker) return solverWorker;
+        if (solverWorkerFailed || typeof Worker === 'undefined') return null;
+        try {
+            const code = [
+                'let players = [], constraints = [], teamCount = 3;',
+                shuffle.toString(),
+                getLinkedGroupIds.toString(),
+                getDivisionSignature.toString(),
+                computeBalancedTeams.toString(),
+                'onmessage = function (e) {',
+                '  const d = e.data;',
+                '  players = d.players; constraints = d.constraints; teamCount = d.teamCount;',
+                '  try {',
+                '    const r = computeBalancedTeams(new Set(d.used), { strictnessBoost: d.strictnessBoost, pairHistory: new Map(d.pairHistory) });',
+                '    postMessage({ id: d.id, teams: r.teams.map(t => t.map(p => p.id)), warnings: r.warnings });',
+                '  } catch (err) { postMessage({ id: d.id, error: String(err) }); }',
+                '};'
+            ].join('\n');
+            const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+            w.onmessage = (e) => {
+                const d = e.data;
+                const p = solverPending.get(d.id);
+                if (!p) return;
+                solverPending.delete(d.id);
+                if (d.error) {
+                    p.resolve(computeBalancedTeams(p.used, p.options));
+                    return;
+                }
+                const byId = new Map(p.playersSnapshot.map(pl => [pl.id, pl]));
+                p.resolve({ teams: d.teams.map(ids => ids.map(id => byId.get(id)).filter(Boolean)), warnings: d.warnings });
+            };
+            w.onerror = () => failSolverWorker();
+            solverWorker = w;
+            return w;
+        } catch (e) {
+            solverWorkerFailed = true;
+            return null;
+        }
+    }
+
+    function computeBalancedTeamsAsync(used, options) {
+        return new Promise(resolve => {
+            const w = getSolverWorker();
+            if (!w) {
+                // Fallback (no Worker support): yield one frame, then compute on the main thread
+                requestAnimationFrame(() => setTimeout(() => resolve(computeBalancedTeams(used, options)), 0));
+                return;
+            }
+            const id = ++solverReqId;
+            const playersSnapshot = players.slice();
+            solverPending.set(id, { resolve, used, options, playersSnapshot });
+            w.postMessage({
+                id,
+                players: playersSnapshot,
+                constraints,
+                teamCount,
+                used: Array.from(used || []),
+                strictnessBoost: (options && options.strictnessBoost) || 0,
+                pairHistory: Array.from((options && options.pairHistory) || [])
+            });
+        });
+    }
+
+    const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+    const waitMs = (ms) => new Promise(r => setTimeout(r, ms));
+
+    function setDrawBusy(btn, busy) {
+        if (!btn) return;
+        btn.classList.toggle('opacity-60', busy);
+        btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function resetMultiDrawUI() {
+        const btnMultiText = document.getElementById('btnDrawMultiText');
+        if (btnMultiText) btnMultiText.textContent = 'قسم أكتر';
+        setDrawBusy(document.getElementById('btnDrawMulti'), false);
+    }
+
+    // Cancels whatever draw is running (used by "clear" so no button is ever locked)
+    function cancelActiveDraw() {
+        drawToken++;
+        if (isMultiDrawing) {
+            isMultiDrawing = false;
+            forceMultiLayout = false;
+            resetMultiDrawUI();
+        }
+        if (isSingleDrawing) {
+            isSingleDrawing = false;
+            setDrawBusy(document.getElementById('btnDrawOnce'), false);
+        }
+    }
+
+    // Single team generation (non-blocking)
     async function generateTeams(shouldScroll = true, strictnessBoost = 0) {
         if (isSingleDrawing || isMultiDrawing) return false;
         if (!canGenerateTeams()) return false;
 
+        const token = ++drawToken;
+        const ver = dataVersion;
         isSingleDrawing = true;
         const btnOnce = document.getElementById('btnDrawOnce');
-        const btnRedraw = document.getElementById('redrawBtn');
-        if (btnOnce) btnOnce.disabled = true;
-        if (btnRedraw) btnRedraw.disabled = true;
+        setDrawBusy(btnOnce, true);
 
         try {
-            await yieldUiFrame();
+            await nextFrame();
+            const { teams, warnings } = await computeBalancedTeamsAsync(recentDrawSignatures, {
+                strictnessBoost: strictnessBoost + 1,
+                pairHistory: recentPairCounts
+            });
+            if (token !== drawToken || ver !== dataVersion) return false; // cancelled or data changed meanwhile
+
             lastDrawMode = 'single';
             swapModeDrawIdx = null;
             swapSelection = null;
             lastSwappedKeys.clear();
-            const { teams, warnings } = computeBalancedTeams(recentDrawSignatures, {
-                strictnessBoost: strictnessBoost + 1,
-                pairHistory: recentPairCounts
-            });
+            forceMultiLayout = false;
             recordDrawInHistory(teams);
             allGeneratedDraws = [teams];
             renderAllResults(shouldScroll, 0);
@@ -3646,69 +3777,62 @@
                 showToast(warnings[0], '⚠️', 2600);
             }
             return true;
+        } catch (err) {
+            console.error(err);
+            return false;
         } finally {
-            isSingleDrawing = false;
-            if (btnOnce) btnOnce.disabled = false;
-            if (btnRedraw) btnRedraw.disabled = false;
+            if (token === drawToken) {
+                isSingleDrawing = false;
+                setDrawBusy(btnOnce, false);
+            }
         }
     }
 
-    // Multiple consecutive draws stacked under each other
+    // Multiple consecutive draws: computed off-thread, appended one by one
     async function generateTeamsMultiple(customRounds = null, strictnessBoost = 0) {
         if (isMultiDrawing || isSingleDrawing) return;
         if (!canGenerateTeams()) return;
 
+        const token = ++drawToken;
+        const ver = dataVersion;
         lastDrawMode = 'multi';
         swapModeDrawIdx = null;
         swapSelection = null;
         lastSwappedKeys.clear();
         isMultiDrawing = true;
-        const btnMulti = document.getElementById('btnDrawMulti');
         const btnMultiText = document.getElementById('btnDrawMultiText');
-        const btnOnce = document.getElementById('btnDrawOnce');
-        const btnClear = document.getElementById('btnClearDraw');
-        const btnRedraw = document.getElementById('redrawBtn');
-        const origLabel = 'قسّم أكتر';
-
-        if (btnMulti) btnMulti.disabled = true;
-        if (btnOnce) btnOnce.disabled = true;
-        if (btnClear) btnClear.disabled = true;
-        if (btnRedraw) btnRedraw.disabled = true;
+        setDrawBusy(document.getElementById('btnDrawMulti'), true);
 
         try {
-            await yieldUiFrame();
             const totalRounds = customRounds !== null ? customRounds : multiDrawCount;
+            forceMultiLayout = totalRounds > 1;
             allGeneratedDraws = [];
             const usedSignatures = new Set(recentDrawSignatures);
 
             for (let round = 1; round <= totalRounds; round++) {
-                if (btnMultiText) {
-                    btnMultiText.textContent = `جولة ${round} / ${totalRounds}...`;
-                }
-                const { teams } = computeBalancedTeams(usedSignatures, {
+                if (btnMultiText) btnMultiText.textContent = `جولة ${round} / ${totalRounds}...`;
+
+                const job = computeBalancedTeamsAsync(usedSignatures, {
                     strictnessBoost: strictnessBoost + 1,
                     pairHistory: recentPairCounts
                 });
-                const sig = getDivisionSignature(teams);
-                usedSignatures.add(sig);
+                // keep the staggered reveal, overlapped with the computation
+                const [{ teams }] = await Promise.all([job, round > 1 ? waitMs(160) : nextFrame()]);
+                if (token !== drawToken || ver !== dataVersion) return; // cancelled
+
+                usedSignatures.add(getDivisionSignature(teams));
                 recordDrawInHistory(teams);
-
                 allGeneratedDraws.push(teams);
-                renderAllResults(round === 1, round - 1);
-
-                if (round < totalRounds) {
-                    await new Promise(resolve => setTimeout(resolve, 260));
-                }
+                renderAllResults(round === 1, round - 1, round > 1 ? round - 1 : -1);
             }
         } catch (err) {
             console.error(err);
         } finally {
-            isMultiDrawing = false;
-            if (btnMulti) btnMulti.disabled = false;
-            if (btnOnce) btnOnce.disabled = false;
-            if (btnClear) btnClear.disabled = false;
-            if (btnRedraw) btnRedraw.disabled = false;
-            if (btnMultiText) btnMultiText.textContent = origLabel;
+            if (token === drawToken) {
+                isMultiDrawing = false;
+                forceMultiLayout = false;
+                resetMultiDrawUI();
+            }
         }
     }
 
@@ -3731,7 +3855,7 @@
 
     // Clear only generated team divisions silently
     function clearGeneratedTeams() {
-        if (isMultiDrawing || isSingleDrawing) return;
+        cancelActiveDraw();
         const wrapper = document.getElementById('resultWrapper');
         const grid = document.getElementById('teamsOutputGrid');
 
@@ -3804,13 +3928,13 @@
     }
 
     // Copy a specific division cleanly to the clipboard
-    function copyDrawToClipboard(drawIdx) {
+    async function copyDrawToClipboard(drawIdx) {
         try {
             const text = buildDrawShareText(drawIdx);
             if (!text) return;
             const isMulti = allGeneratedDraws.length > 1;
 
-            if (copyTextSilently(text)) {
+            if (await copyTextReliable(text)) {
                 showToast(isMulti ? `تم نسخ التقسيمة ${drawIdx + 1}` : 'تم نسخ التقسيمة', '📋', 1600);
             } else {
                 showToast('تعذر النسخ', '⚠️', 1800);
@@ -4011,7 +4135,7 @@
         return `
             <div class="${gridClass} items-stretch">
                 ${teams.map((team, idx) => {
-                    const cardDelay = idx * 80;
+                    const cardDelay = idx * 60;
                     const cardAnimClass = animate ? 'draw-card-anim' : '';
                     const cardAnimStyle = animate ? `style="animation-delay: ${cardDelay}ms;"` : '';
                     return `
@@ -4021,7 +4145,7 @@
                         </div>
                         <div class="${isThreeCol ? 'p-1 space-y-1' : 'p-1.5 space-y-1'} flex-1">
                             ${team.map((p, i) => {
-                                const playerDelay = cardDelay + 110 + i * 55;
+                                const playerDelay = cardDelay + 90 + Math.min(i, 10) * 30;
                                 const pAnimClass = animate ? 'draw-player-anim' : '';
                                 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
                                 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
@@ -4050,16 +4174,17 @@
     }
 
     // Render one or multiple divisions with action controls beside each division
-    function renderAllResults(shouldScroll = true, animateDrawIdx = -1) {
+    function renderAllResults(shouldScroll = true, animateDrawIdx = -1, appendIdx = -1) {
         const wrapper = document.getElementById('resultWrapper');
         const container = document.getElementById('teamsOutputGrid');
         const headerBadge = document.getElementById('resultHeaderBadge');
         if (!wrapper || !container) return;
 
-        const isMulti = allGeneratedDraws.length > 1;
+        const isMulti = allGeneratedDraws.length > 1 || forceMultiLayout;
         if (headerBadge) {
-            headerBadge.classList.toggle('hidden', !isMulti);
-            headerBadge.textContent = isMulti ? `${allGeneratedDraws.length} تقسيمات` : '';
+            const showBadge = allGeneratedDraws.length > 1;
+            headerBadge.classList.toggle('hidden', !showBadge);
+            headerBadge.textContent = showBadge ? `${allGeneratedDraws.length} تقسيمات` : '';
         }
         updateSwapHintBar();
 
@@ -4094,7 +4219,7 @@
             </div>
         `;
 
-        container.innerHTML = allGeneratedDraws.map((drawTeams, dIdx) => {
+        const renderBlock = (drawTeams, dIdx) => {
             const shouldAnimate = animateDrawIdx !== -2 && (animateDrawIdx === -1 || animateDrawIdx === dIdx);
             const isSwapHere = swapModeDrawIdx === dIdx;
 
@@ -4123,7 +4248,13 @@
                     ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
                 </div>
             `;
-        }).join('');
+        };
+
+        if (appendIdx >= 0 && isMulti && container.childElementCount === appendIdx && allGeneratedDraws[appendIdx]) {
+            container.insertAdjacentHTML('beforeend', renderBlock(allGeneratedDraws[appendIdx], appendIdx));
+        } else {
+            container.innerHTML = allGeneratedDraws.map(renderBlock).join('');
+        }
 
         wrapper.classList.remove('hidden');
         setResultsVisibility(true);
