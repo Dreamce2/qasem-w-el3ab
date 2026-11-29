@@ -93,6 +93,7 @@
         /* Prevent auto-dark contrast shifts on badges and headers */
         .badge-stable {
             forced-color-adjust: none;
+            transition-property: transform, opacity !important;
         }
 
         /* Smooth isolated vertical scrolling inside pickers & lists (blocks accidental pull-to-refresh) */
@@ -336,7 +337,7 @@
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="toggleRoleInput('isGk')" id="gkRoleBtn" class="py-1.5 px-2 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-between text-xs font-extrabold text-slate-300 transition active:scale-[0.97] hover:border-slate-600">
+                <button type="button" onclick="toggleRoleInput('isGk')" id="gkRoleBtn" class="badge-stable py-1.5 px-2 rounded-lg border border-slate-700 bg-[#0f172a] flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]">
                     <span class="flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/>
@@ -348,7 +349,7 @@
                     </span>
                     <span id="gkRoleCheck" class="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center text-[9px]"></span>
                 </button>
-                <button type="button" onclick="toggleRoleInput('isCap')" id="capRoleBtn" class="py-1.5 px-2 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-between text-xs font-extrabold text-slate-300 transition active:scale-[0.97] hover:border-slate-600">
+                <button type="button" onclick="toggleRoleInput('isCap')" id="capRoleBtn" class="badge-stable py-1.5 px-2 rounded-lg border border-slate-700 bg-[#0f172a] flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]">
                     <span class="flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="2" y="5" width="20" height="14" rx="4"/>
@@ -361,13 +362,13 @@
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="selectSkill(1)" id="skill-btn-1" class="py-1.5 rounded-lg text-xs font-extrabold border border-emerald-500 bg-emerald-500/20 text-emerald-200 flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm">
+                <button type="button" onclick="selectSkill(1)" id="skill-btn-1" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1.5 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
                     </svg>
                     <span>لعّيب</span>
                 </button>
-                <button type="button" onclick="selectSkill(2)" id="skill-btn-2" class="py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-slate-900 text-slate-300 flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                <button type="button" onclick="selectSkill(2)" id="skill-btn-2" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#0f172a] text-slate-300 flex items-center justify-center gap-1.5 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                     </svg>
@@ -458,15 +459,15 @@
             <div id="playersListBody" class="p-2.5 space-y-2">
                 <!-- Quick Action Buttons: Saved Squad, Random Names, Clear List, Paste & Copy Names (Compact Single Row) -->
                 <div class="flex items-center gap-1 pb-1.5 border-b border-slate-800/80">
-                    <div class="grid grid-cols-3 gap-1 flex-1 min-w-0">
-                        <button type="button" onclick="openSavedSquadModal()" class="badge-stable h-[34px] px-1 rounded-lg bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
-                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <div class="grid grid-cols-[1.02fr_0.84fr_1.14fr] gap-1 flex-1 min-w-0">
+                        <button type="button" onclick="openSavedSquadModal()" class="badge-stable h-[34px] px-1.5 rounded-lg bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] sm:text-[10.5px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden active:scale-95">
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                             </svg>
-                            <span>المحفوظين</span>
+                            <span class="leading-none">المحفوظين</span>
                         </button>
-                        <button type="button" onclick="openRandomNamesModal()" class="badge-stable h-[34px] px-1 rounded-lg bg-[#1e224a] border border-[#4b52a8] text-[#c7d2fe] text-[10.5px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
-                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <button type="button" onclick="openRandomNamesModal()" class="badge-stable h-[34px] px-1.5 rounded-lg bg-[#1e224a] border border-[#4b52a8] text-[#c7d2fe] text-[10px] sm:text-[10.5px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden active:scale-95">
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="3" y="3" width="18" height="18" rx="3"/>
                                 <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
                                 <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
@@ -474,33 +475,33 @@
                                 <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>
                                 <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>
                             </svg>
-                            <span>عشوائي</span>
+                            <span class="leading-none">عشوائي</span>
                         </button>
-                        <button type="button" onclick="clearAllPlayers(true)" class="badge-stable h-[34px] px-1 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] sm:text-[11px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
-                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <button type="button" onclick="clearAllPlayers(true)" class="badge-stable h-[34px] px-1.5 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[9.5px] sm:text-[10px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden active:scale-95">
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polyline points="3 6 5 6 21 6"/>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                                 <line x1="10" y1="11" x2="10" y2="17"/>
                                 <line x1="14" y1="11" x2="14" y2="17"/>
                             </svg>
-                            <span>مسح القائمة</span>
+                            <span class="leading-none">مسح القائمة</span>
                         </button>
                     </div>
-                    <button type="button" onclick="pasteRosterNames()" title="لصق أسماء من الحافظة" aria-label="لصق أسماء من الحافظة" class="badge-stable w-9 sm:w-10 h-[34px] shrink-0 rounded-lg bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
+                    <button type="button" onclick="pasteRosterNames()" title="لصق أسماء من الحافظة" aria-label="لصق أسماء من الحافظة" class="badge-stable w-[38px] sm:w-10 h-[34px] shrink-0 rounded-lg bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] flex flex-col items-center justify-center gap-0.5 active:scale-95">
                         <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
                             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
                             <path d="M12 11v6"/>
                             <path d="m9 14 3 3 3-3"/>
                         </svg>
-                        <span class="text-[8.5px] font-black leading-none">لصق</span>
+                        <span class="text-[8.5px] font-extrabold leading-none">لصق</span>
                     </button>
-                    <button type="button" onclick="copyRosterNames()" title="نسخ أسماء اللاعبين" aria-label="نسخ أسماء اللاعبين" class="badge-stable w-9 sm:w-10 h-[34px] shrink-0 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
+                    <button type="button" onclick="copyRosterNames()" title="نسخ أسماء اللاعبين" aria-label="نسخ أسماء اللاعبين" class="badge-stable w-[38px] sm:w-10 h-[34px] shrink-0 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] flex flex-col items-center justify-center gap-0.5 active:scale-95">
                         <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                         </svg>
-                        <span class="text-[8.5px] font-black leading-none">نسخ</span>
+                        <span class="text-[8.5px] font-extrabold leading-none">نسخ</span>
                     </button>
                 </div>
 
@@ -902,7 +903,7 @@
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="toggleEditRole('isGk')" id="editGkBtn" class="py-1.5 px-2 rounded-lg border border-slate-700 bg-slate-950 flex items-center justify-between text-xs font-extrabold text-slate-300 transition active:scale-[0.97] hover:border-slate-600">
+                <button type="button" onclick="toggleEditRole('isGk')" id="editGkBtn" class="badge-stable py-1.5 px-2 rounded-lg border border-slate-700 bg-[#020617] flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]">
                     <span class="flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/>
@@ -914,7 +915,7 @@
                     </span>
                     <span id="editGkCheck" class="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center text-[9px]"></span>
                 </button>
-                <button type="button" onclick="toggleEditRole('isCap')" id="editCapBtn" class="py-1.5 px-2 rounded-lg border border-slate-700 bg-slate-950 flex items-center justify-between text-xs font-extrabold text-slate-300 transition active:scale-[0.97] hover:border-slate-600">
+                <button type="button" onclick="toggleEditRole('isCap')" id="editCapBtn" class="badge-stable py-1.5 px-2 rounded-lg border border-slate-700 bg-[#020617] flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]">
                     <span class="flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="2" y="5" width="20" height="14" rx="4"/>
@@ -927,13 +928,13 @@
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="setEditSkill(1)" id="edit-skill-1" class="py-1.5 rounded-lg text-xs font-extrabold border border-emerald-500 bg-emerald-500/20 text-emerald-200 flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                <button type="button" onclick="setEditSkill(1)" id="edit-skill-1" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1.5 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
                     </svg>
                     <span>لعّيب</span>
                 </button>
-                <button type="button" onclick="setEditSkill(2)" id="edit-skill-2" class="py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-slate-950 text-slate-300 flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                <button type="button" onclick="setEditSkill(2)" id="edit-skill-2" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#020617] text-slate-300 flex items-center justify-center gap-1.5 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                     </svg>
@@ -1978,20 +1979,20 @@
                         <span class="text-xs font-bold text-slate-100 truncate">${escapeHtml(p.name)}</span>
                     </button>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'skill')" title="تبديل المستوى (لعّيب / جامد)" class="h-6 px-1.5 min-w-[46px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95 ${p.skill === 2 ? 'bg-purple-500/25 border-purple-400 text-purple-200 shadow-sm' : 'bg-emerald-500/20 border-emerald-500/45 text-emerald-200'}">
+                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'skill')" title="تبديل المستوى (لعّيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[48px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${p.skill === 2 ? 'bg-[#281b40] border-[#64419c] text-[#e9d5ff]' : 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'}">
                             ${p.skill === 2 ? SKILL_GAMED_ICON_SVG : SKILL_LA3EEB_ICON_SVG}
                             <span>${p.skill === 2 ? 'جامد' : 'لعّيب'}</span>
                         </button>
-                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'isCap')" title="كابتن" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-95 ${p.isCap ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'}">
+                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'isCap')" title="كابتن" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isCap ? 'bg-[#362812] border-[#855c1c] text-[#fde68a]' : 'bg-[#0f172a] border-[#334155] text-[#94a3b8]'}">
                             ${CAPTAIN_ICON_SVG}
                         </button>
-                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'isGk')" title="حارس مرمى" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-95 ${p.isGk ? 'bg-sky-500/25 border-sky-400 text-sky-300' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'}">
+                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'isGk')" title="حارس مرمى" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isGk ? 'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]' : 'bg-[#0f172a] border-[#334155] text-[#94a3b8]'}">
                             ${GK_ICON_SVG}
                         </button>
-                        <button type="button" onclick="startEditSavedSquadPlayer('${p.id}')" title="تعديل الاسم" class="w-6 h-6 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
+                        <button type="button" onclick="startEditSavedSquadPlayer('${p.id}')" title="تعديل الاسم" class="badge-stable w-6 h-6 rounded-md bg-[#0f172a] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
                             ${EDIT_ICON_SVG}
                         </button>
-                        <button type="button" onclick="removeSavedSquadPlayer('${p.id}')" title="حذف من المحفوظين" class="w-6 h-6 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 flex items-center justify-center transition active:scale-95">
+                        <button type="button" onclick="removeSavedSquadPlayer('${p.id}')" title="حذف من المحفوظين" class="badge-stable w-6 h-6 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] flex items-center justify-center active:scale-95">
                             ${CLOSE_ICON_SVG}
                         </button>
                     </div>
@@ -2325,15 +2326,16 @@
 
         if (active) {
             if (color === 'sky') {
-                btn.className = 'py-1.5 px-2 rounded-lg border border-sky-400 bg-sky-500/20 flex items-center justify-between text-xs font-extrabold text-sky-200 transition active:scale-[0.97]';
+                btn.className = 'badge-stable py-1.5 px-2 rounded-lg border border-[#1f628c] bg-[#0e2c42] flex items-center justify-between text-xs font-extrabold text-[#bae6fd] active:scale-[0.97]';
                 check.className = 'w-3.5 h-3.5 rounded-full border border-sky-300 bg-sky-400 text-slate-950 font-black flex items-center justify-center';
             } else {
-                btn.className = 'py-1.5 px-2 rounded-lg border border-amber-400 bg-amber-500/20 flex items-center justify-between text-xs font-extrabold text-amber-200 transition active:scale-[0.97]';
+                btn.className = 'badge-stable py-1.5 px-2 rounded-lg border border-[#855c1c] bg-[#362812] flex items-center justify-between text-xs font-extrabold text-[#fde68a] active:scale-[0.97]';
                 check.className = 'w-3.5 h-3.5 rounded-full border border-amber-300 bg-amber-400 text-slate-950 font-black flex items-center justify-center';
             }
             check.innerHTML = MINI_CHECK_ICON_SVG;
         } else {
-            btn.className = `py-1.5 px-2 rounded-lg border border-slate-700 ${idleBg} flex items-center justify-between text-xs font-extrabold text-slate-300 transition active:scale-[0.97] hover:border-slate-600`;
+            const solidIdleBg = idleBg === 'bg-slate-950' ? 'bg-[#020617]' : 'bg-[#0f172a]';
+            btn.className = `badge-stable py-1.5 px-2 rounded-lg border border-slate-700 ${solidIdleBg} flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]`;
             check.className = 'w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center';
             check.innerHTML = '';
         }
@@ -2343,12 +2345,13 @@
         const btn1 = document.getElementById(btn1Id);
         const btn2 = document.getElementById(btn2Id);
         if (!btn1 || !btn2) return;
-        const idle = `py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 ${idleBg} text-slate-300 flex items-center justify-center gap-1.5 transition active:scale-[0.97]`;
+        const solidIdleBg = idleBg === 'bg-slate-950' ? 'bg-[#020617]' : 'bg-[#0f172a]';
+        const idle = `badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 ${solidIdleBg} text-slate-300 flex items-center justify-center gap-1.5 active:scale-[0.97]`;
         btn1.className = level === 1
-            ? 'py-1.5 rounded-lg text-xs font-extrabold border border-emerald-500 bg-emerald-500/20 text-emerald-200 flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm'
+            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1.5 active:scale-[0.97]'
             : idle;
         btn2.className = level === 2
-            ? 'py-1.5 rounded-lg text-xs font-extrabold border border-purple-400 bg-purple-500/20 text-purple-200 flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm'
+            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64419c] bg-[#281b40] text-[#e9d5ff] flex items-center justify-center gap-1.5 active:scale-[0.97]'
             : idle;
     }
 
@@ -3133,20 +3136,20 @@
                     <span title="${escapeHtml(p.name)}" class="text-xs font-bold text-slate-100 flex-1 min-w-0 truncate text-right">${escapeHtml(formatRosterDisplayName(p.name))}</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="togglePlayerProp('${p.id}', 'skill')" title="تبديل المستوى (لعّيب / جامد)" class="h-6 px-1.5 min-w-[50px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95 ${p.skill === 2 ? 'bg-purple-500/25 border-purple-400 text-purple-200 shadow-sm' : 'bg-emerald-500/20 border-emerald-500/45 text-emerald-200'}">
+                    <button type="button" onclick="togglePlayerProp('${p.id}', 'skill')" title="تبديل المستوى (لعّيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[50px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${p.skill === 2 ? 'bg-[#281b40] border-[#64419c] text-[#e9d5ff]' : 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'}">
                         ${p.skill === 2 ? SKILL_GAMED_ICON_SVG : SKILL_LA3EEB_ICON_SVG}
                         <span>${p.skill === 2 ? 'جامد' : 'لعّيب'}</span>
                     </button>
-                    <button type="button" onclick="togglePlayerProp('${p.id}', 'isCap')" title="كابتن رأس مجموعة" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-95 ${p.isCap ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-slate-200'}">
+                    <button type="button" onclick="togglePlayerProp('${p.id}', 'isCap')" title="كابتن رأس مجموعة" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isCap ? 'bg-[#362812] border-[#855c1c] text-[#fde68a]' : 'bg-[#020617] border-[#334155] text-[#94a3b8]'}">
                         ${CAPTAIN_ICON_SVG}
                     </button>
-                    <button type="button" onclick="togglePlayerProp('${p.id}', 'isGk')" title="حارس مرمى" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-95 ${p.isGk ? 'bg-sky-500/25 border-sky-400 text-sky-300' : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-slate-200'}">
+                    <button type="button" onclick="togglePlayerProp('${p.id}', 'isGk')" title="حارس مرمى" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isGk ? 'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]' : 'bg-[#020617] border-[#334155] text-[#94a3b8]'}">
                         ${GK_ICON_SVG}
                     </button>
-                    <button type="button" onclick="openEditPlayerModal('${p.id}')" title="تعديل" class="w-6 h-6 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
+                    <button type="button" onclick="openEditPlayerModal('${p.id}')" title="تعديل" class="badge-stable w-6 h-6 rounded-md bg-[#020617] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
                         ${EDIT_ICON_SVG}
                     </button>
-                    <button type="button" onclick="removePlayer('${p.id}')" title="حذف" class="w-6 h-6 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 flex items-center justify-center transition active:scale-95">
+                    <button type="button" onclick="removePlayer('${p.id}')" title="حذف" class="badge-stable w-6 h-6 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] flex items-center justify-center active:scale-95">
                         ${CLOSE_ICON_SVG}
                     </button>
                 </div>
