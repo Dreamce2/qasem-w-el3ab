@@ -228,6 +228,34 @@
         .toss-reveal-anim {
             animation: tossReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        @keyframes matchEndRedFlash {
+            0%, 100% {
+                border-color: rgba(244, 63, 94, 0.95);
+                box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.55), 0 0 34px rgba(244, 63, 94, 0.45), inset 0 0 24px rgba(244, 63, 94, 0.22);
+            }
+            50% {
+                border-color: rgba(244, 63, 94, 0.25);
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0), 0 0 10px rgba(244, 63, 94, 0.12), inset 0 0 4px rgba(244, 63, 94, 0.04);
+            }
+        }
+        @keyframes matchEndRedVeil {
+            0%, 100% { opacity: 0.26; }
+            50% { opacity: 0.04; }
+        }
+        .match-ended-flash {
+            animation: matchEndRedFlash 0.95s ease-in-out infinite !important;
+        }
+        .match-ended-veil {
+            background: radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.38) 0%, rgba(225, 29, 72, 0.16) 55%, rgba(244, 63, 94, 0.32) 100%);
+            animation: matchEndRedVeil 0.95s ease-in-out infinite !important;
+        }
+        @keyframes powerSaverRedFlash {
+            0%, 100% { box-shadow: inset 0 0 0 3px rgba(244, 63, 94, 0.72), inset 0 0 48px rgba(225, 29, 72, 0.28); }
+            50% { box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.14), inset 0 0 10px rgba(225, 29, 72, 0.04); }
+        }
+        .power-saver-ended-flash {
+            animation: powerSaverRedFlash 1.05s ease-in-out infinite !important;
+        }
     </style>
 </head>
 <body>
@@ -361,14 +389,21 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="selectSkill(1)" id="skill-btn-1" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1.5 active:scale-[0.97]">
+            <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="selectSkill(1)" id="skill-btn-1" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64748b] bg-[#1e293b] text-[#f1f5f9] flex items-center justify-center gap-1 active:scale-[0.97]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M5 20a7 7 0 0 1 14 0"/>
+                    </svg>
+                    <span>عادي</span>
+                </button>
+                <button type="button" onclick="selectSkill(2)" id="skill-btn-2" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#0f172a] text-slate-300 flex items-center justify-center gap-1 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
                     </svg>
-                    <span>لعّيب</span>
+                    <span>لعيب</span>
                 </button>
-                <button type="button" onclick="selectSkill(2)" id="skill-btn-2" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#0f172a] text-slate-300 flex items-center justify-center gap-1.5 active:scale-[0.97]">
+                <button type="button" onclick="selectSkill(3)" id="skill-btn-3" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#0f172a] text-slate-300 flex items-center justify-center gap-1 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                     </svg>
@@ -634,7 +669,7 @@
                             <line x1="15" y1="15" x2="21" y2="21"/>
                             <line x1="4" y1="4" x2="9" y2="9"/>
                         </svg>
-                        <span class="truncate">قسّم مرة واحدة</span>
+                        <span class="truncate">قسم مره واحده</span>
                     </button>
                 </div>
 
@@ -648,7 +683,7 @@
                                 <polyline points="2 12 12 17 22 12"/>
                                 <polyline points="2 17 12 22 22 17"/>
                             </svg>
-                            <span id="btnDrawMultiText" class="truncate">قسّم أكتر</span>
+                            <span id="btnDrawMultiText" class="truncate">قسم اكتر</span>
                         </button>
 
                         <!-- Compact Inline Counter: Stepper Only (No Manual Typing) -->
@@ -927,14 +962,21 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="setEditSkill(1)" id="edit-skill-1" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1.5 active:scale-[0.97]">
+            <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setEditSkill(1)" id="edit-skill-1" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64748b] bg-[#1e293b] text-[#f1f5f9] flex items-center justify-center gap-1 active:scale-[0.97]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M5 20a7 7 0 0 1 14 0"/>
+                    </svg>
+                    <span>عادي</span>
+                </button>
+                <button type="button" onclick="setEditSkill(2)" id="edit-skill-2" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#020617] text-slate-300 flex items-center justify-center gap-1 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
                     </svg>
-                    <span>لعّيب</span>
+                    <span>لعيب</span>
                 </button>
-                <button type="button" onclick="setEditSkill(2)" id="edit-skill-2" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#020617] text-slate-300 flex items-center justify-center gap-1.5 active:scale-[0.97]">
+                <button type="button" onclick="setEditSkill(3)" id="edit-skill-3" class="badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 bg-[#020617] text-slate-300 flex items-center justify-center gap-1 active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                     </svg>
@@ -1085,8 +1127,10 @@
     </div>
 
     <!-- Match Timer, Scoreboard & Toss Modal -->
-    <div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-50 p-3 overflow-y-auto">
-        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3 max-w-sm w-full my-auto flex flex-col shadow-2xl">
+    <div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="fixed inset-0 bg-slate-950/85 hidden items-start sm:items-center justify-center z-50 p-3 overflow-y-auto">
+        <div id="matchTimerModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-3 max-w-sm w-full my-auto flex flex-col shadow-2xl">
+            <!-- Red Flash Veil Shown When Match Ends (By Goals or Time) -->
+            <div id="matchEndFlashOverlay" class="hidden match-ended-veil absolute inset-0 rounded-2xl pointer-events-none z-20" aria-hidden="true"></div>
             <!-- Header -->
             <div class="flex items-center justify-between pb-2 border-b border-slate-800/90 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -1128,9 +1172,9 @@
                 </div>
             </div>
 
-            <!-- Segmented Tabs: Timer & Scoreboard | Toss (Who Starts + Coin Flip) -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 mt-2 rounded-xl bg-slate-950/85 border border-slate-800 shrink-0">
-                <button type="button" id="matchTabBtn-timer" onclick="switchMatchModalTab('timer')" class="py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+            <!-- Segmented Tabs: Timer & Scoreboard | Day Captains | Toss -->
+            <div class="grid grid-cols-[1.28fr_1fr_0.78fr] gap-1 p-1 mt-2 rounded-xl bg-slate-950/85 border border-slate-800 shrink-0">
+                <button type="button" id="matchTabBtn-timer" onclick="switchMatchModalTab('timer')" class="py-1.5 px-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-extrabold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 transition active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="10" y1="2" x2="14" y2="2"/>
                         <line x1="12" y1="14" x2="15" y2="11"/>
@@ -1138,7 +1182,14 @@
                     </svg>
                     <span>التايمر والنتيجة</span>
                 </button>
-                <button type="button" id="matchTabBtn-toss" onclick="switchMatchModalTab('toss')" class="py-1.5 px-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                <button type="button" id="matchDayCaptainsBtn" onclick="openDayCaptainsModal()" class="py-1.5 px-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-extrabold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 transition active:scale-[0.97]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="4"/>
+                        <path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/>
+                    </svg>
+                    <span>كباتن اليوم</span>
+                </button>
+                <button type="button" id="matchTabBtn-toss" onclick="switchMatchModalTab('toss')" class="py-1.5 px-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-extrabold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 transition active:scale-[0.97]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9"/>
                         <circle cx="12" cy="12" r="5" stroke-dasharray="2.5 2"/>
@@ -1177,45 +1228,56 @@
                     <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300" style="width: 100%"></div>
                 </div>
 
-                <!-- Quick Duration Presets (5 / 10 / 15 min) -->
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="setTimerPreset(5)" id="preset-5" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">5 د</button>
-                    <button type="button" onclick="setTimerPreset(10)" id="preset-10" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">10 د</button>
-                    <button type="button" onclick="setTimerPreset(15)" id="preset-15" class="py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">15 د</button>
+                <!-- Segmented Duration Presets (5 / 10 / 15 min) -->
+                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-900/85 border border-slate-800/90">
+                    <button type="button" onclick="setTimerPreset(5)" id="preset-5" class="py-1 rounded-lg bg-transparent hover:bg-slate-800/80 border border-transparent text-slate-400 hover:text-slate-200 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">5 د</button>
+                    <button type="button" onclick="setTimerPreset(10)" id="preset-10" class="py-1 rounded-lg bg-transparent hover:bg-slate-800/80 border border-transparent text-slate-400 hover:text-slate-200 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">10 د</button>
+                    <button type="button" onclick="setTimerPreset(15)" id="preset-15" class="py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 text-xs font-black transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">15 د</button>
                 </div>
 
-                <!-- Compact Side-by-Side Row: Target Goals + Match Power Saver (Fits Without Scrolling) -->
-                <div class="grid grid-cols-2 gap-1.5">
-                    <!-- Target Goals to Win Control -->
-                    <div class="flex flex-col justify-between gap-1 px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <span class="text-[10px] font-extrabold text-slate-300 flex items-center justify-center gap-1">
-                            <svg class="w-3 h-3 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <!-- Unified Clean Settings Strip: Target Goals + Power Saver -->
+                <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 divide-y divide-slate-800/80">
+                    <!-- Row 1: Target Goals to Win -->
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5">
+                        <span class="text-[11px] font-extrabold text-slate-200 flex items-center gap-1.5 shrink-0">
+                            <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9"/>
                                 <circle cx="12" cy="12" r="5"/>
                                 <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
                             </svg>
                             <span>أهداف الفوز</span>
                         </span>
-                        <div dir="ltr" class="flex items-center justify-between gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-700/80">
+                        <div dir="ltr" class="flex items-center gap-1 bg-slate-950/85 p-0.5 rounded-lg border border-slate-800 shrink-0">
                             <button type="button" id="btnDecTargetGoals" onclick="changeTargetGoals(-1)" aria-label="تقليل أهداف الفوز" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35 shrink-0">−</button>
-                            <span id="targetGoalsDisplay" dir="rtl" class="flex-1 text-center text-[10.5px] font-black text-amber-200 tabular-nums select-none whitespace-nowrap">3 أهداف</span>
+                            <span id="targetGoalsDisplay" dir="rtl" class="min-w-[58px] px-1 text-center text-[11px] font-black text-amber-200 tabular-nums select-none whitespace-nowrap">3 أهداف</span>
                             <button type="button" id="btnIncTargetGoals" onclick="changeTargetGoals(1)" aria-label="زيادة أهداف الفوز" class="w-6 h-6 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35 shrink-0">+</button>
                         </div>
                     </div>
 
-                    <!-- Match Power Saver Control (Manual or Auto on Match Start/Resume) -->
-                    <div class="flex flex-col justify-between gap-1 px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <span class="text-[10px] font-extrabold text-slate-300 flex items-center justify-center gap-1">
-                            <svg class="w-3 h-3 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <!-- Row 2: Match Power Saver (Auto Switch + Instant Launch) -->
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5">
+                        <span class="text-[11px] font-extrabold text-slate-200 flex items-center gap-1.5 shrink-0">
+                            <svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
                                 <line x1="22" y1="11" x2="22" y2="13"/>
                                 <path d="M9 10l-1.5 2H11l-1.5 2"/>
                             </svg>
                             <span>توفير الطاقة</span>
                         </span>
-                        <div class="grid grid-cols-2 gap-1">
-                            <button type="button" id="btnPowerSaverAuto" onclick="togglePowerSaverAuto()" title="تشغيل تلقائي عند بدء أو استكمال الماتش" class="h-7 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-extrabold whitespace-nowrap transition active:scale-95">تلقائي</button>
-                            <button type="button" onclick="enterPowerSaverMode()" title="تشغيل وضع توفير الطاقة الآن" class="h-7 px-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 text-[10px] font-black whitespace-nowrap transition active:scale-95">تشغيل</button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="btnPowerSaverAuto" onclick="togglePowerSaverAuto()" role="switch" aria-checked="false" title="تشغيل تلقائي عند بدء أو استكمال الماتش" class="flex items-center gap-1.5 py-0.5 px-1 rounded-lg hover:bg-slate-800/70 transition active:scale-95">
+                                <span id="powerSaverAutoLabel" class="text-[10.5px] font-extrabold text-slate-400">تلقائي</span>
+                                <span id="powerSaverAutoTrack" dir="ltr" class="w-7 h-4 rounded-full bg-slate-800 border border-slate-700 p-0.5 flex items-center transition-colors">
+                                    <span id="powerSaverAutoThumb" class="w-2.5 h-2.5 rounded-full bg-slate-400 transition-transform duration-150 translate-x-0"></span>
+                                </span>
+                            </button>
+                            <span class="w-px h-4 bg-slate-800" aria-hidden="true"></span>
+                            <button type="button" onclick="enterPowerSaverMode()" title="تشغيل وضع توفير الطاقة الآن" class="h-6 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/90 text-emerald-300 text-[10.5px] font-black flex items-center gap-1 whitespace-nowrap transition active:scale-95">
+                                <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                </svg>
+                                <span>تشغيل</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1253,19 +1315,23 @@
                 </div>
 
                 <!-- Target Goals / Time Expiry Winner Announcement Banner -->
-                <div id="matchWinnerBanner" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">
-                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                        <svg class="w-4 h-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-                            <path d="M4 22h16"/>
-                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-                        </svg>
-                        <span id="matchWinnerText" class="text-[11px] font-black leading-snug whitespace-normal break-words">انتهى الماتش!</span>
+                <div id="matchWinnerBanner" class="hidden flex-col gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                            <svg class="w-4 h-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                                <path d="M4 22h16"/>
+                                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                            </svg>
+                            <span id="matchWinnerText" class="text-[11px] font-black leading-snug whitespace-normal break-words">انتهى الماتش!</span>
+                        </div>
+                        <span id="matchWinnerBadge" class="px-1.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-black shrink-0">فائز</span>
                     </div>
-                    <span id="matchWinnerBadge" class="px-1.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-black shrink-0">فائز</span>
+                    <!-- Winner-Stays Next Match / Penalty Winner Controls -->
+                    <div id="matchNextRotationControls" class="hidden w-full pt-1 border-t border-amber-400/25"></div>
                 </div>
 
                 <!-- Unified Stadium-Style Match Scoreboard -->
@@ -1278,10 +1344,15 @@
 
                     <div class="grid grid-cols-2">
                         <!-- Team A Side -->
-                        <div class="p-2 pl-4 flex flex-col items-center gap-1">
-                            <div class="w-full flex flex-col items-center">
-                                <textarea rows="1" id="scoreTeamAName" maxlength="28" oninput="onScoreTeamNameInput('A', this.value, this)" onblur="onScoreTeamNameBlur('A', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="اسم الفريق الأول" class="w-full bg-transparent hover:bg-emerald-500/10 focus:bg-slate-900/90 border-b border-transparent focus:border-emerald-400/70 rounded-t-md px-1 py-0.5 text-xs sm:text-sm font-black text-emerald-300 text-center leading-tight resize-none overflow-hidden whitespace-normal break-words focus:outline-none transition">الفريق الأول</textarea>
-                                <span id="scoreTeamASub" class="hidden text-[9.5px] font-bold text-slate-400 text-center max-w-full leading-tight whitespace-normal"></span>
+                        <div class="p-2 pl-4 flex flex-col items-center gap-1.5">
+                            <div class="w-full flex items-center gap-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-1">
+                                <textarea rows="1" id="scoreTeamAName" maxlength="28" oninput="onScoreTeamNameInput('A', this.value, this)" onblur="onScoreTeamNameBlur('A', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="اسم الفريق الأول" class="flex-1 min-w-0 bg-transparent focus:bg-slate-900/90 rounded px-0.5 text-xs font-black text-emerald-300 text-center leading-tight resize-none overflow-hidden whitespace-normal break-words focus:outline-none transition">الفريق الأول</textarea>
+                                <button type="button" onclick="openScoreCaptainPicker('A')" title="اختر من كباتن اليوم" aria-label="اختر كابتن الفريق الأول من كباتن اليوم" class="w-6 h-6 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 flex items-center justify-center shrink-0 transition active:scale-90">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m7 15 5 5 5-5"/>
+                                        <path d="m7 9 5-5 5 5"/>
+                                    </svg>
+                                </button>
                             </div>
 
                             <div class="w-full rounded-xl bg-emerald-500/15 border border-emerald-500/35 overflow-hidden flex flex-col">
@@ -1298,10 +1369,15 @@
                         </div>
 
                         <!-- Team B Side -->
-                        <div class="p-2 pr-4 flex flex-col items-center gap-1">
-                            <div class="w-full flex flex-col items-center">
-                                <textarea rows="1" id="scoreTeamBName" maxlength="28" oninput="onScoreTeamNameInput('B', this.value, this)" onblur="onScoreTeamNameBlur('B', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="اسم الفريق الثاني" class="w-full bg-transparent hover:bg-sky-500/10 focus:bg-slate-900/90 border-b border-transparent focus:border-sky-400/70 rounded-t-md px-1 py-0.5 text-xs sm:text-sm font-black text-sky-300 text-center leading-tight resize-none overflow-hidden whitespace-normal break-words focus:outline-none transition">الفريق الثاني</textarea>
-                                <span id="scoreTeamBSub" class="hidden text-[9.5px] font-bold text-slate-400 text-center max-w-full leading-tight whitespace-normal"></span>
+                        <div class="p-2 pr-4 flex flex-col items-center gap-1.5">
+                            <div class="w-full flex items-center gap-1 rounded-lg bg-sky-500/10 border border-sky-500/30 px-1.5 py-1">
+                                <textarea rows="1" id="scoreTeamBName" maxlength="28" oninput="onScoreTeamNameInput('B', this.value, this)" onblur="onScoreTeamNameBlur('B', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="اسم الفريق الثاني" class="flex-1 min-w-0 bg-transparent focus:bg-slate-900/90 rounded px-0.5 text-xs font-black text-sky-300 text-center leading-tight resize-none overflow-hidden whitespace-normal break-words focus:outline-none transition">الفريق الثاني</textarea>
+                                <button type="button" onclick="openScoreCaptainPicker('B')" title="اختر من كباتن اليوم" aria-label="اختر كابتن الفريق الثاني من كباتن اليوم" class="w-6 h-6 rounded-md bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 flex items-center justify-center shrink-0 transition active:scale-90">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m7 15 5 5 5-5"/>
+                                        <path d="m7 9 5-5 5 5"/>
+                                    </svg>
+                                </button>
                             </div>
 
                             <div class="w-full rounded-xl bg-sky-500/15 border border-sky-500/35 overflow-hidden flex flex-col">
@@ -1317,6 +1393,16 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Waiting Teams Queue Strip (Shown when Day Captains / Toss Queue is Active) -->
+                <div id="matchQueueBar" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/30">
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                        <span class="text-[10px] font-extrabold text-amber-300 shrink-0">في الانتظار:</span>
+                        <span id="matchQueueNamesText" class="text-[10.5px] font-bold text-slate-200 truncate"></span>
+                    </div>
+                    <button type="button" onclick="openDayCaptainsModal()" class="px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 text-[10px] font-extrabold shrink-0 transition active:scale-95">تعديل</button>
                 </div>
             </div>
             </div>
@@ -1416,6 +1502,94 @@
         </div>
     </div>
 
+    <!-- Day Captains Modal (Write Today's Captains & Play in Order or Draw) -->
+    <div id="matchCaptainsModal" onclick="if(event.target===this) closeDayCaptainsModal()" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-[90] p-3">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 max-w-sm w-full space-y-2.5 shadow-2xl flex flex-col max-h-[84vh]">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800/90 shrink-0 gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/35 text-amber-300 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="4"/>
+                            <path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/>
+                        </svg>
+                    </span>
+                    <h3 class="text-xs font-black text-white truncate">كباتن اليوم</h3>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div dir="ltr" class="flex items-center gap-1 bg-slate-950/90 px-1 py-0.5 rounded-lg border border-slate-700/80">
+                        <button type="button" id="btnDecDayCaptains" onclick="changeDayCaptainsCount(-1)" aria-label="تقليل عدد الفرق" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35">−</button>
+                        <span id="dayCaptainsCountDisplay" dir="rtl" class="px-1 text-[11px] font-extrabold text-amber-200 tabular-nums">3 فرق</span>
+                        <button type="button" id="btnIncDayCaptains" onclick="changeDayCaptainsCount(1)" aria-label="زيادة عدد الفرق" class="w-5 h-5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 font-black text-xs flex items-center justify-center transition active:scale-90 disabled:opacity-35">+</button>
+                    </div>
+                    <button type="button" onclick="closeDayCaptainsModal()" aria-label="إغلاق" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" id="dayCaptainsAutofillBtn" onclick="autofillDayCaptainsFromRoster()" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 text-[11px] font-extrabold items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>جلب الكباتن من القائمة الحالية</span>
+            </button>
+
+            <div id="dayCaptainsInputsContainer" class="scroll-isolated space-y-2 overflow-y-auto pr-0.5 max-h-[42vh]"></div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/90 shrink-0">
+                <button type="button" onclick="applyDayCaptainsLineup(false)" class="h-10 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-md">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>لعب بالترتيب</span>
+                </button>
+                <button type="button" onclick="applyDayCaptainsLineup(true)" class="h-10 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
+                        <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
+                        <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+                        <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>
+                        <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <span>اسحب قرعة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Day Captains Picker Modal (For Scoreboard Team A / B) -->
+    <div id="scoreCaptainPickerModal" onclick="if(event.target===this) closeScoreCaptainPicker()" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-[95] p-3">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 max-w-[320px] w-full space-y-2.5 shadow-2xl flex flex-col max-h-[80vh]">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800/90 shrink-0 gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/35 text-amber-300 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="4"/>
+                            <path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/>
+                        </svg>
+                    </span>
+                    <h3 id="scoreCaptainPickerTitle" class="text-xs font-black text-white truncate">اختر من كباتن اليوم</h3>
+                </div>
+                <button type="button" onclick="closeScoreCaptainPicker()" aria-label="إغلاق" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div id="scoreCaptainPickerList" class="scroll-isolated space-y-1.5 overflow-y-auto pr-0.5 max-h-[44vh]"></div>
+
+            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-800/90 shrink-0">
+                <button type="button" onclick="closeScoreCaptainPicker(); openDayCaptainsModal();" class="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-extrabold text-[11px] flex items-center justify-center gap-1 transition active:scale-95">
+                    <span>تعديل الكباتن</span>
+                </button>
+                <button type="button" onclick="resetScoreSideToDefault()" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-extrabold text-[11px] flex items-center justify-center gap-1 transition active:scale-95">
+                    <span>الاسم الافتراضي</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- OLED Black Match Power Saver Overlay (Minimal Clock & Scoreboard Only) -->
     <div id="matchPowerSaverOverlay" class="fixed inset-0 z-[100] bg-black hidden flex-col justify-between px-4 select-none" style="padding-top: max(1.5rem, calc(env(safe-area-inset-top, 0px) + 1rem)); padding-bottom: max(1.75rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem));">
         <!-- Minimal Top Bar -->
@@ -1468,27 +1642,38 @@
         </div>
 
         <!-- Minimal Bottom Controls -->
-        <div class="w-full max-w-md mx-auto flex items-center gap-2.5">
-            <button type="button" id="powerSaverPlayPauseBtn" onclick="toggleMatchTimer()" class="flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75">
-                <span id="powerSaverPlayPauseIcon" class="flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                </span>
-                <span id="powerSaverPlayPauseText">ابدأ الماتش</span>
-            </button>
-            <button type="button" id="powerSaverNewMatchBtn" onclick="startNewMatch(true)" class="hidden flex-1 py-3 rounded-xl bg-black border border-emerald-800/90 text-[#86c7ac] font-black text-xs items-center justify-center gap-2 active:opacity-75">
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="23 4 23 10 17 10"/>
-                    <polyline points="1 20 1 14 7 14"/>
-                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                </svg>
-                <span>ماتش جديد</span>
-            </button>
-            <button type="button" onclick="playRefereeWhistle(false)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 11l18-5v12L3 14v-3z"/>
-                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
-                </svg>
-            </button>
+        <div class="w-full max-w-md mx-auto space-y-2">
+            <!-- OLED Draw Penalty Winner Picker (Shown only on draw when a waiting team exists) -->
+            <div id="powerSaverDrawPickBar" class="hidden grid-cols-2 gap-2">
+                <button type="button" id="powerSaverPickABtn" onclick="advanceWinnerStaysMatch('A')" class="py-2.5 px-2 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-extrabold text-[11px] truncate active:opacity-75">فاز بالجزاء: A</button>
+                <button type="button" id="powerSaverPickBBtn" onclick="advanceWinnerStaysMatch('B')" class="py-2.5 px-2 rounded-xl bg-black border border-sky-900/80 text-[#7ca5c9] font-extrabold text-[11px] truncate active:opacity-75">فاز بالجزاء: B</button>
+            </div>
+            <div class="w-full flex items-center gap-2.5">
+                <button type="button" id="powerSaverPlayPauseBtn" onclick="toggleMatchTimer()" class="flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75">
+                    <span id="powerSaverPlayPauseIcon" class="flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                    <span id="powerSaverPlayPauseText">ابدأ الماتش</span>
+                </button>
+                <button type="button" id="powerSaverNextTeamBtn" onclick="advanceWinnerStaysMatch()" class="hidden flex-1 py-3 rounded-xl bg-black border border-amber-800/90 text-[#c7a96b] font-black text-xs items-center justify-center gap-1.5 active:opacity-75">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                    <span id="powerSaverNextTeamText">الماتش التالي</span>
+                </button>
+                <button type="button" id="powerSaverNewMatchBtn" onclick="startNewMatch(true)" class="hidden flex-1 py-3 rounded-xl bg-black border border-emerald-800/90 text-[#86c7ac] font-black text-xs items-center justify-center gap-2 active:opacity-75">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    <span>ماتش جديد</span>
+                </button>
+                <button type="button" onclick="playRefereeWhistle(false)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11l18-5v12L3 14v-3z"/>
+                        <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                    </svg>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1553,23 +1738,61 @@
     // Unified crisp outline SVG icons matching Add Player / Clear Divisions style
     const CAPTAIN_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>`;
     const GK_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
+    const SKILL_NORMAL_ICON_SVG = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
     const SKILL_LA3EEB_ICON_SVG = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
     const SKILL_GAMED_ICON_SVG = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
     const EDIT_ICON_SVG = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
     const CLOSE_ICON_SVG = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-    const CHECK_ICON_SVG = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const CHECK_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
     const MINI_CHECK_ICON_SVG = `<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
     const TRASH_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`;
+    const RULE_BULLET_ICON_SVG = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 mt-1.5"></span>`;
+    const PLAY_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+    const PAUSE_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+    const NEW_MATCH_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
     const SOUND_ON_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
     const SOUND_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
-    const PLAY_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
-    const PAUSE_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
-    const NEW_MATCH_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
-    const RULE_BULLET_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></svg>`;
 
-    // Map notification/modal icon tokens to unified crisp outline SVG icons
-    function getUnifiedIconSvg(iconKey = 'info', sizeClass = 'w-3.5 h-3.5') {
-        const key = String(iconKey || 'info');
+    // 3-tier player skill helpers (1 = عادي, 2 = لعيب, 3 = جامد)
+    function normalizeSkillLevel(skill) {
+        const val = parseInt(skill, 10);
+        if (val === 3) return 3;
+        if (val === 2) return 2;
+        return 1;
+    }
+
+    function getNextSkillLevel(skill) {
+        const lvl = normalizeSkillLevel(skill);
+        return lvl >= 3 ? 1 : lvl + 1;
+    }
+
+    function getSkillMeta(skill) {
+        const lvl = normalizeSkillLevel(skill);
+        if (lvl === 3) {
+            return {
+                level: 3,
+                label: 'جامد',
+                icon: SKILL_GAMED_ICON_SVG,
+                badgeClass: 'bg-[#281b40] border-[#64419c] text-[#e9d5ff]'
+            };
+        }
+        if (lvl === 2) {
+            return {
+                level: 2,
+                label: 'لعيب',
+                icon: SKILL_LA3EEB_ICON_SVG,
+                badgeClass: 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'
+            };
+        }
+        return {
+            level: 1,
+            label: 'عادي',
+            icon: SKILL_NORMAL_ICON_SVG,
+            badgeClass: 'bg-[#1b273a] border-[#475569] text-[#cbd5e1]'
+        };
+    }
+
+    function getUnifiedIconSvg(key, sizeClass = 'w-4 h-4') {
         if (key === 'warn' || key === '⚠️') {
             return `<svg class="${sizeClass} shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
         }
@@ -1866,8 +2089,11 @@
     function toggleSavedSquadProp(id, prop) {
         const item = savedSquad.find(p => p.id === id);
         if (!item) return;
-        if (prop === 'skill') item.skill = item.skill === 2 ? 1 : 2;
-        if (prop === 'isCap') item.isCap = !item.isCap;
+        if (prop === 'skill') item.skill = getNextSkillLevel(item.skill);
+        if (prop === 'isCap') {
+            item.isCap = !item.isCap;
+            if (item.isCap) item.skill = 3;
+        }
         if (prop === 'isGk') item.isGk = !item.isGk;
         persistSavedSquad();
         renderSavedSquadList();
@@ -1959,6 +2185,7 @@
 
         container.innerHTML = savedSquad.map((p) => {
             const checked = savedSquadSelectedIds.has(p.id);
+            const skillMeta = getSkillMeta(p.skill);
             if (editingSavedSquadId === p.id) {
                 return `
                     <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-xl border border-amber-400/60 bg-slate-950/95">
@@ -1979,9 +2206,9 @@
                         <span class="text-xs font-bold text-slate-100 truncate">${escapeHtml(p.name)}</span>
                     </button>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'skill')" title="تبديل المستوى (لعّيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[48px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${p.skill === 2 ? 'bg-[#281b40] border-[#64419c] text-[#e9d5ff]' : 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'}">
-                            ${p.skill === 2 ? SKILL_GAMED_ICON_SVG : SKILL_LA3EEB_ICON_SVG}
-                            <span>${p.skill === 2 ? 'جامد' : 'لعّيب'}</span>
+                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'skill')" title="تبديل المستوى (عادي / لعيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[48px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${skillMeta.badgeClass}">
+                            ${skillMeta.icon}
+                            <span>${skillMeta.label}</span>
                         </button>
                         <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'isCap')" title="كابتن" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isCap ? 'bg-[#362812] border-[#855c1c] text-[#fde68a]' : 'bg-[#0f172a] border-[#334155] text-[#94a3b8]'}">
                             ${CAPTAIN_ICON_SVG}
@@ -2027,7 +2254,7 @@
             players.push({
                 id: 'p_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
                 name: item.name,
-                skill: item.skill || 1,
+                skill: assignCap ? 3 : normalizeSkillLevel(item.skill),
                 isGk: Boolean(item.isGk),
                 isCap: assignCap
             });
@@ -2341,23 +2568,31 @@
         }
     }
 
-    function applySkillBtnsStyle(btn1Id, btn2Id, level, idleBg) {
+    function applySkillBtnsStyle(btn1Id, btn2Id, btn3Id, level, idleBg) {
         const btn1 = document.getElementById(btn1Id);
         const btn2 = document.getElementById(btn2Id);
-        if (!btn1 || !btn2) return;
+        const btn3 = document.getElementById(btn3Id);
+        if (!btn1 || !btn2 || !btn3) return;
+        const lvl = normalizeSkillLevel(level);
         const solidIdleBg = idleBg === 'bg-slate-950' ? 'bg-[#020617]' : 'bg-[#0f172a]';
-        const idle = `badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 ${solidIdleBg} text-slate-300 flex items-center justify-center gap-1.5 active:scale-[0.97]`;
-        btn1.className = level === 1
-            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1.5 active:scale-[0.97]'
+        const idle = `badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 ${solidIdleBg} text-slate-400 flex items-center justify-center gap-1 active:scale-[0.97]`;
+        btn1.className = lvl === 1
+            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64748b] bg-[#1e293b] text-[#f1f5f9] flex items-center justify-center gap-1 active:scale-[0.97]'
             : idle;
-        btn2.className = level === 2
-            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64419c] bg-[#281b40] text-[#e9d5ff] flex items-center justify-center gap-1.5 active:scale-[0.97]'
+        btn2.className = lvl === 2
+            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1 active:scale-[0.97]'
+            : idle;
+        btn3.className = lvl === 3
+            ? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64419c] bg-[#281b40] text-[#e9d5ff] flex items-center justify-center gap-1 active:scale-[0.97]'
             : idle;
     }
 
     // Role and skill toggles in Single Add form
     function toggleRoleInput(role) {
         singleRoleState[role] = !singleRoleState[role];
+        if (role === 'isCap' && singleRoleState.isCap) {
+            selectSkill(3);
+        }
         updateRoleButtons();
     }
 
@@ -2367,8 +2602,8 @@
     }
 
     function selectSkill(level) {
-        selectedSkill = level;
-        applySkillBtnsStyle('skill-btn-1', 'skill-btn-2', level, 'bg-slate-900');
+        selectedSkill = normalizeSkillLevel(level);
+        applySkillBtnsStyle('skill-btn-1', 'skill-btn-2', 'skill-btn-3', selectedSkill, 'bg-slate-900');
     }
 
     function addSinglePlayer() {
@@ -2473,7 +2708,7 @@
         if (!player) return;
 
         if (prop === 'skill') {
-            player.skill = player.skill === 2 ? 1 : 2;
+            player.skill = getNextSkillLevel(player.skill);
         } else if (prop === 'isCap') {
             if (!player.isCap) {
                 const currentCaps = players.filter(p => p.isCap).length;
@@ -2489,6 +2724,9 @@
                 }
             }
             player.isCap = !player.isCap;
+            if (player.isCap) {
+                player.skill = 3;
+            }
         } else if (prop === 'isGk') {
             if (!player.isGk) {
                 const linkedIds = getLinkedGroupIds(id);
@@ -2577,18 +2815,21 @@
             }
         }
         tempEditState[role] = !tempEditState[role];
+        if (role === 'isCap' && tempEditState.isCap) {
+            tempEditState.skill = 3;
+        }
         updateEditModalUI();
     }
 
     function setEditSkill(level) {
-        tempEditState.skill = level;
+        tempEditState.skill = normalizeSkillLevel(level);
         updateEditModalUI();
     }
 
     function updateEditModalUI() {
         applyRoleBtnStyle('editGkBtn', 'editGkCheck', tempEditState.isGk, 'sky', 'bg-slate-950');
         applyRoleBtnStyle('editCapBtn', 'editCapCheck', tempEditState.isCap, 'amber', 'bg-slate-950');
-        applySkillBtnsStyle('edit-skill-1', 'edit-skill-2', tempEditState.skill, 'bg-slate-950');
+        applySkillBtnsStyle('edit-skill-1', 'edit-skill-2', 'edit-skill-3', tempEditState.skill, 'bg-slate-950');
     }
 
     function saveEditedPlayer() {
@@ -2669,7 +2910,10 @@
             players.push({
                 id: 'p_' + Date.now() + '_' + added + '_' + Math.random().toString(36).slice(2, 6),
                 name: candidate,
-                skill: Math.random() < 0.35 ? 2 : 1,
+                skill: (() => {
+                    const r = Math.random();
+                    return r < 0.35 ? 1 : (r < 0.72 ? 2 : 3);
+                })(),
                 isGk: false,
                 isCap: false
             });
@@ -3118,7 +3362,7 @@
         if (totalEl) totalEl.textContent = players.length;
         if (capEl) capEl.textContent = players.filter(p => p.isCap).length;
         if (gkEl) gkEl.textContent = players.filter(p => p.isGk).length;
-        if (proEl) proEl.textContent = players.filter(p => p.skill === 2).length;
+        if (proEl) proEl.textContent = players.filter(p => normalizeSkillLevel(p.skill) === 3).length;
 
         if (!container) return;
 
@@ -3129,16 +3373,18 @@
             return;
         }
 
-        container.innerHTML = players.map((p, idx) => `
+        container.innerHTML = players.map((p, idx) => {
+            const skillMeta = getSkillMeta(p.skill);
+            return `
             <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
                 <div class="flex items-center gap-1.5 flex-1 min-w-0">
                     <span class="text-[10px] font-extrabold text-slate-500 w-5 shrink-0 text-center tabular-nums">${idx + 1}.</span>
                     <span title="${escapeHtml(p.name)}" class="text-xs font-bold text-slate-100 flex-1 min-w-0 truncate text-right">${escapeHtml(formatRosterDisplayName(p.name))}</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="togglePlayerProp('${p.id}', 'skill')" title="تبديل المستوى (لعّيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[50px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${p.skill === 2 ? 'bg-[#281b40] border-[#64419c] text-[#e9d5ff]' : 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'}">
-                        ${p.skill === 2 ? SKILL_GAMED_ICON_SVG : SKILL_LA3EEB_ICON_SVG}
-                        <span>${p.skill === 2 ? 'جامد' : 'لعّيب'}</span>
+                    <button type="button" onclick="togglePlayerProp('${p.id}', 'skill')" title="تبديل المستوى (عادي / لعيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[50px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${skillMeta.badgeClass}">
+                        ${skillMeta.icon}
+                        <span>${skillMeta.label}</span>
                     </button>
                     <button type="button" onclick="togglePlayerProp('${p.id}', 'isCap')" title="كابتن رأس مجموعة" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isCap ? 'bg-[#362812] border-[#855c1c] text-[#fde68a]' : 'bg-[#020617] border-[#334155] text-[#94a3b8]'}">
                         ${CAPTAIN_ICON_SVG}
@@ -3154,7 +3400,8 @@
                     </button>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         updateSelectDropdowns();
         renderConstraints();
@@ -3189,18 +3436,28 @@
         const avoids = constraints.filter(c => c.type === 'avoid');
         const totalPlayers = players.length;
         const totalGks = players.filter(p => p.isGk).length;
-        const totalPros = players.filter(p => p.skill === 2).length;
-        const totalSkill = players.reduce((s, p) => s + p.skill, 0);
+        const totalGamed = players.filter(p => normalizeSkillLevel(p.skill) === 3).length;
+        const totalLa3eeb = players.filter(p => normalizeSkillLevel(p.skill) === 2).length;
+        const totalNormal = players.filter(p => normalizeSkillLevel(p.skill) === 1).length;
+        const totalTopTier = totalGamed + totalLa3eeb;
+        const totalSkill = players.reduce((s, p) => s + normalizeSkillLevel(p.skill), 0);
 
         const minTeamSize = Math.floor(totalPlayers / teamCount);
         const maxTeamSize = Math.ceil(totalPlayers / teamCount);
         const minGkPerTeam = Math.floor(totalGks / teamCount);
         const maxGkPerTeam = Math.ceil(totalGks / teamCount);
-        const minProPerTeam = Math.floor(totalPros / teamCount);
-        const maxProPerTeam = Math.ceil(totalPros / teamCount);
+        const minGamedPerTeam = Math.floor(totalGamed / teamCount);
+        const maxGamedPerTeam = Math.ceil(totalGamed / teamCount);
+        const minLa3eebPerTeam = Math.floor(totalLa3eeb / teamCount);
+        const maxLa3eebPerTeam = Math.ceil(totalLa3eeb / teamCount);
+        const minNormalPerTeam = Math.floor(totalNormal / teamCount);
+        const maxNormalPerTeam = Math.ceil(totalNormal / teamCount);
+        const minTopPerTeam = Math.floor(totalTopTier / teamCount);
+        const maxTopPerTeam = Math.ceil(totalTopTier / teamCount);
         const avgSkillPerTeam = totalSkill / teamCount;
         const avgSkillPerPlayer = totalSkill / Math.max(1, totalPlayers);
-        const avgPro = totalPros / teamCount;
+        const avgGamed = totalGamed / teamCount;
+        const avgLa3eeb = totalLa3eeb / teamCount;
 
         const avoidMap = new Map();
         for (const av of avoids) {
@@ -3235,8 +3492,10 @@
                 externalAvoids,
                 capCount: groupPlayers.filter(x => x.isCap).length,
                 gkCount: groupPlayers.filter(x => x.isGk).length,
-                proCount: groupPlayers.filter(x => x.skill === 2).length,
-                skillSum: groupPlayers.reduce((s, x) => s + x.skill, 0),
+                gamedCount: groupPlayers.filter(x => normalizeSkillLevel(x.skill) === 3).length,
+                la3eebCount: groupPlayers.filter(x => normalizeSkillLevel(x.skill) === 2).length,
+                normalCount: groupPlayers.filter(x => normalizeSkillLevel(x.skill) === 1).length,
+                skillSum: groupPlayers.reduce((s, x) => s + normalizeSkillLevel(x.skill), 0),
                 size: groupPlayers.length,
                 avoidDegree: externalAvoids.size
             });
@@ -3250,17 +3509,20 @@
 
             let minSize = Infinity, maxSize = -Infinity;
             let minGk = Infinity, maxGk = -Infinity;
-            let minPro = Infinity, maxPro = -Infinity;
+            let minGamed = Infinity, maxGamed = -Infinity;
+            let minLa3eeb = Infinity, maxLa3eeb = -Infinity;
+            let minNormal = Infinity, maxNormal = -Infinity;
             let minSkill = Infinity, maxSkill = -Infinity;
             let skillVariance = 0;
-            let proVariance = 0;
+            let gamedVariance = 0;
+            let la3eebVariance = 0;
             let rateVariance = 0;
 
             const teamIdSets = avoids.length > 0 ? new Array(teamCount) : null;
 
             for (let tIdx = 0; tIdx < teamCount; tIdx++) {
                 const units = unitTeams[tIdx];
-                let size = 0, capCount = 0, gkCount = 0, proCount = 0, skillSum = 0;
+                let size = 0, capCount = 0, gkCount = 0, gamedCount = 0, la3eebCount = 0, normalCount = 0, skillSum = 0;
                 const ids = teamIdSets ? new Set() : null;
 
                 for (let uIdx = 0; uIdx < units.length; uIdx++) {
@@ -3268,7 +3530,9 @@
                     size += u.size;
                     capCount += u.capCount;
                     gkCount += u.gkCount;
-                    proCount += u.proCount;
+                    gamedCount += u.gamedCount;
+                    la3eebCount += u.la3eebCount;
+                    normalCount += u.normalCount;
                     skillSum += u.skillSum;
                     if (ids) {
                         for (const id of u.ids) ids.add(id);
@@ -3295,25 +3559,50 @@
                 } else if (size < minTeamSize) {
                     fairnessScore += 10000000 * (minTeamSize - size);
                 }
-                if (proCount > maxProPerTeam) {
-                    fairnessScore += 500000 * (proCount - maxProPerTeam);
-                } else if (proCount < minProPerTeam) {
-                    fairnessScore += 500000 * (minProPerTeam - proCount);
+                if (gamedCount > maxGamedPerTeam) {
+                    fairnessScore += 1200000 * (gamedCount - maxGamedPerTeam);
+                } else if (gamedCount < minGamedPerTeam) {
+                    fairnessScore += 1200000 * (minGamedPerTeam - gamedCount);
+                }
+                if (la3eebCount > maxLa3eebPerTeam) {
+                    fairnessScore += 700000 * (la3eebCount - maxLa3eebPerTeam);
+                } else if (la3eebCount < minLa3eebPerTeam) {
+                    fairnessScore += 700000 * (minLa3eebPerTeam - la3eebCount);
+                }
+                if (normalCount > maxNormalPerTeam) {
+                    fairnessScore += 700000 * (normalCount - maxNormalPerTeam);
+                } else if (normalCount < minNormalPerTeam) {
+                    fairnessScore += 700000 * (minNormalPerTeam - normalCount);
+                }
+                const topTierCount = gamedCount + la3eebCount;
+                if (topTierCount > maxTopPerTeam) {
+                    fairnessScore += 900000 * (topTierCount - maxTopPerTeam);
+                } else if (topTierCount < minTopPerTeam) {
+                    fairnessScore += 900000 * (minTopPerTeam - topTierCount);
+                }
+                if (gamedCount > minGamedPerTeam && la3eebCount > minLa3eebPerTeam) {
+                    fairnessScore += 450000;
                 }
 
                 if (size < minSize) minSize = size;
                 if (size > maxSize) maxSize = size;
                 if (gkCount < minGk) minGk = gkCount;
                 if (gkCount > maxGk) maxGk = gkCount;
-                if (proCount < minPro) minPro = proCount;
-                if (proCount > maxPro) maxPro = proCount;
+                if (gamedCount < minGamed) minGamed = gamedCount;
+                if (gamedCount > maxGamed) maxGamed = gamedCount;
+                if (la3eebCount < minLa3eeb) minLa3eeb = la3eebCount;
+                if (la3eebCount > maxLa3eeb) maxLa3eeb = la3eebCount;
+                if (normalCount < minNormal) minNormal = normalCount;
+                if (normalCount > maxNormal) maxNormal = normalCount;
                 if (skillSum < minSkill) minSkill = skillSum;
                 if (skillSum > maxSkill) maxSkill = skillSum;
 
                 const sDiff = skillSum - avgSkillPerTeam;
                 skillVariance += sDiff * sDiff;
-                const pDiff = proCount - avgPro;
-                proVariance += pDiff * pDiff;
+                const gDiff = gamedCount - avgGamed;
+                gamedVariance += gDiff * gDiff;
+                const lDiff = la3eebCount - avgLa3eeb;
+                la3eebVariance += lDiff * lDiff;
                 const rateDiff = (skillSum / Math.max(1, size)) - avgSkillPerPlayer;
                 rateVariance += rateDiff * rateDiff;
             }
@@ -3333,54 +3622,38 @@
 
             const sizeSpread = maxSize - minSize;
             const gkSpread = maxGk - minGk;
-            const proSpread = maxPro - minPro;
+            const gamedSpread = maxGamed - minGamed;
+            const la3eebSpread = maxLa3eeb - minLa3eeb;
+            const normalSpread = maxNormal - minNormal;
             const skillSpread = maxSkill - minSkill;
 
             fairnessScore += sizeSpread * 300000;
             fairnessScore += gkSpread * 400000;
-            fairnessScore += proSpread * 120000;
-            fairnessScore += skillSpread * 60000;
-            fairnessScore += proVariance * 35000 + skillVariance * 25000 + rateVariance * 20000;
+            fairnessScore += gamedSpread * 220000;
+            fairnessScore += la3eebSpread * 130000;
+            fairnessScore += normalSpread * 130000;
+            fairnessScore += skillSpread * 90000;
+            fairnessScore += gamedVariance * 55000 + la3eebVariance * 30000 + skillVariance * 35000 + rateVariance * 25000;
 
+            const teamSigs = [];
             let noveltyPenalty = 0;
-            const sigParts = new Array(teamCount);
             for (let tIdx = 0; tIdx < teamCount; tIdx++) {
-                const units = unitTeams[tIdx];
-                const memberIds = [];
-                for (let uIdx = 0; uIdx < units.length; uIdx++) {
-                    const members = units[uIdx].members;
-                    for (let mIdx = 0; mIdx < members.length; mIdx++) {
-                        memberIds.push(members[mIdx].id);
-                    }
-                }
-                memberIds.sort();
-                sigParts[tIdx] = memberIds.join(',');
-            }
-            sigParts.sort();
-            const sig = sigParts.join('|');
-
-            if (usedSignatures && usedSignatures.has(sig)) {
-                noveltyPenalty += 10000;
-            }
-            if (pairHistory && pairHistory.size > 0) {
-                for (let tIdx = 0; tIdx < teamCount; tIdx++) {
-                    const units = unitTeams[tIdx];
-                    for (let a = 0; a < units.length; a++) {
-                        for (let b = a + 1; b < units.length; b++) {
-                            const memA = units[a].members;
-                            const memB = units[b].members;
-                            for (let m1 = 0; m1 < memA.length; m1++) {
-                                for (let m2 = 0; m2 < memB.length; m2++) {
-                                    const id1 = memA[m1].id;
-                                    const id2 = memB[m2].id;
-                                    const key = id1 < id2 ? `${id1}|${id2}` : `${id2}|${id1}`;
-                                    const seen = pairHistory.get(key);
-                                    if (seen) noveltyPenalty += seen * 65;
-                                }
-                            }
+                const members = unitTeams[tIdx].flatMap(u => u.members);
+                const memberIds = members.map(m => m.id).sort();
+                teamSigs.push(memberIds.join(','));
+                if (pairHistory && pairHistory.size > 0) {
+                    for (let i = 0; i < memberIds.length; i++) {
+                        for (let j = i + 1; j < memberIds.length; j++) {
+                            const key = `${memberIds[i]}|${memberIds[j]}`;
+                            const seen = pairHistory.get(key);
+                            if (seen) noveltyPenalty += seen * 25;
                         }
                     }
                 }
+            }
+            const sig = teamSigs.sort().join('|');
+            if (usedSignatures && usedSignatures.has(sig)) {
+                noveltyPenalty += 100000;
             }
 
             return {
@@ -3524,7 +3797,9 @@
                 size: 0,
                 capCount: 0,
                 gkCount: 0,
-                proCount: 0,
+                gamedCount: 0,
+                la3eebCount: 0,
+                normalCount: 0,
                 skillSum: 0
             }));
 
@@ -3533,7 +3808,8 @@
                 if ((b.gkCount > 0) !== (a.gkCount > 0)) return b.gkCount - a.gkCount;
                 if (b.size !== a.size) return b.size - a.size;
                 if (b.avoidDegree !== a.avoidDegree) return b.avoidDegree - a.avoidDegree;
-                if (b.proCount !== a.proCount) return b.proCount - a.proCount;
+                if (b.gamedCount !== a.gamedCount) return b.gamedCount - a.gamedCount;
+                if (b.la3eebCount !== a.la3eebCount) return b.la3eebCount - a.la3eebCount;
                 return b.skillSum - a.skillSum;
             });
 
@@ -3563,11 +3839,21 @@
                     if (newSize > maxTeamSize) cost += 10000000 * (newSize - maxTeamSize);
                     cost += t.size * 3500;
 
-                    const newPro = t.proCount + unit.proCount;
-                    if (newPro > maxProPerTeam) cost += 500000 * (newPro - maxProPerTeam);
-                    cost += newPro * 2200;
+                    const newGamed = t.gamedCount + unit.gamedCount;
+                    if (newGamed > maxGamedPerTeam) cost += 1200000 * (newGamed - maxGamedPerTeam);
+                    cost += newGamed * 3600;
 
-                    cost += (t.skillSum + unit.skillSum) * 900;
+                    const newLa3eeb = t.la3eebCount + unit.la3eebCount;
+                    if (newLa3eeb > maxLa3eebPerTeam) cost += 700000 * (newLa3eeb - maxLa3eebPerTeam);
+                    cost += newLa3eeb * 1900;
+
+                    const newNormal = t.normalCount + unit.normalCount;
+                    if (newNormal > maxNormalPerTeam) cost += 700000 * (newNormal - maxNormalPerTeam);
+
+                    const newTop = newGamed + newLa3eeb;
+                    if (newTop > maxTopPerTeam) cost += 900000 * (newTop - maxTopPerTeam);
+
+                    cost += (t.skillSum + unit.skillSum) * 1100;
                     cost += Math.random() * 650;
 
                     if (cost < minCost) {
@@ -3582,7 +3868,9 @@
                 chosen.size += unit.size;
                 chosen.capCount += unit.capCount;
                 chosen.gkCount += unit.gkCount;
-                chosen.proCount += unit.proCount;
+                chosen.gamedCount += unit.gamedCount;
+                chosen.la3eebCount += unit.la3eebCount;
+                chosen.normalCount += unit.normalCount;
                 chosen.skillSum += unit.skillSum;
             }
 
@@ -3695,7 +3983,7 @@
         const btnOnce = document.getElementById('btnDrawOnce');
         const btnClear = document.getElementById('btnClearDraw');
         const btnRedraw = document.getElementById('redrawBtn');
-        const origLabel = 'قسّم أكتر';
+        const origLabel = 'قسم اكتر';
 
         if (btnMulti) btnMulti.disabled = true;
         if (btnOnce) btnOnce.disabled = true;
@@ -5037,9 +5325,9 @@
             if (len > 12) return '11.5px';
             return '12.5px';
         }
-        if (len > 16) return '11px';
-        if (len > 12) return '12px';
-        return '13px';
+        if (len > 16) return '10px';
+        if (len > 12) return '11px';
+        return '12px';
     }
 
     function autoResizeTeamNameField(el, mode = 'score') {
@@ -5062,36 +5350,67 @@
     function getMatchEndSummary() {
         const nameA = scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx);
         const nameB = scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx);
-        const scoreTag = `(${matchScoreA} - ${matchScoreB})`;
-        const winPrefix = matchEndReason === 'time' ? 'انتهى الوقت! فاز' : 'انتهى الماتش! فاز';
-
         if (matchWinnerSide === 'A') {
-            return { text: `${winPrefix} ${nameA} ${scoreTag}`, badge: 'فائز', isDraw: false };
+            return {
+                text: matchEndReason === 'goals'
+                    ? `انتهى الماتش! فاز ${nameA} (${matchScoreA} - ${matchScoreB})`
+                    : `انتهى الوقت! فاز ${nameA} (${matchScoreA} - ${matchScoreB})`,
+                badge: 'فائز',
+                isDraw: false
+            };
         }
         if (matchWinnerSide === 'B') {
-            return { text: `${winPrefix} ${nameB} ${scoreTag}`, badge: 'فائز', isDraw: false };
+            return {
+                text: matchEndReason === 'goals'
+                    ? `انتهى الماتش! فاز ${nameB} (${matchScoreB} - ${matchScoreA})`
+                    : `انتهى الوقت! فاز ${nameB} (${matchScoreB} - ${matchScoreA})`,
+                badge: 'فائز',
+                isDraw: false
+            };
         }
-        return { text: `انتهى الوقت بالتعادل ${scoreTag}`, badge: 'تعادل', isDraw: true };
+        return {
+            text: `انتهى الوقت بالتعادل (${matchScoreA} - ${matchScoreB})`,
+            badge: 'تعادل',
+            isDraw: true
+        };
     }
 
-    // Lock or unlock scoreboard and time-adjustment controls when a match ends
+    // Lock or unlock scoreboard, time-adjustment controls & end-of-match red flash
     function syncMatchLockControls() {
-        const lockedIds = [
+        const scoreLockedIds = [
             'scoreTeamAPlusBtn', 'scoreTeamAMinusBtn',
             'scoreTeamBPlusBtn', 'scoreTeamBMinusBtn',
             'powerSaverScoreAPlusBtn', 'powerSaverScoreAMinusBtn',
-            'powerSaverScoreBPlusBtn', 'powerSaverScoreBMinusBtn',
-            'btnIncTimerMin', 'btnDecTimerMin',
-            'preset-5', 'preset-10', 'preset-15'
+            'powerSaverScoreBPlusBtn', 'powerSaverScoreBMinusBtn'
         ];
-        lockedIds.forEach(id => {
+        scoreLockedIds.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.disabled = matchEnded;
         });
+
+        // Lock all time adjustments once match has started (only Pause / Resume allowed)
+        const timeLocked = timerRunning || timerHasStarted || matchEnded;
+        const timeLockedIds = [
+            'btnIncTimerMin', 'btnDecTimerMin',
+            'preset-5', 'preset-10', 'preset-15'
+        ];
+        timeLockedIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = timeLocked;
+        });
+
         const btnDecTarget = document.getElementById('btnDecTargetGoals');
         const btnIncTarget = document.getElementById('btnIncTargetGoals');
         if (btnDecTarget) btnDecTarget.disabled = matchEnded || matchTargetGoals <= 0;
         if (btnIncTarget) btnIncTarget.disabled = matchEnded || matchTargetGoals >= 15;
+
+        // Trigger unmistakable red flash on Match Manager & OLED overlay when match ends
+        const modalCard = document.getElementById('matchTimerModalCard');
+        const flashOverlay = document.getElementById('matchEndFlashOverlay');
+        const powerOverlay = document.getElementById('matchPowerSaverOverlay');
+        if (modalCard) modalCard.classList.toggle('match-ended-flash', matchEnded);
+        if (flashOverlay) flashOverlay.classList.toggle('hidden', !matchEnded);
+        if (powerOverlay) powerOverlay.classList.toggle('power-saver-ended-flash', matchEnded && powerSaverActive);
     }
 
     function loadPowerSaverPref() {
@@ -5105,11 +5424,26 @@
 
     function updatePowerSaverAutoUI() {
         const btn = document.getElementById('btnPowerSaverAuto');
+        const label = document.getElementById('powerSaverAutoLabel');
+        const track = document.getElementById('powerSaverAutoTrack');
+        const thumb = document.getElementById('powerSaverAutoThumb');
         if (!btn) return;
-        btn.className = powerSaverAuto
-            ? 'h-7 px-1 rounded-lg bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-black whitespace-nowrap transition active:scale-95'
-            : 'h-7 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-extrabold whitespace-nowrap transition active:scale-95';
-        btn.textContent = powerSaverAuto ? 'تلقائي ✓' : 'تلقائي';
+        btn.setAttribute('aria-checked', powerSaverAuto ? 'true' : 'false');
+        if (label) {
+            label.className = powerSaverAuto
+                ? 'text-[10.5px] font-extrabold text-emerald-300'
+                : 'text-[10.5px] font-extrabold text-slate-400';
+        }
+        if (track) {
+            track.className = powerSaverAuto
+                ? 'w-7 h-4 rounded-full bg-emerald-500/30 border border-emerald-400/70 p-0.5 flex items-center transition-colors'
+                : 'w-7 h-4 rounded-full bg-slate-800 border border-slate-700 p-0.5 flex items-center transition-colors';
+        }
+        if (thumb) {
+            thumb.className = powerSaverAuto
+                ? 'w-2.5 h-2.5 rounded-full bg-emerald-300 transition-transform duration-150 translate-x-3'
+                : 'w-2.5 h-2.5 rounded-full bg-slate-400 transition-transform duration-150 translate-x-0';
+        }
     }
 
     function togglePowerSaverAuto() {
@@ -5182,14 +5516,47 @@
         syncMatchLockControls();
 
         if (playBtn && newMatchBtn) {
+            const nextTeamBtn = document.getElementById('powerSaverNextTeamBtn');
+            const nextTeamText = document.getElementById('powerSaverNextTeamText');
+            const drawPickBar = document.getElementById('powerSaverDrawPickBar');
+            const pickABtn = document.getElementById('powerSaverPickABtn');
+            const pickBBtn = document.getElementById('powerSaverPickBBtn');
+            const hasWaiting = matchWaitingQueue.length > 0;
+
             if (isMatchEnded) {
                 playBtn.classList.add('hidden');
                 playBtn.classList.remove('flex');
                 newMatchBtn.classList.remove('hidden');
                 newMatchBtn.classList.add('flex');
+
+                if (nextTeamBtn) {
+                    const showNextWinnerBtn = hasWaiting && (matchWinnerSide === 'A' || matchWinnerSide === 'B');
+                    nextTeamBtn.classList.toggle('hidden', !showNextWinnerBtn);
+                    nextTeamBtn.classList.toggle('flex', showNextWinnerBtn);
+                    if (showNextWinnerBtn && nextTeamText) {
+                        nextTeamText.textContent = 'الماتش التالي';
+                    }
+                }
+                if (drawPickBar) {
+                    const showDrawPick = hasWaiting && matchWinnerSide === 'draw';
+                    drawPickBar.classList.toggle('hidden', !showDrawPick);
+                    drawPickBar.classList.toggle('grid', showDrawPick);
+                    if (showDrawPick) {
+                        if (pickABtn) pickABtn.textContent = `جزاء: ${labelA}`;
+                        if (pickBBtn) pickBBtn.textContent = `جزاء: ${labelB}`;
+                    }
+                }
             } else {
                 newMatchBtn.classList.add('hidden');
                 newMatchBtn.classList.remove('flex');
+                if (nextTeamBtn) {
+                    nextTeamBtn.classList.add('hidden');
+                    nextTeamBtn.classList.remove('flex');
+                }
+                if (drawPickBar) {
+                    drawPickBar.classList.add('hidden');
+                    drawPickBar.classList.remove('grid');
+                }
                 playBtn.classList.remove('hidden');
                 playBtn.classList.add('flex');
                 if (playText) {
@@ -5372,11 +5739,458 @@
     let tossTeamCount = 3;
     let tossCustomNames = [...teamNames];
     let tossCustomNamesManual = {};
+    let dayCaptainsCount = 3;
+    let dayCaptainsNames = ['', '', '', '', '', '', '', ''];
+    let matchWaitingQueue = [];
+    let activeScorePickerSide = 'A';
     let isTossingTeams = false;
     let isFlippingCoin = false;
     let tossTickInterval = null;
     let coinFlipTimeout = null;
     let coinSpinCleanupTimeout = null;
+
+    // Subtle Arabic Kashida for short single-word captain names so "فريق - الاسم" fills the score header cleanly
+    function applyTeamNameKashida(name) {
+        const clean = String(name ?? '').trim();
+        if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 5) {
+            return clean;
+        }
+        if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
+
+        const points = [];
+        for (let i = 0; i < clean.length - 1; i++) {
+            const ch = clean[i];
+            const next = clean[i + 1];
+            if (!ARABIC_CONNECTING_LETTERS.has(ch)) continue;
+            if (ch === 'ل' && ARABIC_ALEF_FORMS.has(next)) continue;
+            points.push(i);
+        }
+        if (!points.length) return clean;
+
+        const targetIdx = points[points.length - 1];
+        const kashida = clean.length <= 3 ? '\u0640\u0640' : '\u0640';
+        return clean.slice(0, targetIdx + 1) + kashida + clean.slice(targetIdx + 1);
+    }
+
+    // Format a captain name cleanly as "فريق - <الاسم>" with balanced Kashida
+    function formatCaptainTeamLabel(rawName, idx) {
+        const clean = String(rawName || '').trim().replace(/\s+/g, ' ');
+        if (!clean) return teamNames[idx] || `الفريق ${idx + 1}`;
+        if (clean === (teamNames[idx] || `الفريق ${idx + 1}`)) return clean;
+        const stripped = clean.replace(/^فريق\s*[-–—]?\s*/, '').trim();
+        if (!stripped) return teamNames[idx] || `الفريق ${idx + 1}`;
+        return `فريق - ${applyTeamNameKashida(stripped)}`;
+    }
+
+    function openScoreCaptainPicker(side) {
+        activeScorePickerSide = side === 'B' ? 'B' : 'A';
+        const enteredCaptains = [];
+        for (let i = 0; i < dayCaptainsCount; i++) {
+            const raw = String(dayCaptainsNames[i] || '').trim();
+            if (raw) {
+                enteredCaptains.push({ idx: i, raw, label: formatCaptainTeamLabel(raw, i) });
+            }
+        }
+
+        if (!enteredCaptains.length) {
+            showToast('اكتب أسماء كباتن اليوم أولاً', 'warn', 1900);
+            openDayCaptainsModal();
+            return;
+        }
+
+        const titleEl = document.getElementById('scoreCaptainPickerTitle');
+        const listEl = document.getElementById('scoreCaptainPickerList');
+        if (titleEl) {
+            titleEl.textContent = activeScorePickerSide === 'A'
+                ? 'اختر كابتن الفريق الأول'
+                : 'اختر كابتن الفريق الثاني';
+        }
+
+        if (listEl) {
+            const currentSideName = activeScorePickerSide === 'A' ? scoreTeamAText : scoreTeamBText;
+            const otherSideName = activeScorePickerSide === 'A' ? scoreTeamBText : scoreTeamAText;
+            const accentBadges = [
+                'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]',
+                'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]',
+                'bg-[#362812] border-[#855c1c] text-[#fde68a]',
+                'bg-[#281b40] border-[#64419c] text-[#e9d5ff]'
+            ];
+
+            listEl.innerHTML = enteredCaptains.map((cap) => {
+                const isCurrent = cap.label === currentSideName;
+                const isOther = cap.label === otherSideName;
+                const statusBadge = isCurrent
+                    ? `<span class="badge-stable px-2 py-0.5 rounded-md bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[10px] font-extrabold shrink-0">الحالي</span>`
+                    : isOther
+                        ? `<span class="badge-stable px-2 py-0.5 rounded-md bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] text-[10px] font-extrabold shrink-0">تبديل</span>`
+                        : `<span class="badge-stable px-2 py-0.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-extrabold shrink-0">اختيار</span>`;
+                return `
+                    <button type="button" onclick="selectScoreCaptainForSide(${cap.idx})" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition active:scale-[0.98] ${isCurrent ? 'bg-emerald-950/50 border-emerald-500/45' : 'bg-slate-950/90 hover:bg-slate-800/80 border-slate-800'}">
+                        <div class="flex items-center gap-2 min-w-0 flex-1 text-right">
+                            <span class="badge-stable w-6 h-6 rounded-lg border text-[11px] font-black flex items-center justify-center shrink-0 tabular-nums ${accentBadges[cap.idx % 4]}">${cap.idx + 1}</span>
+                            <span class="text-xs font-black text-white truncate">${escapeHtml(cap.label)}</span>
+                        </div>
+                        ${statusBadge}
+                    </button>
+                `;
+            }).join('');
+            attachScrollIsolation(listEl);
+        }
+
+        const modal = document.getElementById('scoreCaptainPickerModal');
+        modal?.classList.remove('hidden');
+        modal?.classList.add('flex');
+    }
+
+    function closeScoreCaptainPicker() {
+        const modal = document.getElementById('scoreCaptainPickerModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+    }
+
+    function selectScoreCaptainForSide(capIdx) {
+        const raw = String(dayCaptainsNames[capIdx] || '').trim();
+        if (!raw) return;
+        const chosenLabel = formatCaptainTeamLabel(raw, capIdx);
+
+        const isSideA = activeScorePickerSide === 'A';
+        const prevName = isSideA ? scoreTeamAText : scoreTeamBText;
+        const prevIdx = isSideA ? scoreTeamAIdx : scoreTeamBIdx;
+        const prevManual = isSideA ? scoreTeamAManual : scoreTeamBManual;
+        const otherName = isSideA ? scoreTeamBText : scoreTeamAText;
+
+        if (chosenLabel === otherName) {
+            // Cleanly swap the two pitch teams if the chosen captain is currently on the opposite side
+            const tmpIdx = scoreTeamAIdx;
+            const tmpName = scoreTeamAText;
+            const tmpManual = scoreTeamAManual;
+            scoreTeamAIdx = scoreTeamBIdx;
+            scoreTeamAText = scoreTeamBText;
+            scoreTeamAManual = scoreTeamBManual;
+            scoreTeamBIdx = tmpIdx;
+            scoreTeamBText = tmpName;
+            scoreTeamBManual = tmpManual;
+        } else {
+            if (isSideA) {
+                scoreTeamAIdx = capIdx;
+                scoreTeamAText = chosenLabel;
+                scoreTeamAManual = true;
+            } else {
+                scoreTeamBIdx = capIdx;
+                scoreTeamBText = chosenLabel;
+                scoreTeamBManual = true;
+            }
+
+            // Keep waiting queue synced with Day Captains selection
+            if (matchWaitingQueue.length > 0) {
+                matchWaitingQueue = matchWaitingQueue.filter(item => item.name !== chosenLabel && item.idx !== capIdx);
+                const prevWasDayCaptain = prevIdx >= 0 && prevIdx < dayCaptainsCount && String(dayCaptainsNames[prevIdx] || '').trim().length > 0;
+                if (prevWasDayCaptain && prevName !== chosenLabel && !matchWaitingQueue.some(item => item.name === prevName)) {
+                    matchWaitingQueue.push({ idx: prevIdx, name: prevName, manual: prevManual });
+                }
+            }
+        }
+
+        closeScoreCaptainPicker();
+        updateScoreboardUI();
+        showToast(`تم اختيار ${chosenLabel}`, 'success', 1600);
+    }
+
+    function resetScoreSideToDefault() {
+        if (activeScorePickerSide === 'A') {
+            scoreTeamAIdx = 0;
+            scoreTeamAManual = false;
+            scoreTeamAText = getDefaultTeamDisplayName(0);
+        } else {
+            scoreTeamBIdx = 1;
+            scoreTeamBManual = false;
+            scoreTeamBText = getDefaultTeamDisplayName(1);
+        }
+        closeScoreCaptainPicker();
+        updateScoreboardUI();
+    }
+
+    function openDayCaptainsModal() {
+        const modal = document.getElementById('matchCaptainsModal');
+        if (!modal) return;
+
+        // Sync count with current Toss count if user hasn't customized day captains yet
+        const hasTypedAny = dayCaptainsNames.some(n => String(n || '').trim().length > 0);
+        if (!hasTypedAny) {
+            dayCaptainsCount = Math.min(8, Math.max(2, tossTeamCount || 3));
+        }
+
+        const autofillBtn = document.getElementById('dayCaptainsAutofillBtn');
+        if (autofillBtn) {
+            const hasRosterCaps = Boolean(getTeamCaptainName(0));
+            autofillBtn.classList.toggle('hidden', !hasRosterCaps);
+            autofillBtn.classList.toggle('flex', hasRosterCaps);
+        }
+
+        renderDayCaptainsInputs();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDayCaptainsModal() {
+        const modal = document.getElementById('matchCaptainsModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+    }
+
+    function changeDayCaptainsCount(delta) {
+        dayCaptainsCount = Math.min(8, Math.max(2, dayCaptainsCount + delta));
+        renderDayCaptainsInputs();
+    }
+
+    function onDayCaptainInput(idx, val) {
+        dayCaptainsNames[idx] = String(val || '').replace(/[\r\n]+/g, ' ');
+    }
+
+    function autofillDayCaptainsFromRoster() {
+        const availableCaps = [];
+        for (let i = 0; i < 8; i++) {
+            const cap = getTeamCaptainName(i);
+            if (cap) availableCaps.push(cap);
+        }
+        if (!availableCaps.length) {
+            showToast('لا يوجد كباتن في القائمة الحالية', '⚠️', 1800);
+            return;
+        }
+        dayCaptainsCount = Math.min(8, Math.max(2, availableCaps.length));
+        for (let i = 0; i < 8; i++) {
+            dayCaptainsNames[i] = availableCaps[i] || '';
+        }
+        renderDayCaptainsInputs();
+        showToast(`تم جلب ${availableCaps.length} كابتن`, '✅', 1600);
+    }
+
+    function renderDayCaptainsInputs() {
+        const container = document.getElementById('dayCaptainsInputsContainer');
+        const display = document.getElementById('dayCaptainsCountDisplay');
+        const btnDec = document.getElementById('btnDecDayCaptains');
+        const btnInc = document.getElementById('btnIncDayCaptains');
+
+        if (display) display.textContent = dayCaptainsCount === 2 ? 'فريقين' : `${dayCaptainsCount} فرق`;
+        if (btnDec) btnDec.disabled = dayCaptainsCount <= 2;
+        if (btnInc) btnInc.disabled = dayCaptainsCount >= 8;
+        if (!container) return;
+
+        const accentBorders = [
+            'border-emerald-500/35 focus-within:border-emerald-400',
+            'border-sky-500/35 focus-within:border-sky-400',
+            'border-amber-500/35 focus-within:border-amber-400',
+            'border-purple-500/35 focus-within:border-purple-400'
+        ];
+        const accentBadges = [
+            'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]',
+            'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]',
+            'bg-[#362812] border-[#855c1c] text-[#fde68a]',
+            'bg-[#281b40] border-[#64419c] text-[#e9d5ff]'
+        ];
+
+        container.innerHTML = Array.from({ length: dayCaptainsCount }, (_, idx) => {
+            const val = dayCaptainsNames[idx] || '';
+            const genericTitle = teamNames[idx] || `الفريق ${idx + 1}`;
+            const statusPillClass = idx < 2
+                ? 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'
+                : 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+            return `
+                <div class="flex items-center gap-2.5 h-11 px-2.5 rounded-xl bg-slate-950/95 border transition-colors focus-within:bg-slate-900 ${accentBorders[idx % 4]}">
+                    <span class="badge-stable w-7 h-7 rounded-lg border text-xs font-black flex items-center justify-center shrink-0 tabular-nums ${accentBadges[idx % 4]}">${idx + 1}</span>
+                    <input type="text" maxlength="24" value="${escapeHtml(val)}" oninput="onDayCaptainInput(${idx}, this.value)" onkeypress="if(event.key==='Enter'){const next=document.getElementById('dayCapInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="dayCapInput-${idx}" placeholder="كابتن ${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-xs font-extrabold text-white placeholder-slate-500 focus:outline-none" />
+                    <span class="badge-stable min-w-[46px] text-center px-2 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 ${statusPillClass}">${idx < 2 ? 'ملعب' : 'انتظار'}</span>
+                </div>
+            `;
+        }).join('');
+        attachScrollIsolation(container);
+    }
+
+    function applyDayCaptainsLineup(doRandomDraw) {
+        const hasActiveInProgress = (timerRunning || ((matchScoreA > 0 || matchScoreB > 0) && !matchEnded));
+        if (hasActiveInProgress) {
+            showConfirm(
+                'تطبيق ترتيب الكباتن الجديد وتصفير نتيجة الماتش الحالي؟',
+                () => executeDayCaptainsLineup(doRandomDraw),
+                'warn',
+                'تأكيد بدء الترتيب الجديد'
+            );
+            return;
+        }
+        executeDayCaptainsLineup(doRandomDraw);
+    }
+
+    function executeDayCaptainsLineup(doRandomDraw) {
+        tossTeamCount = dayCaptainsCount;
+        const entries = Array.from({ length: dayCaptainsCount }, (_, idx) => {
+            const raw = String(dayCaptainsNames[idx] || '').trim();
+            const label = formatCaptainTeamLabel(raw, idx);
+            tossCustomNamesManual[idx] = raw.length > 0;
+            tossCustomNames[idx] = label;
+            return { idx, name: label, manual: raw.length > 0 };
+        });
+
+        const ordered = doRandomDraw ? shuffle(entries) : entries;
+        const teamA = ordered[0];
+        const teamB = ordered[1];
+        matchWaitingQueue = ordered.slice(2);
+
+        // Assign first two teams to the scoreboard
+        scoreTeamAIdx = teamA.idx;
+        scoreTeamAText = teamA.name;
+        scoreTeamAManual = teamA.manual;
+        scoreTeamBIdx = teamB.idx;
+        scoreTeamBText = teamB.name;
+        scoreTeamBManual = teamB.manual;
+
+        // Reset timer & scores cleanly ready for kickoff
+        stopTimerTicker();
+        timerRunning = false;
+        timerHasStarted = false;
+        if (!powerSaverActive) releaseMatchWakeLock();
+        timerRemainingSec = timerDurationSec;
+        twoMinAlertPlayed = timerRemainingSec <= 120;
+        timerLastRenderedSec = -1;
+        matchScoreA = 0;
+        matchScoreB = 0;
+        matchEnded = false;
+        matchEndReason = null;
+        matchWinnerSide = null;
+
+        // Sync Toss tab result card too
+        const tossBox = document.getElementById('teamTossResultBox');
+        if (tossBox) {
+            const waitNames = matchWaitingQueue.map(w => w.name);
+            const sizeA = getDynamicTeamFontSize(teamA.name, 'toss');
+            const sizeB = getDynamicTeamFontSize(teamB.name, 'toss');
+            tossBox.innerHTML = `
+                <div class="toss-reveal-anim space-y-1.5">
+                    <div class="flex items-stretch justify-center gap-1.5">
+                        <span style="font-size:${sizeA}" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-black text-center leading-snug whitespace-normal break-words flex items-center justify-center">${escapeHtml(teamA.name)}</span>
+                        <span class="text-[10px] font-black text-slate-400 shrink-0 self-center">VS</span>
+                        <span style="font-size:${sizeB}" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/45 text-sky-200 font-black text-center leading-snug whitespace-normal break-words flex items-center justify-center">${escapeHtml(teamB.name)}</span>
+                    </div>
+                    ${waitNames.length ? `<p class="text-[10px] font-bold text-slate-400 leading-relaxed whitespace-normal break-words">في الانتظار: ${escapeHtml(waitNames.join(' ، '))}</p>` : ''}
+                </div>
+            `;
+        }
+
+        renderTossTeamInputs();
+        closeDayCaptainsModal();
+        switchMatchModalTab('timer');
+        updateScoreboardUI();
+        updateMatchTimerUI(true);
+
+        const msg = doRandomDraw
+            ? `القرعة: ${teamA.name} × ${teamB.name}`
+            : `الترتيب: ${teamA.name} × ${teamB.name}`;
+        showToast(msg, doRandomDraw ? 'dice' : 'success', 2400);
+    }
+
+    // Winner-Stays rotation: keeps winner on pitch, sends loser to back of queue, brings next waiting team in
+    function advanceWinnerStaysMatch(winnerSideOverride = null) {
+        if (!matchWaitingQueue.length) {
+            showToast('لا يوجد فريق في الانتظار', 'info', 1700);
+            return;
+        }
+        const winner = winnerSideOverride || matchWinnerSide;
+        if (winner !== 'A' && winner !== 'B') {
+            showToast('اختر الفائز بضربات الجزاء أولاً', 'warn', 1800);
+            return;
+        }
+
+        const nextTeam = matchWaitingQueue.shift();
+        if (winner === 'A') {
+            matchWaitingQueue.push({
+                idx: scoreTeamBIdx,
+                name: scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx),
+                manual: scoreTeamBManual
+            });
+            scoreTeamBIdx = nextTeam.idx;
+            scoreTeamBText = nextTeam.name;
+            scoreTeamBManual = nextTeam.manual;
+        } else {
+            matchWaitingQueue.push({
+                idx: scoreTeamAIdx,
+                name: scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx),
+                manual: scoreTeamAManual
+            });
+            scoreTeamAIdx = nextTeam.idx;
+            scoreTeamAText = nextTeam.name;
+            scoreTeamAManual = nextTeam.manual;
+        }
+
+        stopTimerTicker();
+        timerRunning = false;
+        timerHasStarted = false;
+        if (!powerSaverActive) releaseMatchWakeLock();
+        timerRemainingSec = timerDurationSec;
+        twoMinAlertPlayed = timerRemainingSec <= 120;
+        timerLastRenderedSec = -1;
+        matchScoreA = 0;
+        matchScoreB = 0;
+        matchEnded = false;
+        matchEndReason = null;
+        matchWinnerSide = null;
+
+        updateScoreboardUI();
+        updateMatchTimerUI(true);
+        updatePowerSaverUI(false);
+        showToast(`الماتش التالي: ${scoreTeamAText} × ${scoreTeamBText}`, 'trophy', 2500);
+    }
+
+    function updateMatchQueueUI() {
+        const queueBar = document.getElementById('matchQueueBar');
+        const queueNamesEl = document.getElementById('matchQueueNamesText');
+        const rotationControls = document.getElementById('matchNextRotationControls');
+
+        const hasWaiting = matchWaitingQueue.length > 0;
+        if (queueBar && queueNamesEl) {
+            if (hasWaiting) {
+                queueNamesEl.textContent = matchWaitingQueue.map(t => t.name).join(' ← ');
+                queueBar.classList.remove('hidden');
+                queueBar.classList.add('flex');
+            } else {
+                queueBar.classList.add('hidden');
+                queueBar.classList.remove('flex');
+            }
+        }
+
+        if (rotationControls) {
+            if (hasWaiting && (matchEnded || matchWinnerSide)) {
+                const nextTeamName = matchWaitingQueue[0].name;
+                const nameA = scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx);
+                const nameB = scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx);
+
+                if (matchWinnerSide === 'A' || matchWinnerSide === 'B') {
+                    rotationControls.innerHTML = `
+                        <button type="button" onclick="advanceWinnerStaysMatch()" class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                            <span class="truncate">الماتش التالي (الفائز يكمل ضد ${escapeHtml(nextTeamName)})</span>
+                        </button>
+                    `;
+                    rotationControls.classList.remove('hidden');
+                } else if (matchWinnerSide === 'draw') {
+                    rotationControls.innerHTML = `
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-extrabold text-amber-200 text-center">مين كسب ضربات الجزاء عشان يكمل ضد ${escapeHtml(nextTeamName)}؟</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="advanceWinnerStaysMatch('A')" class="py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-black text-[10.5px] truncate transition active:scale-[0.97]">فاز ${escapeHtml(nameA)}</button>
+                                <button type="button" onclick="advanceWinnerStaysMatch('B')" class="py-1.5 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-black text-[10.5px] truncate transition active:scale-[0.97]">فاز ${escapeHtml(nameB)}</button>
+                            </div>
+                        </div>
+                    `;
+                    rotationControls.classList.remove('hidden');
+                } else {
+                    rotationControls.classList.add('hidden');
+                    rotationControls.innerHTML = '';
+                }
+            } else {
+                rotationControls.classList.add('hidden');
+                rotationControls.innerHTML = '';
+            }
+        }
+    }
 
     const COIN_CROWN_SVG = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17h18v2H3v-2zm0-2L5 7l4.5 3.5L12 5l2.5 5.5L19 7l2 8H3z"/></svg>`;
     const COIN_BALL_SVG = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/><path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/></svg>`;
@@ -5392,8 +6206,7 @@
     }
 
     function getDefaultTeamDisplayName(idx) {
-        const capName = getTeamCaptainName(idx);
-        return capName ? `فريق ${capName}` : (teamNames[idx] || `الفريق ${idx + 1}`);
+        return teamNames[idx] || `الفريق ${idx + 1}`;
     }
 
     function syncMatchCaptainNames() {
@@ -5585,8 +6398,8 @@
         if (timerTab) timerTab.classList.toggle('hidden', matchModalTab !== 'timer');
         if (tossTab) tossTab.classList.toggle('hidden', matchModalTab !== 'toss');
 
-        const activeCls = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]';
-        const idleCls = 'py-1.5 px-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.97]';
+        const activeCls = 'py-1.5 px-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-extrabold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 transition active:scale-[0.97]';
+        const idleCls = 'py-1.5 px-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-extrabold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 transition active:scale-[0.97]';
         if (btnTimer) btnTimer.className = matchModalTab === 'timer' ? activeCls : idleCls;
         if (btnToss) btnToss.className = matchModalTab === 'toss' ? activeCls : idleCls;
 
@@ -5606,6 +6419,21 @@
         if (el) autoResizeTeamNameField(el, 'toss');
     }
 
+    function onTossTeamNameBlur(idx, el) {
+        const cleaned = (el?.value || '').replace(/[\r\n]+/g, ' ').trim();
+        if (!cleaned) {
+            tossCustomNamesManual[idx] = false;
+            tossCustomNames[idx] = getDefaultTeamDisplayName(idx);
+        } else {
+            tossCustomNamesManual[idx] = true;
+            tossCustomNames[idx] = cleaned;
+        }
+        if (el) {
+            el.value = tossCustomNames[idx];
+            autoResizeTeamNameField(el, 'toss');
+        }
+    }
+
     function renderTossTeamInputs() {
         const grid = document.getElementById('tossTeamNamesGrid');
         const display = document.getElementById('tossTeamCountDisplay');
@@ -5619,16 +6447,13 @@
 
         grid.className = (tossTeamCount === 2 || tossTeamCount === 4) ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-1.5';
         grid.innerHTML = Array.from({ length: tossTeamCount }, (_, idx) => {
-            const cap = getTeamCaptainName(idx);
-            const hasAutoCap = Boolean(cap) && !tossCustomNamesManual[idx];
-            // Display full captain name with smooth text wrapping while team number sits right underneath
-            const inputVal = hasAutoCap ? cap : (tossCustomNames[idx] || getDefaultTeamDisplayName(idx));
-            const sub = hasAutoCap ? (teamNames[idx] || `الفريق ${idx + 1}`) : '';
+            const inputVal = tossCustomNamesManual[idx]
+                ? (tossCustomNames[idx] || getDefaultTeamDisplayName(idx))
+                : getDefaultTeamDisplayName(idx);
             const fontSizePx = getDynamicTeamFontSize(inputVal, 'toss');
             return `
-                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-1.5 py-1 flex flex-col items-center justify-center">
-                    <textarea rows="1" maxlength="28" oninput="onTossTeamNameInput(${idx}, this.value, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="اسم الفريق ${idx + 1}" style="font-size:${fontSizePx}" class="w-full bg-transparent font-extrabold text-slate-100 text-center leading-tight resize-none overflow-hidden whitespace-normal break-words focus:outline-none focus:text-emerald-300">${escapeHtml(inputVal)}</textarea>
-                    ${sub ? `<span class="text-[9px] font-bold text-slate-400 leading-tight whitespace-nowrap mt-0.5">${escapeHtml(sub)}</span>` : ''}
+                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-1.5 py-1 flex items-center justify-center">
+                    <textarea rows="1" maxlength="28" oninput="onTossTeamNameInput(${idx}, this.value, this)" onblur="onTossTeamNameBlur(${idx}, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="اسم الفريق ${idx + 1}" style="font-size:${fontSizePx}" class="w-full bg-transparent font-extrabold text-slate-100 text-center leading-tight resize-none overflow-hidden whitespace-normal break-words focus:outline-none focus:text-emerald-300">${escapeHtml(inputVal)}</textarea>
                 </div>
             `;
         }).join('');
@@ -5706,7 +6531,7 @@
                 isTossingTeams = false;
                 if (btn) btn.disabled = false;
 
-                // Automatically link the drawn teams to the scoreboard before kickoff
+                // Automatically link the drawn teams & waiting queue to the scoreboard before kickoff
                 if (!timerRunning && !timerHasStarted && matchScoreA === 0 && matchScoreB === 0) {
                     scoreTeamAIdx = idxA;
                     scoreTeamBIdx = idxB;
@@ -5714,6 +6539,11 @@
                     scoreTeamBManual = Boolean(tossCustomNamesManual[idxB]);
                     scoreTeamAText = nameA;
                     scoreTeamBText = nameB;
+                    matchWaitingQueue = pick.slice(2).map(wIdx => ({
+                        idx: wIdx,
+                        name: getName(wIdx),
+                        manual: Boolean(tossCustomNamesManual[wIdx])
+                    }));
                     updateScoreboardUI();
                 }
             }
@@ -5816,8 +6646,11 @@
         scoreTeamBIdx = 1;
         scoreTeamAManual = false;
         scoreTeamBManual = false;
-        tossTeamCount = teamCount;
+        tossTeamCount = 3;
         tossCustomNamesManual = {};
+        dayCaptainsCount = 3;
+        dayCaptainsNames = ['', '', '', '', '', '', '', ''];
+        matchWaitingQueue = [];
         syncMatchCaptainNames();
 
         const btnToss = document.getElementById('btnRunTeamToss');
@@ -5934,8 +6767,8 @@
                 if (!btn) return;
                 const isActive = timerDurationSec === mins * 60;
                 btn.className = isActive
-                    ? 'py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none'
-                    : 'py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none';
+                    ? 'py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 text-xs font-black transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none'
+                    : 'py-1 rounded-lg bg-transparent hover:bg-slate-800/80 border border-transparent text-slate-400 hover:text-slate-200 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none';
             });
             syncMatchLockControls();
         }
@@ -5956,7 +6789,7 @@
     }
 
     function setTimerPreset(mins) {
-        if (matchEnded) return;
+        if (matchEnded || timerRunning || timerHasStarted) return;
         stopTimerTicker();
         timerRunning = false;
         timerHasStarted = false;
@@ -6108,7 +6941,7 @@
     }
 
     function adjustTimerMinutes(delta) {
-        if (matchEnded) return;
+        if (matchEnded || timerRunning || timerHasStarted) return;
         const deltaSec = (parseInt(delta, 10) || 0) * 60;
         if (!deltaSec) return;
 
@@ -6288,8 +7121,6 @@
         const valB = document.getElementById('scoreTeamBVal');
         const nameA = document.getElementById('scoreTeamAName');
         const nameB = document.getElementById('scoreTeamBName');
-        const subA = document.getElementById('scoreTeamASub');
-        const subB = document.getElementById('scoreTeamBSub');
         const winnerBanner = document.getElementById('matchWinnerBanner');
         const winnerText = document.getElementById('matchWinnerText');
         const winnerBadge = document.getElementById('matchWinnerBadge');
@@ -6303,19 +7134,6 @@
         if (nameB && document.activeElement !== nameB) {
             nameB.value = scoreTeamBText;
             autoResizeTeamNameField(nameB, 'score');
-        }
-
-        const capA = getTeamCaptainName(scoreTeamAIdx);
-        const capB = getTeamCaptainName(scoreTeamBIdx);
-        if (subA) {
-            const showSubA = Boolean(capA) && !scoreTeamAManual;
-            subA.textContent = showSubA ? (teamNames[scoreTeamAIdx] || `الفريق ${scoreTeamAIdx + 1}`) : '';
-            subA.classList.toggle('hidden', !showSubA);
-        }
-        if (subB) {
-            const showSubB = Boolean(capB) && !scoreTeamBManual;
-            subB.textContent = showSubB ? (teamNames[scoreTeamBIdx] || `الفريق ${scoreTeamBIdx + 1}`) : '';
-            subB.classList.toggle('hidden', !showSubB);
         }
 
         if (winnerBanner && winnerText) {
@@ -6337,6 +7155,7 @@
         }
 
         syncMatchLockControls();
+        updateMatchQueueUI();
 
         if (powerSaverActive) {
             updatePowerSaverUI(false);
