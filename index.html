@@ -1528,7 +1528,7 @@
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
-                <span>التايمر مقفول • الأهداف متاحة • ضغطتين للفتح</span>
+                <span id="powerSaverLockHintText">التايمر مقفول • الأهداف متاحة • ضغطتين للفتح</span>
             </span>
         </div>
 
@@ -1591,6 +1591,7 @@
     let swapFlashTimer = null;
     let resizeRafId = null;
     let singleRoleState = { isGk: false, isCap: false };
+    let singlePrevSkillBeforeCap = null;
     let openPickerKey = null;
 
     // =========================================================
@@ -1624,6 +1625,9 @@
                 suppressResetTimer = setTimeout(() => {
                     suppressNextPopstate = false;
                     suppressResetTimer = null;
+                    if (navLayerStack.length > 0 && !hasNavGuardState) {
+                        armNavGuard();
+                    }
                 }, 350);
                 try {
                     history.back();
@@ -1720,6 +1724,7 @@
     });
 
     const SAVED_SQUAD_STORAGE_KEY = 'qasem_w_el3ab_saved_squad_v1';
+    const MATCH_RULES_STORAGE_KEY = 'qasem_w_el3ab_match_rules_v1';
     const DEFAULT_MATCH_RULES_TEXT = 'الماتش 15 دقيقة أو تسجيل 3 أهداف\nفي حالة التعادل لعب ضربتين جزاء';
     let matchRulesText = DEFAULT_MATCH_RULES_TEXT;
     let savedSquad = [];
@@ -1764,7 +1769,6 @@
     const RULE_BULLET_ICON_SVG = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 mt-1.5"></span>`;
     const PLAY_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
     const PAUSE_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
-    const NEW_MATCH_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
     const SOUND_ON_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
     const SOUND_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
 
@@ -1865,11 +1869,18 @@
         try {
             const tempArea = document.createElement('textarea');
             tempArea.value = text;
+            tempArea.setAttribute('readonly', '');
             tempArea.style.position = 'fixed';
+            tempArea.style.top = '0';
+            tempArea.style.left = '0';
             tempArea.style.opacity = '0';
             tempArea.style.pointerEvents = 'none';
             document.body.appendChild(tempArea);
-            tempArea.focus();
+            try {
+                tempArea.focus({ preventScroll: true });
+            } catch (e) {
+                tempArea.focus();
+            }
             tempArea.select();
             const ok = document.execCommand('copy');
             document.body.removeChild(tempArea);
@@ -1878,6 +1889,18 @@
             console.error('Copy error:', err);
             return false;
         }
+    }
+
+    // Unified smart cleaner for WhatsApp/clipboard/bulk lists (strips Arabic & English numbering, emoji digits & bullets)
+    function parseCleanPlayerNames(rawText, splitCommas = false) {
+        const splitter = splitCommas ? /[\r\n,،;؛]+/ : /\r?\n/;
+        return String(rawText || '')
+            .split(splitter)
+            .map(part => part
+                .replace(/^\s*(?:[\d\u0660-\u0669\u06F0-\u06F9]+\uFE0F?\u20E3\s*|(?:[\d\u0660-\u0669\u06F0-\u06F9]+)\s*[.\-–—)\]:]+\s*|[-–—•*▪▫●◦►▸]+\s*)+/, '')
+                .trim()
+                .replace(/\s+/g, ' '))
+            .filter(Boolean);
     }
 
     function copyRosterNames() {
@@ -1913,10 +1936,7 @@
                 throw new Error('Clipboard readText unavailable');
             }
             const rawText = await navigator.clipboard.readText();
-            const parsedNames = String(rawText || '')
-                .split(/[\r\n,،;؛]+/)
-                .map(part => part.replace(/^\s*(?:\d+\s*[.\-)\]:]+|[-•*▪▫])\s*/, '').trim().replace(/\s+/g, ' '))
-                .filter(Boolean);
+            const parsedNames = parseCleanPlayerNames(rawText, true);
 
             if (!parsedNames.length) {
                 showToast('الحافظة فارغة', '⚠️', 1800);
@@ -1981,30 +2001,14 @@
         updateSavedSquadBadge();
     }
 
-    // Reset draw freshness history whenever roster, rules, or team count changes
-    function resetDrawHistory() {
-        recentDrawSignatures.clear();
-        recentPairCounts.clear();
-        redrawStrictnessLevel = 0;
-    }
-
-    // Record a completed draw into freshness history so subsequent draws stay distinct
-    function recordDrawInHistory(teams) {
-        if (!teams || !teams.length) return;
-        recentDrawSignatures.add(getDivisionSignature(teams));
-        if (recentDrawSignatures.size > 40) {
-            const first = recentDrawSignatures.values().next().value;
-            recentDrawSignatures.delete(first);
-        }
-        for (const team of teams) {
-            for (let i = 0; i < team.length; i++) {
-                for (let j = i + 1; j < team.length; j++) {
-                    const id1 = team[i].id;
-                    const id2 = team[j].id;
-                    const key = id1 < id2 ? `${id1}|${id2}` : `${id2}|${id1}`;
-                    recentPairCounts.set(key, (recentPairCounts.get(key) || 0) + 1);
-                }
+    function loadMatchRulesFromStorage() {
+        try {
+            const saved = localStorage.getItem(MATCH_RULES_STORAGE_KEY);
+            if (saved && saved.trim()) {
+                matchRulesText = saved.trim();
             }
+        } catch (err) {
+            matchRulesText = DEFAULT_MATCH_RULES_TEXT;
         }
     }
 
@@ -2061,27 +2065,45 @@
             return;
         }
         let added = 0;
+        let updated = 0;
         players.forEach((p, idx) => {
-            const exists = savedSquad.some(s => normalizeName(s.name) === normalizeName(p.name));
-            if (!exists) {
+            const existing = savedSquad.find(s => normalizeName(s.name) === normalizeName(p.name));
+            const normSkill = normalizeSkillLevel(p.skill);
+            if (!existing) {
                 const item = {
                     id: 'sq_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
                     name: p.name,
-                    skill: p.skill,
-                    isGk: p.isGk,
-                    isCap: p.isCap
+                    skill: normSkill,
+                    isGk: Boolean(p.isGk),
+                    isCap: Boolean(p.isCap)
                 };
                 savedSquad.push(item);
                 savedSquadSelectedIds.add(item.id);
                 added++;
+            } else {
+                if (
+                    normalizeSkillLevel(existing.skill) !== normSkill ||
+                    Boolean(existing.isGk) !== Boolean(p.isGk) ||
+                    Boolean(existing.isCap) !== Boolean(p.isCap)
+                ) {
+                    existing.skill = normSkill;
+                    existing.isGk = Boolean(p.isGk);
+                    existing.isCap = Boolean(p.isCap);
+                    updated++;
+                }
+                savedSquadSelectedIds.add(existing.id);
             }
         });
         persistSavedSquad();
         renderSavedSquadList();
-        if (added > 0) {
+        if (added > 0 && updated > 0) {
+            showToast(`حُفظ ${added} وحُدّث ${updated} لاعب`, '⭐', 2000);
+        } else if (added > 0) {
             showToast(`تم حفظ ${added} لاعب`, '⭐', 1800);
+        } else if (updated > 0) {
+            showToast(`تم تحديث بيانات ${updated} لاعب`, '⭐', 1800);
         } else {
-            showToast('الكل محفوظ بالفعل', 'ℹ️', 1800);
+            showToast('الكل محفوظ ومحدّث بالفعل', 'ℹ️', 1800);
         }
     }
 
@@ -2106,10 +2128,22 @@
     function toggleSavedSquadProp(id, prop) {
         const item = savedSquad.find(p => p.id === id);
         if (!item) return;
-        if (prop === 'skill') item.skill = getNextSkillLevel(item.skill);
+        if (prop === 'skill') {
+            item.skill = getNextSkillLevel(item.skill);
+            delete item.prevSkillBeforeCap;
+        }
         if (prop === 'isCap') {
-            item.isCap = !item.isCap;
-            if (item.isCap) item.skill = 3;
+            if (!item.isCap) {
+                item.prevSkillBeforeCap = normalizeSkillLevel(item.skill);
+                item.isCap = true;
+                item.skill = 3;
+            } else {
+                item.isCap = false;
+                if (item.prevSkillBeforeCap != null) {
+                    item.skill = normalizeSkillLevel(item.prevSkillBeforeCap);
+                    delete item.prevSkillBeforeCap;
+                }
+            }
         }
         if (prop === 'isGk') item.isGk = !item.isGk;
         persistSavedSquad();
@@ -2271,7 +2305,7 @@
             players.push({
                 id: 'p_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
                 name: item.name,
-                skill: assignCap ? 3 : normalizeSkillLevel(item.skill),
+                skill: normalizeSkillLevel(item.skill),
                 isGk: Boolean(item.isGk),
                 isCap: assignCap
             });
@@ -2428,6 +2462,9 @@
         const area = document.getElementById('editRulesTextarea');
         const val = (area?.value || '').trim();
         matchRulesText = val || DEFAULT_MATCH_RULES_TEXT;
+        try {
+            localStorage.setItem(MATCH_RULES_STORAGE_KEY, matchRulesText);
+        } catch (err) {}
         renderMatchRulesUI();
         closeMatchRulesModal();
         showToast('تم حفظ نظام اللعب', '🏆', 1800);
@@ -2501,7 +2538,12 @@
         if (currentCaps.length > teamCount) {
             const excess = currentCaps.length - teamCount;
             for (let i = currentCaps.length - 1; i >= currentCaps.length - excess; i--) {
-                currentCaps[i].isCap = false;
+                const demoted = currentCaps[i];
+                demoted.isCap = false;
+                if (demoted.prevSkillBeforeCap != null) {
+                    demoted.skill = normalizeSkillLevel(demoted.prevSkillBeforeCap);
+                    delete demoted.prevSkillBeforeCap;
+                }
             }
             saveData();
             renderPlayers();
@@ -2610,9 +2652,20 @@
 
     // Role and skill toggles in Single Add form
     function toggleRoleInput(role) {
-        singleRoleState[role] = !singleRoleState[role];
-        if (role === 'isCap' && singleRoleState.isCap) {
-            selectSkill(3);
+        if (role === 'isCap') {
+            if (!singleRoleState.isCap) {
+                singlePrevSkillBeforeCap = selectedSkill;
+                singleRoleState.isCap = true;
+                selectSkill(3);
+            } else {
+                singleRoleState.isCap = false;
+                if (singlePrevSkillBeforeCap !== null) {
+                    selectSkill(singlePrevSkillBeforeCap);
+                    singlePrevSkillBeforeCap = null;
+                }
+            }
+        } else {
+            singleRoleState[role] = !singleRoleState[role];
         }
         updateRoleButtons();
     }
@@ -2653,16 +2706,21 @@
             }
         }
 
-        players.push({
+        const newPlayer = {
             id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             name,
             skill: selectedSkill,
             isGk,
             isCap
-        });
+        };
+        if (isCap && singlePrevSkillBeforeCap !== null && selectedSkill === 3) {
+            newPlayer.prevSkillBeforeCap = normalizeSkillLevel(singlePrevSkillBeforeCap);
+        }
+        players.push(newPlayer);
 
         nameInput.value = '';
         singleRoleState = { isGk: false, isCap: false };
+        singlePrevSkillBeforeCap = null;
         updateRoleButtons();
         selectSkill(1);
         saveData();
@@ -2672,14 +2730,14 @@
     }
 
     function updateBulkCount(textarea) {
-        const lines = (textarea.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const lines = parseCleanPlayerNames(textarea?.value || '', false);
         const badge = document.getElementById('bulkLineCountBadge');
         if (badge) badge.textContent = `${lines.length} اسم`;
     }
 
     function addBulkPlayers() {
         const textarea = document.getElementById('bulkNamesInput');
-        const lines = (textarea?.value || '').split(/\r?\n/).map(l => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
+        const lines = parseCleanPlayerNames(textarea?.value || '', false);
         if (!lines.length) {
             showToast('أضف الأسماء أولاً', '⚠️', 1800);
             return;
@@ -2730,6 +2788,7 @@
 
         if (prop === 'skill') {
             player.skill = getNextSkillLevel(player.skill);
+            delete player.prevSkillBeforeCap;
         } else if (prop === 'isCap') {
             if (!player.isCap) {
                 const currentCaps = players.filter(p => p.isCap).length;
@@ -2743,10 +2802,15 @@
                     showToast('مرتبط بكابتن آخر', 'warn', 2000);
                     return;
                 }
-            }
-            player.isCap = !player.isCap;
-            if (player.isCap) {
+                player.prevSkillBeforeCap = normalizeSkillLevel(player.skill);
+                player.isCap = true;
                 player.skill = 3;
+            } else {
+                player.isCap = false;
+                if (player.prevSkillBeforeCap != null) {
+                    player.skill = normalizeSkillLevel(player.prevSkillBeforeCap);
+                    delete player.prevSkillBeforeCap;
+                }
             }
         } else if (prop === 'isGk') {
             if (!player.isGk) {
@@ -2796,7 +2860,12 @@
         const player = players.find(p => p.id === id);
         if (!player) return;
         editingPlayerId = id;
-        tempEditState = { skill: player.skill, isGk: player.isGk, isCap: player.isCap };
+        tempEditState = {
+            skill: player.skill,
+            isGk: player.isGk,
+            isCap: player.isCap,
+            prevSkillBeforeCap: player.prevSkillBeforeCap != null ? normalizeSkillLevel(player.prevSkillBeforeCap) : null
+        };
 
         const nameInput = document.getElementById('editPlayerNameInput');
         if (nameInput) nameInput.value = player.name;
@@ -2817,36 +2886,46 @@
     }
 
     function toggleEditRole(role) {
-        if (role === 'isCap' && !tempEditState.isCap) {
-            const otherCaps = players.filter(p => p.isCap && p.id !== editingPlayerId).length;
-            if (otherCaps >= teamCount) {
-                showToast(`الحد الأقصى ${teamCount} كباتن`, '⚠️', 1800);
-                return;
+        if (role === 'isCap') {
+            if (!tempEditState.isCap) {
+                const otherCaps = players.filter(p => p.isCap && p.id !== editingPlayerId).length;
+                if (otherCaps >= teamCount) {
+                    showToast(`الحد الأقصى ${teamCount} كباتن`, '⚠️', 1800);
+                    return;
+                }
+                const linkedIds = getLinkedGroupIds(editingPlayerId);
+                const linkedCap = players.find(p => p.id !== editingPlayerId && linkedIds.has(p.id) && p.isCap);
+                if (linkedCap) {
+                    showToast('مرتبط بكابتن آخر', 'warn', 2000);
+                    return;
+                }
+                tempEditState.prevSkillBeforeCap = normalizeSkillLevel(tempEditState.skill);
+                tempEditState.isCap = true;
+                tempEditState.skill = 3;
+            } else {
+                tempEditState.isCap = false;
+                if (tempEditState.prevSkillBeforeCap != null) {
+                    tempEditState.skill = normalizeSkillLevel(tempEditState.prevSkillBeforeCap);
+                    tempEditState.prevSkillBeforeCap = null;
+                }
             }
-            const linkedIds = getLinkedGroupIds(editingPlayerId);
-            const linkedCap = players.find(p => p.id !== editingPlayerId && linkedIds.has(p.id) && p.isCap);
-            if (linkedCap) {
-                showToast('مرتبط بكابتن آخر', 'warn', 2000);
-                return;
+        } else if (role === 'isGk') {
+            if (!tempEditState.isGk) {
+                const linkedIds = getLinkedGroupIds(editingPlayerId);
+                const linkedGk = players.find(p => p.id !== editingPlayerId && linkedIds.has(p.id) && p.isGk);
+                if (linkedGk) {
+                    showToast('مرتبط بحارس آخر', 'warn', 2000);
+                    return;
+                }
             }
-        }
-        if (role === 'isGk' && !tempEditState.isGk) {
-            const linkedIds = getLinkedGroupIds(editingPlayerId);
-            const linkedGk = players.find(p => p.id !== editingPlayerId && linkedIds.has(p.id) && p.isGk);
-            if (linkedGk) {
-                showToast('مرتبط بحارس آخر', 'warn', 2000);
-                return;
-            }
-        }
-        tempEditState[role] = !tempEditState[role];
-        if (role === 'isCap' && tempEditState.isCap) {
-            tempEditState.skill = 3;
+            tempEditState.isGk = !tempEditState.isGk;
         }
         updateEditModalUI();
     }
 
     function setEditSkill(level) {
         tempEditState.skill = normalizeSkillLevel(level);
+        tempEditState.prevSkillBeforeCap = null;
         updateEditModalUI();
     }
 
@@ -2872,20 +2951,25 @@
         player.skill = tempEditState.skill;
         player.isGk = tempEditState.isGk;
         player.isCap = tempEditState.isCap;
+        if (player.isCap && tempEditState.prevSkillBeforeCap != null && player.skill === 3) {
+            player.prevSkillBeforeCap = normalizeSkillLevel(tempEditState.prevSkillBeforeCap);
+        } else {
+            delete player.prevSkillBeforeCap;
+        }
 
         saveData();
         renderPlayers();
         closeEditPlayerModal();
-        showToast('تم تعديل اللاعب', '✅', 1600);
+        showToast('تم حفظ التعديلات', '✅', 1600);
     }
 
     // Random Names Modal handlers
     function openRandomNamesModal() {
         const modal = document.getElementById('randomNamesModal');
-        updateRandomStepperState();
         modal?.classList.remove('hidden');
         modal?.classList.add('flex');
         pushNavLayer('randomNamesModal');
+        updateRandomStepperState();
     }
 
     function closeRandomNamesModal() {
@@ -2895,51 +2979,67 @@
         popNavLayer('randomNamesModal');
     }
 
-    function setRandomCountInput(num) {
-        const clamped = Math.min(30, Math.max(2, parseInt(num, 10) || 15));
+    function updateRandomStepperState() {
         const input = document.getElementById('randomCountInput');
+        const btnDec = document.getElementById('btnDecRandom');
+        const btnInc = document.getElementById('btnIncRandom');
+        const val = parseInt(input?.value, 10);
+        if (btnDec) btnDec.disabled = !isNaN(val) && val <= 2;
+        if (btnInc) btnInc.disabled = !isNaN(val) && val >= 30;
+    }
+
+    function setRandomCountInput(val) {
+        const input = document.getElementById('randomCountInput');
+        const clamped = Math.min(30, Math.max(2, parseInt(val, 10) || 15));
         if (input) input.value = clamped;
         updateRandomStepperState();
     }
 
     function changeRandomCount(delta) {
-        const current = parseInt(document.getElementById('randomCountInput')?.value || '15', 10);
-        setRandomCountInput(current + delta);
-    }
-
-    function updateRandomStepperState() {
-        const val = parseInt(document.getElementById('randomCountInput')?.value || '15', 10);
-        const btnDec = document.getElementById('btnDecRandom');
-        const btnInc = document.getElementById('btnIncRandom');
-        if (btnDec) btnDec.disabled = val <= 2;
-        if (btnInc) btnInc.disabled = val >= 30;
+        const input = document.getElementById('randomCountInput');
+        const cur = parseInt(input?.value, 10) || 15;
+        setRandomCountInput(cur + delta);
     }
 
     function generateRandomPlayersAction(replaceCurrent) {
-        const count = Math.min(30, Math.max(2, parseInt(document.getElementById('randomCountInput')?.value || '15', 10)));
-        const shuffledNames = shuffle(arabicSampleNames);
+        const input = document.getElementById('randomCountInput');
+        const count = Math.min(30, Math.max(2, parseInt(input?.value, 10) || 15));
+        if (input) input.value = count;
 
         if (replaceCurrent) {
             players = [];
             constraints = [];
+            allGeneratedDraws = [];
+            swapModeDrawIdx = null;
+            swapSelection = null;
+            lastSwappedKeys.clear();
+            popNavLayer('swapMode');
+            updateSwapHintBar();
+            document.getElementById('resultWrapper')?.classList.add('hidden');
         }
 
+        const pool = shuffle(arabicSampleNames);
         let added = 0;
-        let idx = 0;
-        while (added < count) {
-            const baseName = shuffledNames[idx % shuffledNames.length];
-            const roundNum = Math.floor(idx / shuffledNames.length) + 1;
-            const candidate = roundNum > 1 ? `${baseName} ${roundNum}` : baseName;
-            idx++;
-            if (isDuplicatePlayerName(candidate)) continue;
+        let suffix = 1;
 
+        for (let i = 0; i < count; i++) {
+            let candidate = pool[i % pool.length];
+            if (isDuplicatePlayerName(candidate)) {
+                const found = pool.find(n => !isDuplicatePlayerName(n));
+                if (found) {
+                    candidate = found;
+                } else {
+                    while (isDuplicatePlayerName(`${candidate} ${suffix}`)) {
+                        suffix++;
+                    }
+                    candidate = `${candidate} ${suffix}`;
+                    suffix++;
+                }
+            }
             players.push({
-                id: 'p_' + Date.now() + '_' + added + '_' + Math.random().toString(36).slice(2, 6),
+                id: 'p_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
                 name: candidate,
-                skill: (() => {
-                    const r = Math.random();
-                    return r < 0.35 ? 1 : (r < 0.72 ? 2 : 3);
-                })(),
+                skill: 1,
                 isGk: false,
                 isCap: false
             });
@@ -3004,7 +3104,6 @@
 
             const atTop = el.scrollTop <= 0;
             const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
-
             if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
                 e.preventDefault();
             }
@@ -3012,7 +3111,11 @@
         }, { passive: false });
 
         el.addEventListener('wheel', (e) => {
-            if (el.scrollHeight <= el.clientHeight) return;
+            if (el.scrollHeight <= el.clientHeight) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
             const atTop = el.scrollTop <= 0;
             const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
             if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
@@ -3032,99 +3135,224 @@
     }
 
     function toggleCustomPicker(key) {
-        try {
-            const list = document.getElementById(`picker-list-${key}`);
-            if (!list) return;
-            const wasHidden = list.classList.contains('hidden');
-            pickerKeys.forEach(k => {
-                document.getElementById(`picker-list-${k}`)?.classList.add('hidden');
-            });
-            if (wasHidden) {
-                renderCustomPickerList(key);
-                list.scrollTop = 0;
-                list.classList.remove('hidden');
-                openPickerKey = key;
-                setRulesCardDropdownDepth(true);
-                pushNavLayer('rulePicker');
-            } else {
-                closeRulePickers();
-            }
-        } catch (e) { console.error(e); }
+        if (!players.length) {
+            showToast('أضف لاعبين أولاً', '⚠️', 1600);
+            return;
+        }
+        const list = document.getElementById(`picker-list-${key}`);
+        if (!list) return;
+        const wasOpen = openPickerKey === key && !list.classList.contains('hidden');
+        closeRulePickers();
+        if (wasOpen) return;
+
+        renderPickerList(key);
+        list.classList.remove('hidden');
+        openPickerKey = key;
+        setRulesCardDropdownDepth(true);
+        pushNavLayer('rulePicker');
     }
 
-    function renderCustomPickerList(key) {
-        try {
-            const list = document.getElementById(`picker-list-${key}`);
-            if (!list) return;
+    function selectRulePlayer(key, playerId) {
+        const input = document.getElementById(key);
+        const player = players.find(p => p.id === playerId);
+        if (input) input.value = player ? player.id : '';
+        setPickerLabel(key, player ? player.name : '');
+        closeRulePickers();
+    }
 
-            const selectedVal = document.getElementById(key)?.value;
-            const otherKey = key === 'ruleP1' ? 'ruleP2' : 'ruleP1';
-            const otherVal = document.getElementById(otherKey)?.value;
+    function renderPickerList(key) {
+        const list = document.getElementById(`picker-list-${key}`);
+        if (!list) return;
+        const currentVal = document.getElementById(key)?.value || '';
+        const otherKey = key === 'ruleP1' ? 'ruleP2' : 'ruleP1';
+        const otherVal = document.getElementById(otherKey)?.value || '';
 
-            if (!players.length) {
-                list.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-2">لا يوجد لاعبين</div>`;
-                return;
-            }
+        const available = players.filter(p => p.id !== otherVal);
+        if (!available.length) {
+            list.innerHTML = `<div class="px-2.5 py-2 text-[11px] font-bold text-slate-500 text-center">لا يوجد لاعبين</div>`;
+            return;
+        }
 
-            const available = players.filter(p => !otherVal || p.id !== otherVal);
-            if (!available.length) {
-                list.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-2">لا يوجد لاعب آخر</div>`;
-                return;
-            }
-
-            list.innerHTML = available.map(p => {
-                const isSelected = p.id === selectedVal;
-                return `
-                <button type="button" onclick="selectPickerPlayer('${key}', '${p.id}')" class="w-full px-2.5 py-2 rounded-lg text-right text-xs font-bold flex items-center justify-between gap-2 transition ${isSelected ? 'bg-[#252a5c] text-indigo-200' : 'text-slate-200 active:bg-slate-800'}">
+        list.innerHTML = available.map(p => {
+            const active = p.id === currentVal;
+            return `
+                <button type="button" onclick="selectRulePlayer('${key}', '${p.id}')" class="w-full px-2.5 py-1.5 rounded-lg text-right text-xs font-bold flex items-center justify-between gap-1.5 transition ${active ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/45' : 'text-slate-200 hover:bg-slate-800/90 border border-transparent'}">
                     <span class="truncate">${escapeHtml(p.name)}</span>
-                    ${isSelected ? `<span class="text-indigo-300 shrink-0">${CHECK_ICON_SVG}</span>` : ''}
+                    ${active ? `<span class="text-indigo-300 shrink-0">${MINI_CHECK_ICON_SVG}</span>` : ''}
                 </button>
-                `;
-            }).join('');
-        } catch (e) { console.error(e); }
-    }
-
-    function selectPickerPlayer(key, playerId) {
-        try {
-            const p = players.find(x => x.id === playerId);
-            if (!p) return;
-
-            const otherKey = key === 'ruleP1' ? 'ruleP2' : 'ruleP1';
-            const otherVal = document.getElementById(otherKey)?.value;
-            if (otherVal && otherVal === playerId) {
-                showToast('اختر لاعبين مختلفين', '⚠️', 1800);
-                return;
-            }
-
-            document.getElementById(key).value = p.id;
-            setPickerLabel(key, p.name);
-            closeRulePickers();
-        } catch (e) { console.error(e); }
+            `;
+        }).join('');
     }
 
     function updateSelectDropdowns() {
-        pickerKeys.forEach(k => {
-            const hidden = document.getElementById(k);
-            const matched = hidden && hidden.value ? players.find(p => p.id === hidden.value) : null;
-            if (hidden && hidden.value && !matched) {
-                hidden.value = '';
-                setPickerLabel(k, '');
-            } else if (matched) {
-                setPickerLabel(k, matched.name);
+        const validIds = new Set(players.map(p => p.id));
+        pickerKeys.forEach(key => {
+            const input = document.getElementById(key);
+            if (!input) return;
+            if (input.value && !validIds.has(input.value)) {
+                input.value = '';
+                setPickerLabel(key, '');
+            } else if (input.value) {
+                const pl = players.find(p => p.id === input.value);
+                setPickerLabel(key, pl ? pl.name : '');
+            } else {
+                setPickerLabel(key, '');
+            }
+            if (openPickerKey === key) {
+                renderPickerList(key);
             }
         });
     }
 
-    // Only inspect DOM on document click when a picker dropdown is actually open
     document.addEventListener('click', (e) => {
         if (!openPickerKey) return;
-        try {
-            const container = document.getElementById(`picker-container-${openPickerKey}`);
-            if (container && !container.contains(e.target)) {
-                closeRulePickers();
-            }
-        } catch (err) { console.error(err); }
+        const container = document.getElementById(`picker-container-${openPickerKey}`);
+        if (container && !container.contains(e.target)) {
+            closeRulePickers();
+        }
     });
+
+    // Graph-based feasibility check for link, avoid, captain & team-size constraints
+    function checkConstraintsFeasibility(extraConstraint = null, enforceSizeCap = false) {
+        const allConstraints = extraConstraint ? [...constraints, extraConstraint] : constraints;
+        const avoids = allConstraints.filter(c => c.type === 'avoid');
+        const maxTeamSize = Math.ceil(players.length / Math.max(1, teamCount));
+
+        // Build linked components
+        const comps = [];
+        const playerToComp = new Map();
+        const visited = new Set();
+
+        for (const p of players) {
+            if (visited.has(p.id)) continue;
+            const groupIds = getLinkedGroupIds(p.id, extraConstraint);
+            const members = players.filter(x => groupIds.has(x.id));
+            const compIdx = comps.length;
+            members.forEach(m => {
+                visited.add(m.id);
+                playerToComp.set(m.id, compIdx);
+            });
+
+            const capCount = members.filter(x => x.isCap).length;
+            const gkCount = members.filter(x => x.isGk).length;
+            if (capCount > 1) return { ok: false, reason: 'ممنوع ربط كابتنين' };
+            if (gkCount > 1) return { ok: false, reason: 'ممنوع ربط حارسين' };
+            if (enforceSizeCap && members.length > maxTeamSize) {
+                return { ok: false, reason: `مجموعة مربوطة (${members.length}) أكبر من حجم الفريق (${maxTeamSize})` };
+            }
+
+            comps.push({
+                idx: compIdx,
+                size: members.length,
+                capCount,
+                gkCount,
+                adj: new Set()
+            });
+        }
+
+        // Add avoid edges between components
+        for (const av of avoids) {
+            const c1 = playerToComp.get(av.p1);
+            const c2 = playerToComp.get(av.p2);
+            if (c1 === undefined || c2 === undefined) continue;
+            if (c1 === c2) {
+                return { ok: false, reason: 'تعارض بين شرط الربط والاستبعاد' };
+            }
+            comps[c1].adj.add(c2);
+            comps[c2].adj.add(c1);
+        }
+
+        // Captains must always reside in distinct teams
+        const capComps = comps.filter(c => c.capCount > 0);
+        if (capComps.length > teamCount) {
+            return { ok: false, reason: `عدد الكباتن أكبر من ${teamCount} فرق` };
+        }
+        for (let i = 0; i < capComps.length; i++) {
+            for (let j = i + 1; j < capComps.length; j++) {
+                capComps[i].adj.add(capComps[j].idx);
+                capComps[j].adj.add(capComps[i].idx);
+            }
+        }
+
+        // Backtracking k-coloring on constrained components (fast with step budget)
+        const active = comps
+            .filter(c => c.capCount > 0 || c.adj.size > 0)
+            .sort((a, b) => (b.capCount - a.capCount) || (b.adj.size - a.adj.size) || (b.size - a.size));
+
+        if (!active.length) return { ok: true };
+
+        const colors = new Int8Array(comps.length).fill(-1);
+        const teamSizes = new Int16Array(teamCount);
+        let fixedCaps = 0;
+        const dynamicNodes = [];
+
+        for (const comp of active) {
+            if (comp.capCount > 0) {
+                colors[comp.idx] = fixedCaps;
+                teamSizes[fixedCaps] += comp.size;
+                fixedCaps++;
+            } else {
+                dynamicNodes.push(comp);
+            }
+        }
+
+        // Quick direct check: any node avoiding every captain when all teams already have captains
+        if (fixedCaps === teamCount) {
+            for (const comp of dynamicNodes) {
+                let blockedCount = 0;
+                for (let c = 0; c < teamCount; c++) {
+                    let blocked = false;
+                    for (const nb of comp.adj) {
+                        if (colors[nb] === c) {
+                            blocked = true;
+                            break;
+                        }
+                    }
+                    if (blocked) blockedCount++;
+                }
+                if (blockedCount >= teamCount) {
+                    return { ok: false, reason: 'تعارض: اللاعب مستبعد عن كل الكباتن' };
+                }
+            }
+        }
+
+        let steps = 0;
+        const MAX_STEPS = 6000;
+
+        function canColor(pos, maxColorUsed) {
+            if (pos >= dynamicNodes.length) return true;
+            if (++steps > MAX_STEPS) return true;
+
+            const comp = dynamicNodes[pos];
+            const limit = Math.min(teamCount - 1, Math.max(fixedCaps - 1, maxColorUsed) + 1);
+
+            for (let c = 0; c <= limit; c++) {
+                if (enforceSizeCap && teamSizes[c] + comp.size > maxTeamSize) continue;
+                let conflict = false;
+                for (const nb of comp.adj) {
+                    if (colors[nb] === c) {
+                        conflict = true;
+                        break;
+                    }
+                }
+                if (conflict) continue;
+
+                colors[comp.idx] = c;
+                teamSizes[c] += comp.size;
+                if (canColor(pos + 1, Math.max(maxColorUsed, c))) {
+                    return true;
+                }
+                teamSizes[c] -= comp.size;
+                colors[comp.idx] = -1;
+            }
+            return false;
+        }
+
+        if (!canColor(0, fixedCaps - 1)) {
+            return { ok: false, reason: 'تعارض: شروط الاستبعاد مستحيلة لعدد الفرق' };
+        }
+        return { ok: true };
+    }
 
     // Constraints management
     function addConstraint(type) {
@@ -3148,31 +3376,10 @@
             return;
         }
 
-        if (type === 'link') {
-            const mergedGroup = getLinkedGroupIds(p1, { type: 'link', p1, p2 });
-            const groupPlayers = players.filter(p => mergedGroup.has(p.id));
-
-            if (groupPlayers.filter(p => p.isCap).length > 1) {
-                showToast('ممنوع ربط كابتنين', '⚠️', 2000);
-                return;
-            }
-            if (groupPlayers.filter(p => p.isGk).length > 1) {
-                showToast('ممنوع ربط حارسين', '⚠️', 2000);
-                return;
-            }
-            const hasAvoidConflict = constraints.some(c =>
-                c.type === 'avoid' && mergedGroup.has(c.p1) && mergedGroup.has(c.p2)
-            );
-            if (hasAvoidConflict) {
-                showToast('تعارض مع شرط استبعاد', 'warn', 2000);
-                return;
-            }
-        } else if (type === 'avoid') {
-            const linkedGroup = getLinkedGroupIds(p1);
-            if (linkedGroup.has(p2)) {
-                showToast('تعارض مع شرط ربط', 'warn', 2000);
-                return;
-            }
+        const feasibility = checkConstraintsFeasibility({ type, p1, p2 }, false);
+        if (!feasibility.ok) {
+            showToast(feasibility.reason, 'warn', 2200);
+            return;
         }
 
         constraints.push({
@@ -3252,6 +3459,11 @@
         const capsCount = players.filter(p => p.isCap).length;
         if (capsCount !== teamCount) {
             showToast(`يجب اختيار ${teamCount} كباتن لتقسيم الفرق`, '⚠️', 2200);
+            return false;
+        }
+        const feasibility = checkConstraintsFeasibility(null, true);
+        if (!feasibility.ok) {
+            showToast(feasibility.reason, 'warn', 2600);
             return false;
         }
         return true;
@@ -3363,9 +3575,9 @@
     const ARABIC_ALEF_FORMS = new Set(['ا', 'أ', 'إ', 'آ']);
     const PURE_ARABIC_WORD_RE = /^[\u0621-\u064A]+$/;
 
-    function formatRosterDisplayName(name) {
+    function applyArabicKashida(name, minLen, maxLen, doubleUpToLen) {
         const clean = String(name ?? '').trim();
-        if (!clean || clean.includes(' ') || clean.length < 3 || clean.length > 4) {
+        if (!clean || clean.includes(' ') || clean.length < minLen || clean.length > maxLen) {
             return clean;
         }
         if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
@@ -3381,8 +3593,12 @@
         if (!points.length) return clean;
 
         const targetIdx = points[points.length - 1];
-        const kashida = clean.length === 3 ? '\u0640\u0640' : '\u0640';
+        const kashida = clean.length <= doubleUpToLen ? '\u0640\u0640' : '\u0640';
         return clean.slice(0, targetIdx + 1) + kashida + clean.slice(targetIdx + 1);
+    }
+
+    function formatRosterDisplayName(name) {
+        return applyArabicKashida(name, 3, 4, 3);
     }
 
     // Render players roster & live counters
@@ -3460,9 +3676,36 @@
             .join('|');
     }
 
+    function resetDrawHistory() {
+        recentDrawSignatures.clear();
+        recentPairCounts.clear();
+        redrawStrictnessLevel = 0;
+    }
+
+    function recordDrawInHistory(teams) {
+        if (!Array.isArray(teams) || !teams.length) return;
+        recentDrawSignatures.add(getDivisionSignature(teams));
+        if (recentDrawSignatures.size > 40) {
+            const firstKey = recentDrawSignatures.values().next().value;
+            recentDrawSignatures.delete(firstKey);
+        }
+        teams.forEach(team => {
+            const ids = team.map(p => p.id).sort();
+            for (let i = 0; i < ids.length; i++) {
+                for (let j = i + 1; j < ids.length; j++) {
+                    const key = `${ids[i]}|${ids[j]}`;
+                    recentPairCounts.set(key, (recentPairCounts.get(key) || 0) + 1);
+                }
+            }
+        });
+    }
+
     // Ultra-strict, fast & fair team-generation solver:
-    // Strictly enforces Links, Avoids, Captains, Goalkeepers, Equal Team Sizes,
-    // and Balanced Skill Levels with a mobile-friendly time budget to prevent UI lag.
+    // Priority hierarchy:
+    // 1) Hard constraints (Captains, Avoids, Links, Goalkeepers, Team Sizes)
+    // 2) True team strength balance (smartly adapts to even, short-handed 5-5-4, sub-bench 6-5-5, and partial GKs)
+    // 3) Even distribution of top-tier "جامد" players (prevents stacking stars)
+    // 4) Fine tie-breaking for "لعيب" and "عادي" counts (never overrides total strength balance)
     function computeBalancedTeams(usedSignatures = null, options = {}) {
         const { strictnessBoost = 0, pairHistory = null } = options;
         const solverStartMs = performance.now();
@@ -3474,11 +3717,29 @@
         const totalGamed = players.filter(p => normalizeSkillLevel(p.skill) === 3).length;
         const totalLa3eeb = players.filter(p => normalizeSkillLevel(p.skill) === 2).length;
         const totalNormal = players.filter(p => normalizeSkillLevel(p.skill) === 1).length;
-        const totalTopTier = totalGamed + totalLa3eeb;
         const totalSkill = players.reduce((s, p) => s + normalizeSkillLevel(p.skill), 0);
 
         const minTeamSize = Math.floor(totalPlayers / teamCount);
         const maxTeamSize = Math.ceil(totalPlayers / teamCount);
+        const remainder = totalPlayers % teamCount;
+        const largerTeamsCount = remainder;
+        const smallerTeamsCount = remainder > 0 ? (teamCount - remainder) : 0;
+
+        // Uneven count intelligence:
+        // - Sub-bench mode (e.g., 6-5-5 or 6-5 or 5-4-4): every team fields a full squad and larger teams have a sub -> balance per-player average.
+        // - Short-handed mode (e.g., 5-5-4 or 5-4): smaller team plays 1 player down -> match total strength + gentle bonus for the short-handed team.
+        const usePerPlayerRateMode = remainder > 0 && (
+            minTeamSize >= 5 || (minTeamSize >= 4 && largerTeamsCount < smallerTeamsCount)
+        );
+        const useShortHandedMode = remainder > 0 && !usePerPlayerRateMode;
+
+        // Partial goalkeeper compensation (e.g., 2 GKs for 3 teams):
+        // Teams without a specialist GK get a gentle zero-sum outfield strength nudge when options tie or an extra skill point exists.
+        const hasPartialGks = totalGks > 0 && totalGks < teamCount;
+        const noGkTeamsCount = hasPartialGks ? (teamCount - totalGks) : 0;
+        const GK_COMPENSATION_SPAN = 0.45;
+        const SHORT_HANDED_SPAN = 0.48;
+
         const minGkPerTeam = Math.floor(totalGks / teamCount);
         const maxGkPerTeam = Math.ceil(totalGks / teamCount);
         const minGamedPerTeam = Math.floor(totalGamed / teamCount);
@@ -3487,12 +3748,35 @@
         const maxLa3eebPerTeam = Math.ceil(totalLa3eeb / teamCount);
         const minNormalPerTeam = Math.floor(totalNormal / teamCount);
         const maxNormalPerTeam = Math.ceil(totalNormal / teamCount);
-        const minTopPerTeam = Math.floor(totalTopTier / teamCount);
-        const maxTopPerTeam = Math.ceil(totalTopTier / teamCount);
+
+        const avgTeamSize = totalPlayers / teamCount;
         const avgSkillPerTeam = totalSkill / teamCount;
         const avgSkillPerPlayer = totalSkill / Math.max(1, totalPlayers);
         const avgGamed = totalGamed / teamCount;
         const avgLa3eeb = totalLa3eeb / teamCount;
+
+        // Compute ideal zero-sum target skill for a team given its size and GK status
+        function getTeamTargetSkill(size, gkCount) {
+            let target = avgSkillPerTeam;
+            if (usePerPlayerRateMode) {
+                target = size * avgSkillPerPlayer;
+            } else if (useShortHandedMode) {
+                if (size === minTeamSize) {
+                    target += SHORT_HANDED_SPAN * (largerTeamsCount / teamCount);
+                } else {
+                    target -= SHORT_HANDED_SPAN * (smallerTeamsCount / teamCount);
+                }
+            }
+
+            if (hasPartialGks) {
+                if (gkCount === 0) {
+                    target += GK_COMPENSATION_SPAN * (totalGks / teamCount);
+                } else {
+                    target -= GK_COMPENSATION_SPAN * (noGkTeamsCount / teamCount);
+                }
+            }
+            return target;
+        }
 
         const avoidMap = new Map();
         for (const av of avoids) {
@@ -3547,8 +3831,8 @@
             let minGamed = Infinity, maxGamed = -Infinity;
             let minLa3eeb = Infinity, maxLa3eeb = -Infinity;
             let minNormal = Infinity, maxNormal = -Infinity;
-            let minSkill = Infinity, maxSkill = -Infinity;
-            let skillVariance = 0;
+            let minResidual = Infinity, maxResidual = -Infinity;
+            let residualVariance = 0;
             let gamedVariance = 0;
             let la3eebVariance = 0;
             let rateVariance = 0;
@@ -3575,6 +3859,7 @@
                 }
                 if (teamIdSets) teamIdSets[tIdx] = ids;
 
+                // Tier 1: Hard constraints (Captains, Goalkeepers, Equal Sizes)
                 if (capCount > 1) {
                     const excess = capCount - 1;
                     capViolations += excess;
@@ -3594,30 +3879,32 @@
                 } else if (size < minTeamSize) {
                     fairnessScore += 10000000 * (minTeamSize - size);
                 }
+
+                // Tier 3: Top-tier "جامد" bounds (prevents star stacking without overriding total strength balance)
                 if (gamedCount > maxGamedPerTeam) {
-                    fairnessScore += 1200000 * (gamedCount - maxGamedPerTeam);
+                    fairnessScore += 180000 * (gamedCount - maxGamedPerTeam);
                 } else if (gamedCount < minGamedPerTeam) {
-                    fairnessScore += 1200000 * (minGamedPerTeam - gamedCount);
+                    fairnessScore += 180000 * (minGamedPerTeam - gamedCount);
                 }
+
+                // Tier 4: Gentle tie-breaker for "لعيب" and "عادي" counts (never breaks strength equality)
                 if (la3eebCount > maxLa3eebPerTeam) {
-                    fairnessScore += 700000 * (la3eebCount - maxLa3eebPerTeam);
+                    fairnessScore += 12000 * (la3eebCount - maxLa3eebPerTeam);
                 } else if (la3eebCount < minLa3eebPerTeam) {
-                    fairnessScore += 700000 * (minLa3eebPerTeam - la3eebCount);
+                    fairnessScore += 12000 * (minLa3eebPerTeam - la3eebCount);
                 }
                 if (normalCount > maxNormalPerTeam) {
-                    fairnessScore += 700000 * (normalCount - maxNormalPerTeam);
+                    fairnessScore += 8000 * (normalCount - maxNormalPerTeam);
                 } else if (normalCount < minNormalPerTeam) {
-                    fairnessScore += 700000 * (minNormalPerTeam - normalCount);
+                    fairnessScore += 8000 * (minNormalPerTeam - normalCount);
                 }
-                const topTierCount = gamedCount + la3eebCount;
-                if (topTierCount > maxTopPerTeam) {
-                    fairnessScore += 900000 * (topTierCount - maxTopPerTeam);
-                } else if (topTierCount < minTopPerTeam) {
-                    fairnessScore += 900000 * (minTopPerTeam - topTierCount);
-                }
-                if (gamedCount > minGamedPerTeam && la3eebCount > minLa3eebPerTeam) {
-                    fairnessScore += 450000;
-                }
+
+                // Tier 2: Effective team strength residual against smart target
+                const targetSkill = getTeamTargetSkill(size, gkCount);
+                const rawResidual = skillSum - targetSkill;
+                const effectiveResidual = usePerPlayerRateMode
+                    ? (rawResidual / Math.max(1, size)) * avgTeamSize
+                    : rawResidual;
 
                 if (size < minSize) minSize = size;
                 if (size > maxSize) maxSize = size;
@@ -3629,11 +3916,10 @@
                 if (la3eebCount > maxLa3eeb) maxLa3eeb = la3eebCount;
                 if (normalCount < minNormal) minNormal = normalCount;
                 if (normalCount > maxNormal) maxNormal = normalCount;
-                if (skillSum < minSkill) minSkill = skillSum;
-                if (skillSum > maxSkill) maxSkill = skillSum;
+                if (effectiveResidual < minResidual) minResidual = effectiveResidual;
+                if (effectiveResidual > maxResidual) maxResidual = effectiveResidual;
 
-                const sDiff = skillSum - avgSkillPerTeam;
-                skillVariance += sDiff * sDiff;
+                residualVariance += effectiveResidual * effectiveResidual;
                 const gDiff = gamedCount - avgGamed;
                 gamedVariance += gDiff * gDiff;
                 const lDiff = la3eebCount - avgLa3eeb;
@@ -3642,6 +3928,7 @@
                 rateVariance += rateDiff * rateDiff;
             }
 
+            // Tier 1: Avoid constraints
             if (teamIdSets) {
                 for (let aIdx = 0; aIdx < avoids.length; aIdx++) {
                     const av = avoids[aIdx];
@@ -3660,15 +3947,25 @@
             const gamedSpread = maxGamed - minGamed;
             const la3eebSpread = maxLa3eeb - minLa3eeb;
             const normalSpread = maxNormal - minNormal;
-            const skillSpread = maxSkill - minSkill;
+            const residualSpread = maxResidual - minResidual;
 
-            fairnessScore += sizeSpread * 300000;
-            fairnessScore += gkSpread * 400000;
-            fairnessScore += gamedSpread * 220000;
-            fairnessScore += la3eebSpread * 130000;
-            fairnessScore += normalSpread * 130000;
-            fairnessScore += skillSpread * 90000;
-            fairnessScore += gamedVariance * 55000 + la3eebVariance * 30000 + skillVariance * 35000 + rateVariance * 25000;
+            // Tier 1 spread reinforcement
+            fairnessScore += gkSpread * 1000000;
+            fairnessScore += sizeSpread * 500000;
+
+            // Tier 2: Primary strength balance (strictly highest soft priority)
+            fairnessScore += residualSpread * 400000;
+            fairnessScore += residualVariance * 120000;
+
+            // Tier 3: Top-tier "جامد" spread & variance
+            fairnessScore += gamedSpread * 60000;
+            fairnessScore += gamedVariance * 25000;
+
+            // Tier 4: Secondary tie-breakers ("لعيب", "عادي", per-player rate smoothness)
+            fairnessScore += la3eebSpread * 4000;
+            fairnessScore += normalSpread * 3000;
+            fairnessScore += la3eebVariance * 2000;
+            fairnessScore += rateVariance * 5000;
 
             const teamSigs = [];
             let noveltyPenalty = 0;
@@ -3681,14 +3978,14 @@
                         for (let j = i + 1; j < memberIds.length; j++) {
                             const key = `${memberIds[i]}|${memberIds[j]}`;
                             const seen = pairHistory.get(key);
-                            if (seen) noveltyPenalty += seen * 25;
+                            if (seen) noveltyPenalty += seen * 45;
                         }
                     }
                 }
             }
             const sig = teamSigs.sort().join('|');
             if (usedSignatures && usedSignatures.has(sig)) {
-                noveltyPenalty += 100000;
+                noveltyPenalty += 120000;
             }
 
             return {
@@ -3718,7 +4015,7 @@
                 if (performance.now() > deadlineMs) break;
                 let improved = false;
 
-                // 1. Pairwise unit swaps between any two teams
+                // 1. Pairwise unit swaps between any two teams (1 vs 1)
                 for (let i = 0; i < teamCount; i++) {
                     for (let j = i + 1; j < teamCount; j++) {
                         for (let a = 0; a < unitTeams[i].length; a++) {
@@ -3734,6 +4031,51 @@
                                 } else {
                                     unitTeams[j][b] = unitTeams[i][a];
                                     unitTeams[i][a] = tmp;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 1b. Linked-pair swaps (2 vs 1+1) so linked duos never get trapped in a suboptimal team
+                if (performance.now() <= deadlineMs && baseUnits.some(u => u.size === 2)) {
+                    pairSwapSearch:
+                    for (let i = 0; i < teamCount; i++) {
+                        for (let pIdx = 0; pIdx < unitTeams[i].length; pIdx++) {
+                            const uPair = unitTeams[i][pIdx];
+                            if (uPair.size !== 2) continue;
+
+                            for (let j = 0; j < teamCount; j++) {
+                                if (i === j) continue;
+                                const singleIndices = [];
+                                for (let k = 0; k < unitTeams[j].length; k++) {
+                                    if (unitTeams[j][k].size === 1) singleIndices.push(k);
+                                }
+                                if (singleIndices.length < 2) continue;
+
+                                for (let x = 0; x < singleIndices.length; x++) {
+                                    for (let y = x + 1; y < singleIndices.length; y++) {
+                                        if (performance.now() > deadlineMs) break pairSwapSearch;
+                                        const aIdx = singleIndices[x];
+                                        const bIdx = singleIndices[y];
+                                        const u1 = unitTeams[j][aIdx];
+                                        const u2 = unitTeams[j][bIdx];
+
+                                        unitTeams[i].splice(pIdx, 1, u1, u2);
+                                        unitTeams[j].splice(bIdx, 1);
+                                        unitTeams[j].splice(aIdx, 1, uPair);
+
+                                        const cand = evaluateDivision(unitTeams);
+                                        if (isBetter(cand, bestE)) {
+                                            bestE = cand;
+                                            improved = true;
+                                            break pairSwapSearch;
+                                        } else {
+                                            unitTeams[j].splice(aIdx, 1, u1);
+                                            unitTeams[j].splice(bIdx, 0, u2);
+                                            unitTeams[i].splice(pIdx, 2, uPair);
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -3815,17 +4157,18 @@
             return bestE;
         }
 
-        // Phase 1: Multi-start constrained greedy generation keeping top diverse candidates
+        // Phase 1: Multi-start constrained greedy generation aligned with the new fairness hierarchy
         const totalAttempts = Math.min(1800, 750 + strictnessBoost * 250);
         const topCandidates = [];
         const seenCandidateSigs = new Set();
-        const maxPoolSize = Math.min(14, 8 + strictnessBoost * 2);
+        const maxPoolSize = Math.min(16, 10 + strictnessBoost * 2);
 
         for (let attempt = 0; attempt < totalAttempts; attempt++) {
             if (attempt >= 160 && (attempt & 31) === 0 && performance.now() - solverStartMs > searchBudgetMs) {
                 break;
             }
 
+            const exploratoryMode = (attempt % 5) >= 3;
             const teams = Array.from({ length: teamCount }, () => ({
                 units: [],
                 ids: new Set(),
@@ -3843,6 +4186,7 @@
                 if ((b.gkCount > 0) !== (a.gkCount > 0)) return b.gkCount - a.gkCount;
                 if (b.size !== a.size) return b.size - a.size;
                 if (b.avoidDegree !== a.avoidDegree) return b.avoidDegree - a.avoidDegree;
+                if (exploratoryMode) return 0;
                 if (b.gamedCount !== a.gamedCount) return b.gamedCount - a.gamedCount;
                 if (b.la3eebCount !== a.la3eebCount) return b.la3eebCount - a.la3eebCount;
                 return b.skillSum - a.skillSum;
@@ -3856,6 +4200,7 @@
                     const t = teams[i];
                     let cost = 0;
 
+                    // Tier 1: Hard constraints
                     if (unit.capCount > 0 && t.capCount > 0) cost += 50000000 * t.capCount;
 
                     let avoidHits = 0;
@@ -3872,24 +4217,45 @@
 
                     const newSize = t.size + unit.size;
                     if (newSize > maxTeamSize) cost += 10000000 * (newSize - maxTeamSize);
-                    cost += t.size * 3500;
+                    cost += t.size * 4200;
 
+                    // Tier 2: Projected strength balance (with partial GK compensation)
+                    const projectedSkill = t.skillSum + unit.skillSum;
+                    const projectedGk = t.gkCount + unit.gkCount;
+                    const gkBias = hasPartialGks ? (projectedGk === 0 ? -0.35 : 0.20) : 0;
+                    if (usePerPlayerRateMode) {
+                        cost += ((projectedSkill / Math.max(1, newSize)) + (gkBias / Math.max(1, newSize))) * 9000;
+                    } else {
+                        cost += (projectedSkill + gkBias) * 3200;
+                    }
+
+                    // Tier 3: "جامد" distribution
                     const newGamed = t.gamedCount + unit.gamedCount;
-                    if (newGamed > maxGamedPerTeam) cost += 1200000 * (newGamed - maxGamedPerTeam);
-                    cost += newGamed * 3600;
+                    if (newGamed > maxGamedPerTeam) cost += 180000 * (newGamed - maxGamedPerTeam);
+                    cost += newGamed * 1800;
 
+                    // Tier 4: Gentle "لعيب" and "عادي" tie-breaker
                     const newLa3eeb = t.la3eebCount + unit.la3eebCount;
-                    if (newLa3eeb > maxLa3eebPerTeam) cost += 700000 * (newLa3eeb - maxLa3eebPerTeam);
-                    cost += newLa3eeb * 1900;
+                    if (newLa3eeb > maxLa3eebPerTeam) cost += 12000 * (newLa3eeb - maxLa3eebPerTeam);
+                    cost += newLa3eeb * 350;
 
                     const newNormal = t.normalCount + unit.normalCount;
-                    if (newNormal > maxNormalPerTeam) cost += 700000 * (newNormal - maxNormalPerTeam);
+                    if (newNormal > maxNormalPerTeam) cost += 8000 * (newNormal - maxNormalPerTeam);
 
-                    const newTop = newGamed + newLa3eeb;
-                    if (newTop > maxTopPerTeam) cost += 900000 * (newTop - maxTopPerTeam);
+                    // Active freshness nudge against repeating recent teammates
+                    if (pairHistory && pairHistory.size > 0 && t.ids.size > 0) {
+                        let pairRepeatScore = 0;
+                        for (const uId of unit.ids) {
+                            for (const existingId of t.ids) {
+                                const key = uId < existingId ? `${uId}|${existingId}` : `${existingId}|${uId}`;
+                                const seen = pairHistory.get(key);
+                                if (seen) pairRepeatScore += seen;
+                            }
+                        }
+                        if (pairRepeatScore > 0) cost += pairRepeatScore * 320;
+                    }
 
-                    cost += (t.skillSum + unit.skillSum) * 1100;
-                    cost += Math.random() * 650;
+                    cost += Math.random() * (exploratoryMode ? 4800 : 950);
 
                     if (cost < minCost) {
                         minCost = cost;
@@ -3899,7 +4265,7 @@
 
                 const chosen = teams[bestIdx];
                 chosen.units.push(unit);
-                unit.ids.forEach(id => chosen.ids.add(id));
+                for (const id of unit.ids) chosen.ids.add(id);
                 chosen.size += unit.size;
                 chosen.capCount += unit.capCount;
                 chosen.gkCount += unit.gkCount;
@@ -4330,7 +4696,15 @@
         swapSelection = null;
         updateSwapHintBar();
         renderAllResults(false, -2);
-        showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
+
+        const skillDiff = Math.abs(normalizeSkillLevel(firstPlayer.skill) - normalizeSkillLevel(clickedPlayer.skill));
+        if (skillDiff >= 2) {
+            showToast(`تم التبديل • فرق مستوى كبير (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, 'warn', 2500);
+        } else if (skillDiff === 1) {
+            showToast(`تم التبديل • فرق مستوى بسيط (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, '⇄', 2100);
+        } else {
+            showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
+        }
         if (swapFlashTimer) {
             clearTimeout(swapFlashTimer);
         }
@@ -4482,10 +4856,14 @@
 
         wrapper.classList.remove('hidden');
         setResultsVisibility(true);
-        requestAnimationFrame(fitTeamCardNames);
-        if (shouldScroll) {
-            wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+        renderMatchRulesUI();
+
+        requestAnimationFrame(() => {
+            fitTeamCardNames();
+            if (shouldScroll) {
+                wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
     }
 
     // Export crisp high-DPI PNG directly via native Canvas (NO icons next to names)
@@ -4789,11 +5167,20 @@
     // Smooth & Exciting Canvas Video Recording (MP4 Priority, NO icons next to names)
     // =========================================================
     let videoRecorder = null;
+    let videoStream = null;
     let videoAnimFrame = null;
     let recordedVideoUrl = null;
     let recordedVideoExt = 'mp4';
     let isRecordingVideo = false;
     let videoCancelled = false;
+
+    function stopVideoStream() {
+        if (!videoStream) return;
+        try {
+            videoStream.getTracks().forEach(track => track.stop());
+        } catch (err) {}
+        videoStream = null;
+    }
 
     function triggerVideoDownload() {
         if (!recordedVideoUrl) return;
@@ -4818,6 +5205,7 @@
         if (videoRecorder && videoRecorder.state === 'recording') {
             try { videoRecorder.stop(); } catch (e) {}
         }
+        stopVideoStream();
         isRecordingVideo = false;
         const modal = document.getElementById('videoRecordModal');
         modal?.classList.add('hidden');
@@ -5031,7 +5419,8 @@
         let canRecord = typeof canvas.captureStream === 'function' && typeof MediaRecorder !== 'undefined';
         if (canRecord) {
             try {
-                const stream = canvas.captureStream(30);
+                stopVideoStream();
+                videoStream = canvas.captureStream(30);
                 const mimeCandidates = [
                     { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
                     { mime: 'video/mp4;codecs=h264', ext: 'mp4' },
@@ -5049,13 +5438,14 @@
                 }
                 recordedVideoExt = chosen ? chosen.ext : 'mp4';
                 videoRecorder = chosen
-                    ? new MediaRecorder(stream, { mimeType: chosen.mime, videoBitsPerSecond: 3500000 })
-                    : new MediaRecorder(stream);
+                    ? new MediaRecorder(videoStream, { mimeType: chosen.mime, videoBitsPerSecond: 3500000 })
+                    : new MediaRecorder(videoStream);
 
                 videoRecorder.ondataavailable = (e) => {
                     if (e.data && e.data.size > 0) chunks.push(e.data);
                 };
                 videoRecorder.onstop = () => {
+                    stopVideoStream();
                     if (videoCancelled) return;
                     if (chunks.length > 0) {
                         const blob = new Blob(chunks, { type: chosen ? chosen.mime : 'video/mp4' });
@@ -5069,6 +5459,7 @@
                 videoRecorder.start(100);
             } catch (err) {
                 console.error('MediaRecorder fallback:', err);
+                stopVideoStream();
                 canRecord = false;
             }
         }
@@ -5390,19 +5781,6 @@
         return '12px';
     }
 
-    function autoResizeTeamNameField(el, mode = 'score') {
-        if (!el) return;
-        if (mode === 'score' && el.tagName === 'INPUT') {
-            fitScoreTeamNameInput(el);
-            return;
-        }
-        el.style.fontSize = getDynamicTeamFontSize(el.value, mode);
-        el.style.height = 'auto';
-        if (el.scrollHeight > 0) {
-            el.style.height = `${Math.max(20, el.scrollHeight)}px`;
-        }
-    }
-
     // Accurately fit single-line scoreboard team names so full names stay centered on 1 crisp line
     function fitScoreTeamNameInput(el) {
         if (!el) return;
@@ -5631,6 +6009,15 @@
         }
     }
 
+    function syncPowerSaverLockHintText() {
+        const hintText = document.getElementById('powerSaverLockHintText');
+        if (!hintText) return;
+        const isEnded = matchEnded || Boolean(matchWinnerSide) || (!timerRunning && timerRemainingSec <= 0);
+        hintText.textContent = isEnded
+            ? 'انتهى الماتش • اضغط مرتين للفتح'
+            : 'التايمر مقفول • الأهداف متاحة • ضغطتين للفتح';
+    }
+
     function setPowerSaverLocked(locked, silent = false) {
         cancelPowerSaverLockHold();
         powerSaverLocked = Boolean(locked);
@@ -5642,6 +6029,7 @@
 
         if (overlay) overlay.classList.toggle('ps-locked', powerSaverLocked);
         if (hint) hint.classList.toggle('hidden', !powerSaverLocked);
+        syncPowerSaverLockHintText();
         if (btn) {
             btn.innerHTML = powerSaverLocked ? PS_LOCK_CLOSED_SVG : PS_LOCK_OPEN_SVG;
             btn.setAttribute('aria-pressed', powerSaverLocked ? 'true' : 'false');
@@ -5785,6 +6173,7 @@
                 : 'w-2 h-2 rounded-full bg-amber-800';
         }
 
+        syncPowerSaverLockHintText();
         syncMatchLockControls();
 
         if (playBtn && pickTeamsBtn) {
@@ -5934,7 +6323,8 @@
             clearTimeout(whistleSuspendTimer);
             whistleSuspendTimer = null;
         }
-        if (whistleAudioCtx && whistleAudioCtx.state === 'running') {
+        // Keep AudioContext warm while a match is running so the final whistle fires reliably on return
+        if ((!timerRunning || isClosing) && whistleAudioCtx && whistleAudioCtx.state === 'running') {
             whistleAudioCtx.suspend().catch(() => {});
         }
         if (tossTickInterval) {
@@ -5962,6 +6352,7 @@
                 videoCancelled = true;
                 try { videoRecorder.stop(); } catch (e) {}
             }
+            stopVideoStream();
             isRecordingVideo = false;
             if (recordedVideoUrl) {
                 try { URL.revokeObjectURL(recordedVideoUrl); } catch (e) {}
@@ -6010,25 +6401,7 @@
 
     // Subtle Arabic Kashida for short single-word captain names so "فريق - الاسم" fills the score header cleanly
     function applyTeamNameKashida(name) {
-        const clean = String(name ?? '').trim();
-        if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 5) {
-            return clean;
-        }
-        if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
-
-        const points = [];
-        for (let i = 0; i < clean.length - 1; i++) {
-            const ch = clean[i];
-            const next = clean[i + 1];
-            if (!ARABIC_CONNECTING_LETTERS.has(ch)) continue;
-            if (ch === 'ل' && ARABIC_ALEF_FORMS.has(next)) continue;
-            points.push(i);
-        }
-        if (!points.length) return clean;
-
-        const targetIdx = points[points.length - 1];
-        const kashida = clean.length <= 3 ? '\u0640\u0640' : '\u0640';
-        return clean.slice(0, targetIdx + 1) + kashida + clean.slice(targetIdx + 1);
+        return applyArabicKashida(name, 2, 5, 3);
     }
 
     // Format a team/captain name cleanly as "فريق - <الاسم>" with balanced Kashida
@@ -6125,23 +6498,22 @@
         updateMatchTeamsPlayingHighlights();
     }
 
-    // Highlight the two teams currently on the pitch in "أسماء الفرق"
+    // Highlight the two teams currently on the pitch in "أسماء الفرق" and dim uncounted empty slots
     function updateMatchTeamsPlayingHighlights() {
-        const normA = normalizeName(scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx));
-        const normB = normalizeName(scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx));
+        const filledCount = matchTeamInputs.filter(v => String(v || '').trim().length > 0).length;
         for (let idx = 0; idx < matchTeamInputs.length; idx++) {
             const card = document.getElementById(`matchTeamCard-${idx}`);
             if (!card) continue;
-            const displayName = formatCaptainTeamLabel(matchTeamInputs[idx], idx);
-            const normCard = normalizeName(displayName);
-            const isA = normCard === normA;
-            const isB = !isA && normCard === normB;
+            const isA = idx === scoreTeamAIdx;
+            const isB = !isA && idx === scoreTeamBIdx;
+            const isEmptyUncounted = filledCount >= 2 && String(matchTeamInputs[idx] || '').trim().length === 0;
 
             card.classList.toggle('ring-1', isA || isB);
             card.classList.toggle('ring-emerald-400/55', isA);
             card.classList.toggle('ring-sky-400/55', isB);
             card.classList.toggle('bg-emerald-950/35', isA);
             card.classList.toggle('bg-sky-950/35', isB);
+            card.classList.toggle('opacity-55', isEmptyUncounted && !isA && !isB);
         }
     }
 
@@ -6338,13 +6710,13 @@
     // =========================================================
     function buildAvailableNextMatchTeamsPool() {
         const pool = [];
-        const seen = new Set();
+        const seenSlotIndices = new Set();
         const addEntry = (idx, name, manual, meta = {}) => {
             const clean = String(name || '').trim();
             if (!clean) return;
-            const key = normalizeName(clean);
-            if (seen.has(key)) {
-                const existing = pool.find(item => normalizeName(item.name) === key);
+            const slotKey = Number.isInteger(idx) ? idx : `custom_${pool.length}`;
+            if (seenSlotIndices.has(slotKey)) {
+                const existing = pool.find(item => item.slotKey === slotKey);
                 if (existing) {
                     if (meta.isWinner) existing.isWinner = true;
                     if (!existing.wasOnPitch) {
@@ -6354,8 +6726,9 @@
                 }
                 return;
             }
-            seen.add(key);
+            seenSlotIndices.add(slotKey);
             pool.push({
+                slotKey,
                 idx,
                 name: clean,
                 manual: Boolean(manual),
@@ -6392,6 +6765,24 @@
             addEntry(entry.idx, entry.name, entry.manual, { isWaiting: true });
         });
 
+        // Disambiguate duplicate team names automatically so picker always works smoothly
+        const nameCounts = new Map();
+        pool.forEach(item => {
+            const k = normalizeName(item.name);
+            nameCounts.set(k, (nameCounts.get(k) || 0) + 1);
+        });
+        const nameSeen = new Map();
+        pool.forEach(item => {
+            const k = normalizeName(item.name);
+            if ((nameCounts.get(k) || 0) > 1) {
+                const occ = (nameSeen.get(k) || 0) + 1;
+                nameSeen.set(k, occ);
+                item.displayName = `${item.name} (${occ})`;
+            } else {
+                item.displayName = item.name;
+            }
+        });
+
         return pool;
     }
 
@@ -6418,7 +6809,10 @@
 
     function openNextMatchTeamsModal() {
         prepareNextMatchDraft();
-        if (nextMatchTeamsPool.length < 2) return;
+        if (nextMatchTeamsPool.length < 2) {
+            showToast('أضف فريقين على الأقل أولاً', 'warn', 1800);
+            return;
+        }
         renderNextMatchPickerUI(false);
         const modal = document.getElementById('nextMatchTeamsModal');
         modal?.classList.remove('hidden');
@@ -6463,12 +6857,14 @@
 
         if (startBtn) startBtn.disabled = !ready;
         if (nameAEl && teamA) {
-            nameAEl.textContent = teamA.name;
-            nameAEl.style.fontSize = getDynamicTeamFontSize(teamA.name, 'score');
+            const txtA = teamA.displayName || teamA.name;
+            nameAEl.textContent = txtA;
+            nameAEl.style.fontSize = getDynamicTeamFontSize(txtA, 'score');
         }
         if (nameBEl && teamB) {
-            nameBEl.textContent = teamB.name;
-            nameBEl.style.fontSize = getDynamicTeamFontSize(teamB.name, 'score');
+            const txtB = teamB.displayName || teamB.name;
+            nameBEl.textContent = txtB;
+            nameBEl.style.fontSize = getDynamicTeamFontSize(txtB, 'score');
         }
     }
 
@@ -6484,14 +6880,8 @@
 
         clearMatchEndFlashTimer();
 
-        const normA = normalizeName(pickA.name);
-        const normB = normalizeName(pickB.name);
-
-        // Rebuild waiting queue: previously waiting teams first, stepped-off pitch team at the back
-        const remaining = nextMatchTeamsPool.filter(t => {
-            const n = normalizeName(t.name);
-            return n !== normA && n !== normB;
-        });
+        // Rebuild waiting queue by slot identity so duplicate team names never vanish
+        const remaining = nextMatchTeamsPool.filter(t => t.slotKey !== pickA.slotKey && t.slotKey !== pickB.slotKey);
         const waitingFirst = remaining.filter(t => !t.wasOnPitch);
         const steppedOff = remaining.filter(t => t.wasOnPitch);
         matchWaitingQueue = [...waitingFirst, ...steppedOff].map(t => ({
@@ -6534,12 +6924,18 @@
     }
 
     function getTeamCaptainName(idx) {
+        const liveCaps = players.filter(p => p.isCap);
+        const liveCapIds = new Set(liveCaps.map(p => p.id));
+
+        // Prefer current draw order only if the draw's captains match the live roster captains
         if (allGeneratedDraws.length > 0 && allGeneratedDraws[0] && allGeneratedDraws[0][idx]) {
-            const drawCap = allGeneratedDraws[0][idx].find(p => p.isCap);
-            if (drawCap && drawCap.name) return drawCap.name;
+            const drawCap = allGeneratedDraws[0][idx].find(p => p.isCap && liveCapIds.has(p.id));
+            if (drawCap) {
+                const livePlayer = players.find(p => p.id === drawCap.id);
+                if (livePlayer && livePlayer.name) return livePlayer.name;
+            }
         }
-        const rosterCaps = players.filter(p => p.isCap);
-        if (rosterCaps[idx] && rosterCaps[idx].name) return rosterCaps[idx].name;
+        if (liveCaps[idx] && liveCaps[idx].name) return liveCaps[idx].name;
         return '';
     }
 
@@ -6605,12 +7001,12 @@
         }
 
         if (matchTargetGoals > 0) {
-            if (delta > 0 && !matchWinnerSide) {
-                if (side === 'A' && matchScoreA >= matchTargetGoals) {
+            if (!matchWinnerSide) {
+                if (matchScoreA >= matchTargetGoals && matchScoreA > matchScoreB) {
                     handleMatchGoalVictory('A');
                     return;
                 }
-                if (side === 'B' && matchScoreB >= matchTargetGoals) {
+                if (matchScoreB >= matchTargetGoals && matchScoreB > matchScoreA) {
                     handleMatchGoalVictory('B');
                     return;
                 }
@@ -7103,110 +7499,73 @@
                 whistleSuspendTimer = null;
             }
 
-            const now = ctx.currentTime + 0.02;
-            const blasts = isEndWhistle
-                ? [
-                    { start: 0, dur: 0.24 },
-                    { start: 0.34, dur: 0.24 },
-                    { start: 0.68, dur: 0.62 }
-                ]
-                : [{ start: 0, dur: 0.32 }];
+            const scheduleBlasts = () => {
+                const now = ctx.currentTime + 0.02;
+                const blasts = isEndWhistle
+                    ? [
+                        { start: 0, dur: 0.24 },
+                        { start: 0.34, dur: 0.24 },
+                        { start: 0.68, dur: 0.62 }
+                    ]
+                    : [{ start: 0, dur: 0.32 }];
 
-            blasts.forEach(({ start, dur }) => {
-                const t0 = now + start;
-                const t1 = t0 + dur;
+                blasts.forEach(({ start, dur }) => {
+                    const t0 = now + start;
+                    const t1 = t0 + dur;
 
-                const osc1 = ctx.createOscillator();
-                const osc2 = ctx.createOscillator();
-                const lfo = ctx.createOscillator();
-                const lfoGain = ctx.createGain();
-                const gain = ctx.createGain();
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const lfo = ctx.createOscillator();
+                    const lfoGain = ctx.createGain();
+                    const gain = ctx.createGain();
 
-                osc1.type = 'sine';
-                osc2.type = 'triangle';
-                osc1.frequency.setValueAtTime(2850, t0);
-                osc2.frequency.setValueAtTime(3040, t0);
+                    osc1.type = 'sine';
+                    osc2.type = 'triangle';
+                    osc1.frequency.setValueAtTime(2850, t0);
+                    osc2.frequency.setValueAtTime(3040, t0);
 
-                // Referee pea-whistle trill modulation
-                lfo.type = 'sine';
-                lfo.frequency.setValueAtTime(38, t0);
-                lfoGain.gain.setValueAtTime(95, t0);
-                lfo.connect(lfoGain);
-                lfoGain.connect(osc1.frequency);
-                lfoGain.connect(osc2.frequency);
+                    // Referee pea-whistle trill modulation
+                    lfo.type = 'sine';
+                    lfo.frequency.setValueAtTime(38, t0);
+                    lfoGain.gain.setValueAtTime(95, t0);
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(osc1.frequency);
+                    lfoGain.connect(osc2.frequency);
 
-                gain.gain.setValueAtTime(0.0001, t0);
-                gain.gain.exponentialRampToValueAtTime(0.24, t0 + 0.025);
-                gain.gain.setValueAtTime(0.22, Math.max(t0 + 0.03, t1 - 0.05));
-                gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+                    gain.gain.setValueAtTime(0.0001, t0);
+                    gain.gain.exponentialRampToValueAtTime(0.24, t0 + 0.025);
+                    gain.gain.setValueAtTime(0.22, Math.max(t0 + 0.03, t1 - 0.05));
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t1);
 
-                osc1.connect(gain);
-                osc2.connect(gain);
-                gain.connect(ctx.destination);
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(ctx.destination);
 
-                osc1.start(t0);
-                osc2.start(t0);
-                lfo.start(t0);
-                osc1.stop(t1 + 0.02);
-                osc2.stop(t1 + 0.02);
-                lfo.stop(t1 + 0.02);
-            });
+                    osc1.start(t0);
+                    osc2.start(t0);
+                    lfo.start(t0);
+                    osc1.stop(t1 + 0.02);
+                    osc2.stop(t1 + 0.02);
+                    lfo.stop(t1 + 0.02);
+                });
 
-            const totalMs = isEndWhistle ? 1500 : 520;
-            whistleSuspendTimer = setTimeout(() => {
-                whistleSuspendTimer = null;
-                if (whistleAudioCtx && whistleAudioCtx.state === 'running') {
-                    whistleAudioCtx.suspend().catch(() => {});
-                }
-            }, totalMs);
+                const totalMs = isEndWhistle ? 1500 : 520;
+                whistleSuspendTimer = setTimeout(() => {
+                    whistleSuspendTimer = null;
+                    if (!timerRunning && whistleAudioCtx && whistleAudioCtx.state === 'running') {
+                        whistleAudioCtx.suspend().catch(() => {});
+                    }
+                }, totalMs);
+            };
+
+            if (ctx.state === 'suspended') {
+                ctx.resume().then(scheduleBlasts).catch(() => {});
+            } else {
+                scheduleBlasts();
+            }
         } catch (err) {
             console.error('Whistle audio error:', err);
         }
-    }
-
-    function onScoreTeamNameInput(side, val, el) {
-        const cleanVal = String(val || '').replace(/[\r\n]+/g, ' ');
-        if (el && el.value !== cleanVal) el.value = cleanVal;
-        const trimmed = cleanVal.trim();
-        if (side === 'A') {
-            scoreTeamAManual = trimmed.length > 0;
-            scoreTeamAText = cleanVal;
-        } else {
-            scoreTeamBManual = trimmed.length > 0;
-            scoreTeamBText = cleanVal;
-        }
-        if (el) fitScoreTeamNameInput(el);
-        if (powerSaverActive) updatePowerSaverUI(false);
-    }
-
-    function onScoreTeamNameBlur(side, el) {
-        const cleaned = (el?.value || '').replace(/[\r\n]+/g, ' ').trim();
-        if (side === 'A') {
-            if (!cleaned) {
-                scoreTeamAManual = false;
-                scoreTeamAText = getDefaultTeamDisplayName(scoreTeamAIdx);
-            } else {
-                scoreTeamAManual = true;
-                scoreTeamAText = cleaned;
-            }
-            if (el) {
-                el.value = scoreTeamAText;
-                fitScoreTeamNameInput(el);
-            }
-        } else {
-            if (!cleaned) {
-                scoreTeamBManual = false;
-                scoreTeamBText = getDefaultTeamDisplayName(scoreTeamBIdx);
-            } else {
-                scoreTeamBManual = true;
-                scoreTeamBText = cleaned;
-            }
-            if (el) {
-                el.value = scoreTeamBText;
-                fitScoreTeamNameInput(el);
-            }
-        }
-        if (powerSaverActive) updatePowerSaverUI(false);
     }
 
     function resetMatchScores() {
@@ -7272,6 +7631,7 @@
 
     function initApp() {
         loadSavedSquadFromStorage();
+        loadMatchRulesFromStorage();
         loadPowerSaverPref();
         setTeamCount(teamCount);
         setMultiDrawCount(multiDrawCount);
