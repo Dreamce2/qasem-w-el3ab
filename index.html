@@ -6650,27 +6650,31 @@
         }
     }
 
-    // Directly cycle Team A or Team B to the next team on arrow click
+    // Directly cycle Team A or Team B to the next team by slot index (handles duplicate names cleanly)
     function cycleScoreTeamSide(side) {
         const isSideA = side !== 'B';
         const candidates = getActiveMatchTeams();
         if (!candidates.length) return;
 
-        const currentName = isSideA ? scoreTeamAText : scoreTeamBText;
-        const otherName = isSideA ? scoreTeamBText : scoreTeamAText;
+        const currentIdx = isSideA ? scoreTeamAIdx : scoreTeamBIdx;
+        const otherIdx = isSideA ? scoreTeamBIdx : scoreTeamAIdx;
+
+        const swapCurrentSides = () => {
+            const tmpIdx = scoreTeamAIdx;
+            const tmpName = scoreTeamAText;
+            const tmpManual = scoreTeamAManual;
+            scoreTeamAIdx = scoreTeamBIdx;
+            scoreTeamAText = scoreTeamBText;
+            scoreTeamAManual = scoreTeamBManual;
+            scoreTeamBIdx = tmpIdx;
+            scoreTeamBText = tmpName;
+            scoreTeamBManual = tmpManual;
+        };
 
         if (candidates.length === 1) {
             const only = candidates[0];
-            if (otherName === only.name) {
-                const tmpIdx = scoreTeamAIdx;
-                const tmpName = scoreTeamAText;
-                const tmpManual = scoreTeamAManual;
-                scoreTeamAIdx = scoreTeamBIdx;
-                scoreTeamAText = scoreTeamBText;
-                scoreTeamAManual = scoreTeamBManual;
-                scoreTeamBIdx = tmpIdx;
-                scoreTeamBText = tmpName;
-                scoreTeamBManual = tmpManual;
+            if (otherIdx === only.idx) {
+                swapCurrentSides();
             } else if (isSideA) {
                 scoreTeamAIdx = only.idx;
                 scoreTeamAText = only.name;
@@ -6680,10 +6684,16 @@
                 scoreTeamBText = only.name;
                 scoreTeamBManual = only.manual;
             }
+        } else if (
+            candidates.length === 2 &&
+            candidates.some(c => c.idx === currentIdx) &&
+            candidates.some(c => c.idx === otherIdx)
+        ) {
+            swapCurrentSides();
         } else {
-            const curPos = candidates.findIndex(c => c.name === currentName);
+            const curPos = candidates.findIndex(c => c.idx === currentIdx);
             let nextPos = curPos === -1 ? 0 : (curPos + 1) % candidates.length;
-            if (candidates[nextPos].name === otherName) {
+            if (candidates[nextPos].idx === otherIdx) {
                 nextPos = (nextPos + 1) % candidates.length;
             }
             const chosen = candidates[nextPos];
@@ -6698,9 +6708,9 @@
             }
         }
 
-        // Sync waiting queue quietly with remaining candidates
+        // Sync waiting queue quietly with remaining candidate slots
         matchWaitingQueue = candidates
-            .filter(c => c.name !== scoreTeamAText && c.name !== scoreTeamBText)
+            .filter(c => c.idx !== scoreTeamAIdx && c.idx !== scoreTeamBIdx)
             .map(c => ({ idx: c.idx, name: c.name, manual: c.manual }));
         updateScoreboardUI();
     }
