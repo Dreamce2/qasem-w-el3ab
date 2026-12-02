@@ -52,6 +52,20 @@
             padding: 0;
             overscroll-behavior-y: none;
             touch-action: pan-y;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, textarea, [contenteditable="true"] {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+        button, [role="button"], [role="switch"] {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
         }
 
         /* Solid top safe-area strip so mobile status bar (clock, battery, signal) remains visible */
@@ -385,7 +399,7 @@
         <!-- Panel 1: Single Add -->
         <section id="panel-single" class="glass-card p-2.5 space-y-2 border border-emerald-500/25">
             <div class="flex items-center gap-1.5">
-                <input type="text" id="playerNameInput" placeholder="اكتب اسم اللاعب..." onkeypress="if(event.key==='Enter') addSinglePlayer()" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                <input type="text" id="playerNameInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم اللاعب..." onkeypress="if(event.key==='Enter') addSinglePlayer()" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
                 <button type="button" onclick="addSinglePlayer()" class="badge-stable px-3.5 py-2 rounded-lg font-extrabold text-xs btn-active transition active:scale-[0.97] shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="12" y1="5" x2="12" y2="19"/>
@@ -460,7 +474,7 @@
                 </div>
                 <span class="text-[10px] text-slate-400">كل اسم في سطر</span>
             </div>
-            <textarea id="bulkNamesInput" rows="5" oninput="updateBulkCount(this)" placeholder="أحمد&#10;محمد&#10;محمود&#10;إبراهيم..." class="w-full bg-slate-900/90 border border-slate-700 rounded-lg p-2.5 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition resize-none h-[130px] overflow-y-auto leading-relaxed"></textarea>
+            <textarea id="bulkNamesInput" rows="5" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="updateBulkCount(this)" placeholder="أحمد&#10;محمد&#10;محمود&#10;إبراهيم..." class="w-full bg-slate-900/90 border border-slate-700 rounded-lg p-2.5 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition resize-none h-[130px] overflow-y-auto leading-relaxed"></textarea>
             <button type="button" onclick="addBulkPlayers()" class="w-full py-2 rounded-lg font-extrabold text-xs bg-amber-500 hover:bg-amber-400 border border-amber-300/60 text-slate-950 transition active:scale-[0.97] shadow-md flex items-center justify-center gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="12" y1="5" x2="12" y2="19"/>
@@ -866,7 +880,7 @@
                     <label for="editRulesTextarea" class="text-[11px] font-extrabold text-emerald-300">اكتب قواعد وشروط اللعب</label>
                     <span class="text-[10px] text-slate-400">كل سطر يظهر في جملة</span>
                 </div>
-                <textarea id="editRulesTextarea" rows="1" oninput="autoResizeRulesTextarea(this)" placeholder="الماتش 15 دقيقة أو تسجيل 3 أهداف&#10;في حالة التعادل لعب ضربتين جزاء" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 leading-relaxed resize-none overflow-y-auto max-h-56 transition-[height] duration-150"></textarea>
+                <textarea id="editRulesTextarea" rows="1" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" oninput="autoResizeRulesTextarea(this)" placeholder="الماتش 15 دقيقة أو تسجيل 3 أهداف&#10;في حالة التعادل لعب ضربتين جزاء" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 leading-relaxed resize-none overflow-y-auto max-h-56 transition-[height] duration-150"></textarea>
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800">
@@ -962,7 +976,7 @@
 
             <div>
                 <label class="block text-[11px] font-extrabold text-slate-300 mb-1">اسم اللاعب</label>
-                <input type="text" id="editPlayerNameInput" onkeypress="if(event.key==='Enter') saveEditedPlayer()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                <input type="text" id="editPlayerNameInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" onkeypress="if(event.key==='Enter') saveEditedPlayer()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
@@ -1106,7 +1120,7 @@
 
             <!-- Quick Add New Player to Saved Squad -->
             <div class="flex items-center gap-1.5 shrink-0">
-                <input type="text" id="savedSquadNewName" placeholder="اكتب اسم لاعب لحفظه..." onkeypress="if(event.key==='Enter') addPlayerToSavedSquad()" class="flex-1 min-w-0 bg-slate-950 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+                <input type="text" id="savedSquadNewName" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم لاعب لحفظه..." onkeypress="if(event.key==='Enter') addPlayerToSavedSquad()" class="flex-1 min-w-0 bg-slate-950 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
                 <button type="button" onclick="addPlayerToSavedSquad()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-300/60 text-slate-950 font-black text-xs flex items-center gap-1 transition active:scale-95 shrink-0">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="12" y1="5" x2="12" y2="19"/>
@@ -1188,7 +1202,7 @@
                             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
                         </svg>
                     </button>
-                    <button type="button" onclick="playRefereeWhistle(false)" title="صفارة حكم يدوية" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 flex items-center justify-center transition active:scale-95">
+                    <button type="button" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 flex items-center justify-center transition active:scale-95">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 11l18-5v12L3 14v-3z"/>
                             <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
@@ -1244,21 +1258,21 @@
                     </div>
 
                     <!-- Play / Pause + Reset + Auto Power Saver -->
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" id="timerStartPauseBtn" onclick="toggleMatchTimer()" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm">
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="timerStartPauseBtn" onclick="toggleMatchTimer()" class="flex-1 min-w-0 h-8 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.97] shadow-sm">
                             <span id="timerStartPauseIcon" class="flex items-center justify-center shrink-0">
                                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                             </span>
-                            <span id="timerStartPauseText" class="truncate">ابدأ الماتش</span>
+                            <span id="timerStartPauseText" class="whitespace-nowrap">ابدأ الماتش</span>
                         </button>
-                        <button type="button" id="timerResetBtn" onclick="resetMatchTimer()" class="w-[68px] h-8 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/90 text-slate-200 font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.97] shrink-0 disabled:opacity-35 disabled:pointer-events-none">
+                        <button type="button" id="timerResetBtn" onclick="resetMatchTimer()" class="h-8 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/90 text-slate-200 font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.97] shrink-0 disabled:opacity-35 disabled:pointer-events-none">
                             <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polyline points="1 4 1 10 7 10"/>
                                 <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
                             </svg>
                             <span>إعادة</span>
                         </button>
-                        <button type="button" id="btnPowerSaverQuick" onclick="handlePowerSaverQuickClick()" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="w-[102px] h-8 px-2 rounded-lg bg-slate-800/85 hover:bg-slate-800 border border-slate-700/90 text-slate-400 font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0">
+                        <button type="button" id="btnPowerSaverQuick" onclick="handlePowerSaverQuickClick()" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="h-8 px-2 rounded-lg bg-slate-800/85 hover:bg-slate-800 border border-slate-700/90 text-slate-400 font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0">
                             <svg id="powerSaverQuickIcon" class="w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
                                 <line x1="22" y1="11" x2="22" y2="13"/>
@@ -1512,7 +1526,7 @@
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                     <span>الماتش القادم</span>
                 </button>
-                <button type="button" onclick="playRefereeWhistle(false)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
+                <button type="button" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 11l18-5v12L3 14v-3z"/>
                         <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
@@ -1581,6 +1595,7 @@
     let isSingleDrawing = false;
     let multiDrawCount = 3;
     let allGeneratedDraws = [];
+    let allGeneratedDrawConstraints = [];
     let lastDrawMode = 'single'; // 'single' | 'multi'
     let recentDrawSignatures = new Set(); // Avoid repeating prior divisions
     let recentPairCounts = new Map(); // Track teammate pairings for fresher redraws
@@ -1865,10 +1880,19 @@
         }
     }
 
-    function copyTextSilently(text) {
+    async function copyTextSilently(text) {
+        const str = String(text ?? '');
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(str);
+                return true;
+            }
+        } catch (err) {
+            // Fall back to execCommand when Clipboard API is blocked (e.g. non-HTTPS / WebView)
+        }
         try {
             const tempArea = document.createElement('textarea');
-            tempArea.value = text;
+            tempArea.value = str;
             tempArea.setAttribute('readonly', '');
             tempArea.style.position = 'fixed';
             tempArea.style.top = '0';
@@ -1882,6 +1906,7 @@
                 tempArea.focus();
             }
             tempArea.select();
+            tempArea.setSelectionRange(0, str.length);
             const ok = document.execCommand('copy');
             document.body.removeChild(tempArea);
             return ok;
@@ -1903,26 +1928,26 @@
             .filter(Boolean);
     }
 
-    function copyRosterNames() {
+    async function copyRosterNames() {
         if (!players.length) {
             showToast('القائمة فارغة', '⚠️', 1600);
             return;
         }
         const text = players.map(p => p.name).join('\n');
-        if (copyTextSilently(text)) {
+        if (await copyTextSilently(text)) {
             showToast(`تم نسخ ${players.length} اسم`, '📋', 1600);
         } else {
             showToast('تعذر النسخ', '⚠️', 1800);
         }
     }
 
-    function copySavedSquadNames() {
+    async function copySavedSquadNames() {
         if (!savedSquad.length) {
             showToast('لا يوجد محفوظين للنسخ', '⚠️', 1600);
             return;
         }
         const text = savedSquad.map(p => p.name).join('\n');
-        if (copyTextSilently(text)) {
+        if (await copyTextSilently(text)) {
             showToast(`تم نسخ ${savedSquad.length} اسم`, '📋', 1600);
         } else {
             showToast('تعذر النسخ', '⚠️', 1800);
@@ -2077,6 +2102,9 @@
                     isGk: Boolean(p.isGk),
                     isCap: Boolean(p.isCap)
                 };
+                if (item.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
+                    item.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
+                }
                 savedSquad.push(item);
                 savedSquadSelectedIds.add(item.id);
                 added++;
@@ -2089,6 +2117,11 @@
                     existing.skill = normSkill;
                     existing.isGk = Boolean(p.isGk);
                     existing.isCap = Boolean(p.isCap);
+                    if (existing.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
+                        existing.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
+                    } else {
+                        delete existing.prevSkillBeforeCap;
+                    }
                     updated++;
                 }
                 savedSquadSelectedIds.add(existing.id);
@@ -2240,7 +2273,7 @@
             if (editingSavedSquadId === p.id) {
                 return `
                     <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-xl border border-amber-400/60 bg-slate-950/95">
-                        <input type="text" id="savedEditInput-${p.id}" value="${escapeHtml(p.name)}" onkeydown="if(event.key==='Enter'){saveEditSavedSquadPlayer('${p.id}')}else if(event.key==='Escape'){cancelEditSavedSquadPlayer()}" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+                        <input type="text" id="savedEditInput-${p.id}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(p.name)}" onkeydown="if(event.key==='Enter'){saveEditSavedSquadPlayer('${p.id}')}else if(event.key==='Escape'){cancelEditSavedSquadPlayer()}" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
                         <button type="button" onclick="saveEditSavedSquadPlayer('${p.id}')" title="حفظ التعديل" class="w-6 h-6 rounded-md bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 flex items-center justify-center shrink-0 transition active:scale-95">
                             ${CHECK_ICON_SVG}
                         </button>
@@ -2288,6 +2321,7 @@
 
         let added = 0;
         let skipped = 0;
+        let demotedCaps = 0;
         let currentCaps = players.filter(p => p.isCap).length;
 
         chosen.forEach((item, idx) => {
@@ -2296,26 +2330,39 @@
                 return;
             }
             let assignCap = Boolean(item.isCap);
+            let playerSkill = normalizeSkillLevel(item.skill);
             if (assignCap && currentCaps >= teamCount) {
                 assignCap = false;
+                demotedCaps++;
+                if (item.prevSkillBeforeCap != null) {
+                    playerSkill = normalizeSkillLevel(item.prevSkillBeforeCap);
+                }
             } else if (assignCap) {
                 currentCaps++;
             }
 
-            players.push({
+            const newPlayer = {
                 id: 'p_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
                 name: item.name,
-                skill: normalizeSkillLevel(item.skill),
+                skill: playerSkill,
                 isGk: Boolean(item.isGk),
                 isCap: assignCap
-            });
+            };
+            if (assignCap && item.prevSkillBeforeCap != null && playerSkill === 3) {
+                newPlayer.prevSkillBeforeCap = normalizeSkillLevel(item.prevSkillBeforeCap);
+            }
+            players.push(newPlayer);
             added++;
         });
 
         renderPlayers();
         closeSavedSquadModal();
 
-        if (added > 0 && skipped > 0) {
+        if (added > 0 && demotedCaps > 0 && skipped > 0) {
+            showToast(`أُضيف ${added} • ${skipped} مكرر • أُلغي ${demotedCaps} كابتن زائد`, '⚠️', 2600);
+        } else if (added > 0 && demotedCaps > 0) {
+            showToast(`أُضيف ${added} • أُلغي ${demotedCaps} كابتن زائد`, '⚠️', 2400);
+        } else if (added > 0 && skipped > 0) {
             showToast(`تم إضافة ${added} (تجاهل ${skipped} مكرر)`, '✅', 2000);
         } else if (added > 0) {
             showToast(`تم إضافة ${added} لاعب`, '✅', 1800);
@@ -2656,11 +2703,11 @@
             if (!singleRoleState.isCap) {
                 singlePrevSkillBeforeCap = selectedSkill;
                 singleRoleState.isCap = true;
-                selectSkill(3);
+                selectSkill(3, false);
             } else {
                 singleRoleState.isCap = false;
                 if (singlePrevSkillBeforeCap !== null) {
-                    selectSkill(singlePrevSkillBeforeCap);
+                    selectSkill(singlePrevSkillBeforeCap, false);
                     singlePrevSkillBeforeCap = null;
                 }
             }
@@ -2675,8 +2722,11 @@
         applyRoleBtnStyle('capRoleBtn', 'capRoleCheck', singleRoleState.isCap, 'amber', 'bg-slate-900');
     }
 
-    function selectSkill(level) {
+    function selectSkill(level, isManual = true) {
         selectedSkill = normalizeSkillLevel(level);
+        if (isManual) {
+            singlePrevSkillBeforeCap = null;
+        }
         applySkillBtnsStyle('skill-btn-1', 'skill-btn-2', 'skill-btn-3', selectedSkill, 'bg-slate-900');
     }
 
@@ -2796,10 +2846,9 @@
                     showToast(`الحد الأقصى ${teamCount} كباتن`, '⚠️', 1800);
                     return;
                 }
-                const linkedIds = getLinkedGroupIds(id);
-                const linkedCap = players.find(p => p.id !== id && linkedIds.has(p.id) && p.isCap);
-                if (linkedCap) {
-                    showToast('مرتبط بكابتن آخر', 'warn', 2000);
+                const feasibility = checkConstraintsFeasibility(null, false, { [id]: { isCap: true } });
+                if (!feasibility.ok) {
+                    showToast(feasibility.reason, 'warn', 2200);
                     return;
                 }
                 player.prevSkillBeforeCap = normalizeSkillLevel(player.skill);
@@ -2813,15 +2862,13 @@
                 }
             }
         } else if (prop === 'isGk') {
-            if (!player.isGk) {
-                const linkedIds = getLinkedGroupIds(id);
-                const linkedGk = players.find(p => p.id !== id && linkedIds.has(p.id) && p.isGk);
-                if (linkedGk) {
-                    showToast('مرتبط بحارس آخر', 'warn', 2000);
-                    return;
-                }
+            const nextIsGk = !player.isGk;
+            const feasibility = checkConstraintsFeasibility(null, false, { [id]: { isGk: nextIsGk } });
+            if (!feasibility.ok) {
+                showToast(feasibility.reason, 'warn', 2200);
+                return;
             }
-            player.isGk = !player.isGk;
+            player.isGk = nextIsGk;
         }
 
         saveData();
@@ -2837,6 +2884,7 @@
             players = [];
             constraints = [];
             allGeneratedDraws = [];
+            allGeneratedDrawConstraints = [];
             swapModeDrawIdx = null;
             swapSelection = null;
             lastSwappedKeys.clear();
@@ -2893,10 +2941,11 @@
                     showToast(`الحد الأقصى ${teamCount} كباتن`, '⚠️', 1800);
                     return;
                 }
-                const linkedIds = getLinkedGroupIds(editingPlayerId);
-                const linkedCap = players.find(p => p.id !== editingPlayerId && linkedIds.has(p.id) && p.isCap);
-                if (linkedCap) {
-                    showToast('مرتبط بكابتن آخر', 'warn', 2000);
+                const feasibility = checkConstraintsFeasibility(null, false, {
+                    [editingPlayerId]: { isCap: true, isGk: tempEditState.isGk }
+                });
+                if (!feasibility.ok) {
+                    showToast(feasibility.reason, 'warn', 2200);
                     return;
                 }
                 tempEditState.prevSkillBeforeCap = normalizeSkillLevel(tempEditState.skill);
@@ -2910,15 +2959,15 @@
                 }
             }
         } else if (role === 'isGk') {
-            if (!tempEditState.isGk) {
-                const linkedIds = getLinkedGroupIds(editingPlayerId);
-                const linkedGk = players.find(p => p.id !== editingPlayerId && linkedIds.has(p.id) && p.isGk);
-                if (linkedGk) {
-                    showToast('مرتبط بحارس آخر', 'warn', 2000);
-                    return;
-                }
+            const nextIsGk = !tempEditState.isGk;
+            const feasibility = checkConstraintsFeasibility(null, false, {
+                [editingPlayerId]: { isCap: tempEditState.isCap, isGk: nextIsGk }
+            });
+            if (!feasibility.ok) {
+                showToast(feasibility.reason, 'warn', 2200);
+                return;
             }
-            tempEditState.isGk = !tempEditState.isGk;
+            tempEditState.isGk = nextIsGk;
         }
         updateEditModalUI();
     }
@@ -2945,6 +2994,13 @@
         }
         if (isDuplicatePlayerName(newName, editingPlayerId)) {
             showToast('الاسم موجود بالفعل', '⚠️', 1800);
+            return;
+        }
+        const roleFeasibility = checkConstraintsFeasibility(null, false, {
+            [editingPlayerId]: { isCap: tempEditState.isCap, isGk: tempEditState.isGk }
+        });
+        if (!roleFeasibility.ok) {
+            showToast(roleFeasibility.reason, 'warn', 2200);
             return;
         }
         player.name = newName;
@@ -3010,6 +3066,7 @@
             players = [];
             constraints = [];
             allGeneratedDraws = [];
+            allGeneratedDrawConstraints = [];
             swapModeDrawIdx = null;
             swapSelection = null;
             lastSwappedKeys.clear();
@@ -3175,10 +3232,20 @@
 
         list.innerHTML = available.map(p => {
             const active = p.id === currentVal;
+            const roleBadges = [];
+            if (p.isCap) {
+                roleBadges.push(`<span class="inline-flex items-center justify-center w-4 h-4 rounded bg-[#362812] border border-[#855c1c] text-[#fde68a] shrink-0" title="رأس مجموعة">${CAPTAIN_ICON_SVG.replace('w-3.5 h-3.5', 'w-2.5 h-2.5')}</span>`);
+            }
+            if (p.isGk) {
+                roleBadges.push(`<span class="inline-flex items-center justify-center w-4 h-4 rounded bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] shrink-0" title="حارس مرمى">${GK_ICON_SVG.replace('w-3.5 h-3.5', 'w-2.5 h-2.5')}</span>`);
+            }
             return `
-                <button type="button" onclick="selectRulePlayer('${key}', '${p.id}')" class="w-full px-2.5 py-1.5 rounded-lg text-right text-xs font-bold flex items-center justify-between gap-1.5 transition ${active ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/45' : 'text-slate-200 hover:bg-slate-800/90 border border-transparent'}">
-                    <span class="truncate">${escapeHtml(p.name)}</span>
-                    ${active ? `<span class="text-indigo-300 shrink-0">${MINI_CHECK_ICON_SVG}</span>` : ''}
+                <button type="button" onclick="selectRulePlayer('${key}', '${p.id}')" class="w-full px-2 py-1.5 rounded-lg text-right text-xs font-bold flex items-center justify-between gap-1.5 transition ${active ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/45' : 'text-slate-200 hover:bg-slate-800/90 border border-transparent'}">
+                    <span class="truncate min-w-0 flex-1">${escapeHtml(p.name)}</span>
+                    <span class="flex items-center gap-1 shrink-0">
+                        ${roleBadges.join('')}
+                        ${active ? `<span class="text-indigo-300 shrink-0">${MINI_CHECK_ICON_SVG}</span>` : ''}
+                    </span>
                 </button>
             `;
         }).join('');
@@ -3212,21 +3279,35 @@
         }
     });
 
-    // Graph-based feasibility check for link, avoid, captain & team-size constraints
-    function checkConstraintsFeasibility(extraConstraint = null, enforceSizeCap = false) {
+    // Graph-based feasibility check for link, avoid, captain, goalkeeper & exact team-size constraints
+    function checkConstraintsFeasibility(extraConstraint = null, enforceSizeCap = false, playerOverrides = null) {
+        const effectivePlayers = playerOverrides
+            ? players.map(p => (playerOverrides[p.id] ? { ...p, ...playerOverrides[p.id] } : p))
+            : players;
+
         const allConstraints = extraConstraint ? [...constraints, extraConstraint] : constraints;
         const avoids = allConstraints.filter(c => c.type === 'avoid');
-        const maxTeamSize = Math.ceil(players.length / Math.max(1, teamCount));
+        const safeTeams = Math.max(1, teamCount);
+        const totalPlayers = effectivePlayers.length;
+        const minTeamSize = Math.floor(totalPlayers / safeTeams);
+        const maxTeamSize = Math.ceil(totalPlayers / safeTeams);
+        const sizeRemainder = totalPlayers % safeTeams;
+        const maxLargeTeams = sizeRemainder === 0 ? safeTeams : sizeRemainder;
+
+        const totalGks = effectivePlayers.filter(p => p.isGk).length;
+        const maxGkPerTeam = Math.max(1, Math.ceil(totalGks / safeTeams));
+        const gkRemainder = totalGks % safeTeams;
+        const maxHighGkTeams = (totalGks === 0 || gkRemainder === 0) ? safeTeams : gkRemainder;
 
         // Build linked components
         const comps = [];
         const playerToComp = new Map();
         const visited = new Set();
 
-        for (const p of players) {
+        for (const p of effectivePlayers) {
             if (visited.has(p.id)) continue;
             const groupIds = getLinkedGroupIds(p.id, extraConstraint);
-            const members = players.filter(x => groupIds.has(x.id));
+            const members = effectivePlayers.filter(x => groupIds.has(x.id));
             const compIdx = comps.length;
             members.forEach(m => {
                 visited.add(m.id);
@@ -3236,7 +3317,12 @@
             const capCount = members.filter(x => x.isCap).length;
             const gkCount = members.filter(x => x.isGk).length;
             if (capCount > 1) return { ok: false, reason: 'ممنوع ربط كابتنين' };
-            if (gkCount > 1) return { ok: false, reason: 'ممنوع ربط حارسين' };
+            if (gkCount > maxGkPerTeam) {
+                return {
+                    ok: false,
+                    reason: maxGkPerTeam === 1 ? 'ممنوع ربط حارسين' : `ممنوع ربط أكثر من ${maxGkPerTeam} حراس`
+                };
+            }
             if (enforceSizeCap && members.length > maxTeamSize) {
                 return { ok: false, reason: `مجموعة مربوطة (${members.length}) أكبر من حجم الفريق (${maxTeamSize})` };
             }
@@ -3264,8 +3350,8 @@
 
         // Captains must always reside in distinct teams
         const capComps = comps.filter(c => c.capCount > 0);
-        if (capComps.length > teamCount) {
-            return { ok: false, reason: `عدد الكباتن أكبر من ${teamCount} فرق` };
+        if (capComps.length > safeTeams) {
+            return { ok: false, reason: `عدد الكباتن أكبر من ${safeTeams} فرق` };
         }
         for (let i = 0; i < capComps.length; i++) {
             for (let j = i + 1; j < capComps.length; j++) {
@@ -3274,84 +3360,159 @@
             }
         }
 
-        // Backtracking k-coloring on constrained components (fast with step budget)
-        const active = comps
-            .filter(c => c.capCount > 0 || c.adj.size > 0)
-            .sort((a, b) => (b.capCount - a.capCount) || (b.adj.size - a.adj.size) || (b.size - a.size));
+        // Reusable backtracking solver supporting Avoids, Captains, GK limits & exact Size packing
+        function solveAssignment(useGkCap, useSizeCap) {
+            const active = comps
+                .filter(c =>
+                    c.capCount > 0 ||
+                    c.adj.size > 0 ||
+                    (useGkCap && c.gkCount > 0) ||
+                    (useSizeCap && c.size > 1)
+                )
+                .sort((a, b) =>
+                    (b.capCount - a.capCount) ||
+                    (b.gkCount - a.gkCount) ||
+                    (b.adj.size - a.adj.size) ||
+                    (b.size - a.size)
+                );
 
-        if (!active.length) return { ok: true };
+            if (!active.length) return { ok: true };
 
-        const colors = new Int8Array(comps.length).fill(-1);
-        const teamSizes = new Int16Array(teamCount);
-        let fixedCaps = 0;
-        const dynamicNodes = [];
+            const colors = new Int8Array(comps.length).fill(-1);
+            const teamSizes = new Int16Array(safeTeams);
+            const teamGks = new Int16Array(safeTeams);
+            let fixedCaps = 0;
+            let largeTeamsUsed = 0;
+            let highGkTeamsUsed = 0;
+            const dynamicNodes = [];
 
-        for (const comp of active) {
-            if (comp.capCount > 0) {
-                colors[comp.idx] = fixedCaps;
-                teamSizes[fixedCaps] += comp.size;
-                fixedCaps++;
-            } else {
-                dynamicNodes.push(comp);
+            for (const comp of active) {
+                if (comp.capCount > 0) {
+                    const c = fixedCaps;
+                    colors[comp.idx] = c;
+                    teamSizes[c] += comp.size;
+                    teamGks[c] += comp.gkCount;
+                    if (useSizeCap) {
+                        if (teamSizes[c] > maxTeamSize) return { ok: false };
+                        if (sizeRemainder > 0 && teamSizes[c] > minTeamSize) {
+                            largeTeamsUsed++;
+                            if (largeTeamsUsed > maxLargeTeams) return { ok: false };
+                        }
+                    }
+                    if (useGkCap && totalGks > 0 && comp.gkCount > 0) {
+                        if (teamGks[c] > maxGkPerTeam) return { ok: false };
+                        if (gkRemainder > 0 && teamGks[c] >= maxGkPerTeam) {
+                            highGkTeamsUsed++;
+                            if (highGkTeamsUsed > maxHighGkTeams) return { ok: false };
+                        }
+                    }
+                    fixedCaps++;
+                } else {
+                    dynamicNodes.push(comp);
+                }
             }
-        }
 
-        // Quick direct check: any node avoiding every captain when all teams already have captains
-        if (fixedCaps === teamCount) {
-            for (const comp of dynamicNodes) {
-                let blockedCount = 0;
-                for (let c = 0; c < teamCount; c++) {
-                    let blocked = false;
+            // Quick direct check: any node avoiding every captain when all teams already have captains
+            if (fixedCaps === safeTeams) {
+                for (const comp of dynamicNodes) {
+                    let blockedCount = 0;
+                    for (let c = 0; c < safeTeams; c++) {
+                        let blocked = false;
+                        for (const nb of comp.adj) {
+                            if (colors[nb] === c) {
+                                blocked = true;
+                                break;
+                            }
+                        }
+                        if (blocked) blockedCount++;
+                    }
+                    if (blockedCount >= safeTeams) {
+                        return { ok: false, blockedByAllCaps: true };
+                    }
+                }
+            }
+
+            let steps = 0;
+            const MAX_STEPS = 8000;
+
+            function canColor(pos, maxColorUsed, curLargeTeams, curHighGkTeams) {
+                if (pos >= dynamicNodes.length) return true;
+                if (++steps > MAX_STEPS) return true;
+
+                const comp = dynamicNodes[pos];
+                const limit = Math.min(safeTeams - 1, Math.max(fixedCaps - 1, maxColorUsed) + 1);
+
+                for (let c = 0; c <= limit; c++) {
+                    const prevSize = teamSizes[c];
+                    const nextSize = prevSize + comp.size;
+                    let nextLargeTeams = curLargeTeams;
+                    if (useSizeCap) {
+                        if (nextSize > maxTeamSize) continue;
+                        if (sizeRemainder > 0 && prevSize <= minTeamSize && nextSize > minTeamSize) {
+                            nextLargeTeams++;
+                            if (nextLargeTeams > maxLargeTeams) continue;
+                        }
+                    }
+
+                    const prevGk = teamGks[c];
+                    const nextGk = prevGk + comp.gkCount;
+                    let nextHighGkTeams = curHighGkTeams;
+                    if (useGkCap && totalGks > 0 && comp.gkCount > 0) {
+                        if (nextGk > maxGkPerTeam) continue;
+                        if (gkRemainder > 0 && prevGk < maxGkPerTeam && nextGk >= maxGkPerTeam) {
+                            nextHighGkTeams++;
+                            if (nextHighGkTeams > maxHighGkTeams) continue;
+                        }
+                    }
+
+                    let conflict = false;
                     for (const nb of comp.adj) {
                         if (colors[nb] === c) {
-                            blocked = true;
+                            conflict = true;
                             break;
                         }
                     }
-                    if (blocked) blockedCount++;
-                }
-                if (blockedCount >= teamCount) {
-                    return { ok: false, reason: 'تعارض: اللاعب مستبعد عن كل الكباتن' };
-                }
-            }
-        }
+                    if (conflict) continue;
 
-        let steps = 0;
-        const MAX_STEPS = 6000;
-
-        function canColor(pos, maxColorUsed) {
-            if (pos >= dynamicNodes.length) return true;
-            if (++steps > MAX_STEPS) return true;
-
-            const comp = dynamicNodes[pos];
-            const limit = Math.min(teamCount - 1, Math.max(fixedCaps - 1, maxColorUsed) + 1);
-
-            for (let c = 0; c <= limit; c++) {
-                if (enforceSizeCap && teamSizes[c] + comp.size > maxTeamSize) continue;
-                let conflict = false;
-                for (const nb of comp.adj) {
-                    if (colors[nb] === c) {
-                        conflict = true;
-                        break;
+                    colors[comp.idx] = c;
+                    teamSizes[c] = nextSize;
+                    teamGks[c] = nextGk;
+                    if (canColor(pos + 1, Math.max(maxColorUsed, c), nextLargeTeams, nextHighGkTeams)) {
+                        return true;
                     }
+                    teamSizes[c] = prevSize;
+                    teamGks[c] = prevGk;
+                    colors[comp.idx] = -1;
                 }
-                if (conflict) continue;
-
-                colors[comp.idx] = c;
-                teamSizes[c] += comp.size;
-                if (canColor(pos + 1, Math.max(maxColorUsed, c))) {
-                    return true;
-                }
-                teamSizes[c] -= comp.size;
-                colors[comp.idx] = -1;
+                return false;
             }
-            return false;
+
+            if (!canColor(0, fixedCaps - 1, largeTeamsUsed, highGkTeamsUsed)) {
+                return { ok: false };
+            }
+            return { ok: true };
         }
 
-        if (!canColor(0, fixedCaps - 1)) {
-            return { ok: false, reason: 'تعارض: شروط الاستبعاد مستحيلة لعدد الفرق' };
+        const fullRes = solveAssignment(totalGks > 0, enforceSizeCap);
+        if (fullRes.ok) return { ok: true };
+
+        // Pinpoint exact conflict cause for a clear user message
+        if (fullRes.blockedByAllCaps) {
+            return { ok: false, reason: 'تعارض: اللاعب مستبعد عن كل الكباتن' };
         }
-        return { ok: true };
+        const avoidOnlyRes = solveAssignment(false, false);
+        if (!avoidOnlyRes.ok) {
+            return {
+                ok: false,
+                reason: avoidOnlyRes.blockedByAllCaps
+                    ? 'تعارض: اللاعب مستبعد عن كل الكباتن'
+                    : 'تعارض: شروط الاستبعاد مستحيلة لعدد الفرق'
+            };
+        }
+        if (totalGks > 0 && !solveAssignment(true, false).ok) {
+            return { ok: false, reason: 'تعارض: لا يمكن توزيع الحراس بعدل مع هذه الشروط' };
+        }
+        return { ok: false, reason: 'تعارض: المجموعات المربوطة لا تتناسب مع أحجام الفرق' };
     }
 
     // Constraints management
@@ -3374,6 +3535,35 @@
         if (exists) {
             showToast('الشرط موجود بالفعل', '⚠️', 1800);
             return;
+        }
+
+        const group1 = getLinkedGroupIds(p1);
+        const group2 = getLinkedGroupIds(p2);
+
+        if (type === 'link') {
+            if (group1.has(p2)) {
+                showToast('اللاعبان مربوطان معاً بالفعل', 'ℹ️', 1900);
+                return;
+            }
+        } else if (type === 'avoid') {
+            if (group1.has(p2)) {
+                showToast('تعارض بين شرط الربط والاستبعاد', 'warn', 2100);
+                return;
+            }
+            const g1HasCap = players.some(p => group1.has(p.id) && p.isCap);
+            const g2HasCap = players.some(p => group2.has(p.id) && p.isCap);
+            if (g1HasCap && g2HasCap) {
+                showToast('الكباتن في فرق مختلفة تلقائياً', 'ℹ️', 2000);
+                return;
+            }
+            const alreadySeparated = constraints.some(c =>
+                c.type === 'avoid' &&
+                ((group1.has(c.p1) && group2.has(c.p2)) || (group1.has(c.p2) && group2.has(c.p1)))
+            );
+            if (alreadySeparated) {
+                showToast('شرط الاستبعاد مطبّق بالفعل', 'ℹ️', 1900);
+                return;
+            }
         }
 
         const feasibility = checkConstraintsFeasibility({ type, p1, p2 }, false);
@@ -3698,6 +3888,20 @@
                 }
             }
         });
+    }
+
+    function snapshotPlayer(p) {
+        return {
+            id: p.id,
+            name: p.name,
+            skill: normalizeSkillLevel(p.skill),
+            isGk: Boolean(p.isGk),
+            isCap: Boolean(p.isCap)
+        };
+    }
+
+    function snapshotConstraints() {
+        return constraints.map(c => ({ id: c.id, type: c.type, p1: c.p1, p2: c.p2 }));
     }
 
     // Ultra-strict, fast & fair team-generation solver:
@@ -4037,46 +4241,79 @@
                     }
                 }
 
-                // 1b. Linked-pair swaps (2 vs 1+1) so linked duos never get trapped in a suboptimal team
-                if (performance.now() <= deadlineMs && baseUnits.some(u => u.size === 2)) {
-                    pairSwapSearch:
+                // 1b. Generalized multi-unit swaps (k vs matching subset of >=2 units, for linked groups of size 2, 3, 4+)
+                if (performance.now() <= deadlineMs && baseUnits.some(u => u.size >= 2)) {
+                    const teamTotalSize = (arr) => {
+                        let s = 0;
+                        for (let idx = 0; idx < arr.length; idx++) s += arr[idx].size;
+                        return s;
+                    };
+
+                    multiSwapSearch:
                     for (let i = 0; i < teamCount; i++) {
+                        const sizeI = teamTotalSize(unitTeams[i]);
                         for (let pIdx = 0; pIdx < unitTeams[i].length; pIdx++) {
-                            const uPair = unitTeams[i][pIdx];
-                            if (uPair.size !== 2) continue;
+                            const uGroup = unitTeams[i][pIdx];
+                            if (uGroup.size < 2) continue;
 
                             for (let j = 0; j < teamCount; j++) {
-                                if (i === j) continue;
-                                const singleIndices = [];
-                                for (let k = 0; k < unitTeams[j].length; k++) {
-                                    if (unitTeams[j][k].size === 1) singleIndices.push(k);
+                                if (i === j || unitTeams[j].length < 2) continue;
+                                const sizeJ = teamTotalSize(unitTeams[j]);
+                                const targetSums = new Set([uGroup.size]);
+                                if (sizeI - sizeJ === 1 && uGroup.size - 1 >= 2) {
+                                    targetSums.add(uGroup.size - 1);
+                                } else if (sizeJ - sizeI === 1) {
+                                    targetSums.add(uGroup.size + 1);
                                 }
-                                if (singleIndices.length < 2) continue;
+                                let maxTargetSum = uGroup.size;
+                                for (const ts of targetSums) {
+                                    if (ts > maxTargetSum) maxTargetSum = ts;
+                                }
+                                const maxPick = Math.min(4, maxTargetSum);
 
-                                for (let x = 0; x < singleIndices.length; x++) {
-                                    for (let y = x + 1; y < singleIndices.length; y++) {
-                                        if (performance.now() > deadlineMs) break pairSwapSearch;
-                                        const aIdx = singleIndices[x];
-                                        const bIdx = singleIndices[y];
-                                        const u1 = unitTeams[j][aIdx];
-                                        const u2 = unitTeams[j][bIdx];
+                                const origI = unitTeams[i];
+                                const origJ = unitTeams[j];
+                                const picked = [];
+                                let checks = 0;
+                                const MAX_COMBO_CHECKS = 40;
+                                let foundBetter = false;
 
-                                        unitTeams[i].splice(pIdx, 1, u1, u2);
-                                        unitTeams[j].splice(bIdx, 1);
-                                        unitTeams[j].splice(aIdx, 1, uPair);
+                                const trySubsets = (startIdx, curSum) => {
+                                    if (foundBetter || checks >= MAX_COMBO_CHECKS || performance.now() > deadlineMs) return;
+                                    if (picked.length >= 2 && targetSums.has(curSum)) {
+                                        checks++;
+                                        const pickedSet = new Set(picked);
+                                        const pickedUnits = picked.map(idx => origJ[idx]);
+                                        const nextI = origI.slice(0, pIdx).concat(pickedUnits, origI.slice(pIdx + 1));
+                                        const nextJ = origJ.filter((_, idx) => !pickedSet.has(idx));
+                                        nextJ.push(uGroup);
 
+                                        unitTeams[i] = nextI;
+                                        unitTeams[j] = nextJ;
                                         const cand = evaluateDivision(unitTeams);
                                         if (isBetter(cand, bestE)) {
                                             bestE = cand;
                                             improved = true;
-                                            break pairSwapSearch;
-                                        } else {
-                                            unitTeams[j].splice(aIdx, 1, u1);
-                                            unitTeams[j].splice(bIdx, 0, u2);
-                                            unitTeams[i].splice(pIdx, 2, uPair);
+                                            foundBetter = true;
+                                            return;
                                         }
+                                        unitTeams[i] = origI;
+                                        unitTeams[j] = origJ;
                                     }
-                                }
+                                    if (picked.length >= maxPick || curSum >= maxTargetSum) return;
+
+                                    for (let k = startIdx; k < origJ.length; k++) {
+                                        if (foundBetter || checks >= MAX_COMBO_CHECKS) return;
+                                        const nextSum = curSum + origJ[k].size;
+                                        if (nextSum > maxTargetSum) continue;
+                                        picked.push(k);
+                                        trySubsets(k + 1, nextSum);
+                                        picked.pop();
+                                    }
+                                };
+
+                                trySubsets(0, 0);
+                                if (foundBetter) break multiSwapSearch;
                             }
                         }
                     }
@@ -4320,9 +4557,9 @@
         const bestTeams = (bestUnitTeams || []).map(units => units.flatMap(u => u.members));
 
         const orderedTeams = shuffle(bestTeams).map(t => {
-            const cap = t.find(p => p.isCap);
+            const caps = t.filter(p => p.isCap);
             const others = shuffle(t.filter(p => !p.isCap));
-            return cap ? [cap, ...others] : others;
+            return [...caps, ...others].map(snapshotPlayer);
         });
 
         const warnings = [];
@@ -4336,8 +4573,8 @@
 
     // Single team generation (Non-blocking UI frame handoff to prevent button lag)
     async function generateTeams(shouldScroll = true, strictnessBoost = 0) {
-        if (isSingleDrawing || isMultiDrawing) return false;
-        if (!canGenerateTeams()) return false;
+        if (isSingleDrawing || isMultiDrawing) return { ok: false, hasWarnings: false };
+        if (!canGenerateTeams()) return { ok: false, hasWarnings: false };
 
         isSingleDrawing = true;
         const btnOnce = document.getElementById('btnDrawOnce');
@@ -4352,17 +4589,19 @@
             swapSelection = null;
             lastSwappedKeys.clear();
             popNavLayer('swapMode');
+            const constraintsSnap = snapshotConstraints();
             const { teams, warnings } = computeBalancedTeams(recentDrawSignatures, {
                 strictnessBoost: strictnessBoost + 1,
                 pairHistory: recentPairCounts
             });
             recordDrawInHistory(teams);
             allGeneratedDraws = [teams];
+            allGeneratedDrawConstraints = [constraintsSnap];
             renderAllResults(shouldScroll, 0);
             if (warnings.length) {
                 showToast(warnings[0], '⚠️', 2600);
             }
-            return true;
+            return { ok: true, hasWarnings: warnings.length > 0 };
         } finally {
             isSingleDrawing = false;
             if (btnOnce) btnOnce.disabled = false;
@@ -4372,8 +4611,8 @@
 
     // Multiple consecutive draws stacked under each other
     async function generateTeamsMultiple(customRounds = null, strictnessBoost = 0) {
-        if (isMultiDrawing || isSingleDrawing) return;
-        if (!canGenerateTeams()) return;
+        if (isMultiDrawing || isSingleDrawing) return { ok: false, hasWarnings: false };
+        if (!canGenerateTeams()) return { ok: false, hasWarnings: false };
 
         lastDrawMode = 'multi';
         swapModeDrawIdx = null;
@@ -4393,33 +4632,46 @@
         if (btnClear) btnClear.disabled = true;
         if (btnRedraw) btnRedraw.disabled = true;
 
+        const collectedWarnings = new Set();
+
         try {
             await yieldUiFrame();
             const totalRounds = customRounds !== null ? customRounds : multiDrawCount;
             allGeneratedDraws = [];
+            allGeneratedDrawConstraints = [];
             const usedSignatures = new Set(recentDrawSignatures);
 
             for (let round = 1; round <= totalRounds; round++) {
                 if (btnMultiText) {
                     btnMultiText.textContent = `جولة ${round} / ${totalRounds}...`;
                 }
-                const { teams } = computeBalancedTeams(usedSignatures, {
+                const constraintsSnap = snapshotConstraints();
+                const { teams, warnings } = computeBalancedTeams(usedSignatures, {
                     strictnessBoost: strictnessBoost + 1,
                     pairHistory: recentPairCounts
                 });
+                if (Array.isArray(warnings)) {
+                    warnings.forEach(w => collectedWarnings.add(w));
+                }
                 const sig = getDivisionSignature(teams);
                 usedSignatures.add(sig);
                 recordDrawInHistory(teams);
 
                 allGeneratedDraws.push(teams);
+                allGeneratedDrawConstraints.push(constraintsSnap);
                 renderAllResults(round === 1, round - 1);
 
                 if (round < totalRounds) {
                     await new Promise(resolve => setTimeout(resolve, 260));
                 }
             }
+            if (collectedWarnings.size > 0) {
+                showToast([...collectedWarnings][0], '⚠️', 2600);
+            }
+            return { ok: true, hasWarnings: collectedWarnings.size > 0 };
         } catch (err) {
             console.error(err);
+            return { ok: false, hasWarnings: false };
         } finally {
             isMultiDrawing = false;
             if (btnMulti) btnMulti.disabled = false;
@@ -4438,10 +4690,13 @@
         redrawStrictnessLevel = Math.min(4, redrawStrictnessLevel + 1);
 
         if (lastDrawMode === 'multi' && allGeneratedDraws.length > 1) {
-            await generateTeamsMultiple(allGeneratedDraws.length, redrawStrictnessLevel);
+            const res = await generateTeamsMultiple(allGeneratedDraws.length, redrawStrictnessLevel);
+            if (res && res.ok && !res.hasWarnings) {
+                showToast('تم إعادة التقسيم', '🔄', 1500);
+            }
         } else {
-            const ok = await generateTeams(false, redrawStrictnessLevel);
-            if (ok) {
+            const res = await generateTeams(false, redrawStrictnessLevel);
+            if (res && res.ok && !res.hasWarnings) {
                 showToast('تم إعادة التقسيم', '🔄', 1500);
             }
         }
@@ -4458,6 +4713,7 @@
         }
 
         allGeneratedDraws = [];
+        allGeneratedDrawConstraints = [];
         swapModeDrawIdx = null;
         swapSelection = null;
         lastSwappedKeys.clear();
@@ -4473,6 +4729,7 @@
         if (drawIdx < 0 || drawIdx >= allGeneratedDraws.length) return;
 
         allGeneratedDraws.splice(drawIdx, 1);
+        allGeneratedDrawConstraints.splice(drawIdx, 1);
         swapModeDrawIdx = null;
         swapSelection = null;
         lastSwappedKeys.clear();
@@ -4524,13 +4781,13 @@
     }
 
     // Copy a specific division cleanly to the clipboard
-    function copyDrawToClipboard(drawIdx) {
+    async function copyDrawToClipboard(drawIdx) {
         try {
             const text = buildDrawShareText(drawIdx);
             if (!text) return;
             const isMulti = allGeneratedDraws.length > 1;
 
-            if (copyTextSilently(text)) {
+            if (await copyTextSilently(text)) {
                 showToast(isMulti ? `تم نسخ التقسيمة ${drawIdx + 1}` : 'تم نسخ التقسيمة', '📋', 1600);
             } else {
                 showToast('تعذر النسخ', '⚠️', 1800);
@@ -4555,13 +4812,13 @@
                 return;
             }
 
-            copyDrawToClipboard(drawIdx);
+            await copyDrawToClipboard(drawIdx);
             const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
             window.open(waUrl, '_blank', 'noopener');
         } catch (err) {
             if (err && err.name === 'AbortError') return;
             console.error(err);
-            copyDrawToClipboard(drawIdx);
+            await copyDrawToClipboard(drawIdx);
         }
     }
 
@@ -4610,10 +4867,14 @@
     }
 
     // Strictly validate that swapping two players does NOT break Link, Avoid, Captain, or GK rules
-    function validatePlayerSwap(draw, t1, p1, t2, p2) {
+    function validatePlayerSwap(draw, t1, p1, t2, p2, drawIdx = -1) {
         if (t1 === t2) {
             return { ok: false, reason: 'اختر لاعب من فريق آخر' };
         }
+
+        const activeConstraints = (drawIdx >= 0 && Array.isArray(allGeneratedDrawConstraints[drawIdx]))
+            ? allGeneratedDrawConstraints[drawIdx]
+            : constraints;
 
         const playerA = draw[t1][p1];
         const playerB = draw[t2][p2];
@@ -4623,7 +4884,7 @@
         const ids1 = new Set(newTeam1.map(p => p.id));
         const ids2 = new Set(newTeam2.map(p => p.id));
 
-        for (const c of constraints) {
+        for (const c of activeConstraints) {
             if (c.type === 'link') {
                 const splitIn1 = (ids1.has(c.p1) && !ids1.has(c.p2)) || (ids1.has(c.p2) && !ids1.has(c.p1));
                 const splitIn2 = (ids2.has(c.p1) && !ids2.has(c.p2)) || (ids2.has(c.p2) && !ids2.has(c.p1));
@@ -4633,7 +4894,7 @@
             }
         }
 
-        for (const c of constraints) {
+        for (const c of activeConstraints) {
             if (c.type === 'avoid') {
                 if ((ids1.has(c.p1) && ids1.has(c.p2)) || (ids2.has(c.p1) && ids2.has(c.p2))) {
                     return { ok: false, reason: 'ممنوع: شرط استبعاد' };
@@ -4679,7 +4940,7 @@
         }
 
         const { teamIdx: t1, playerIdx: p1 } = swapSelection;
-        const check = validatePlayerSwap(draw, t1, p1, teamIdx, playerIdx);
+        const check = validatePlayerSwap(draw, t1, p1, teamIdx, playerIdx, drawIdx);
         if (!check.ok) {
             showToast(check.reason, '🚫', 2200);
             return;
@@ -4893,7 +5154,19 @@
             const drawGap = 16;
             const teamHeaderH = 40;
             const playerRowH = 36;
-            const rulesH = Math.max(82, 54 + activeRules.length * 28);
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas context unavailable');
+            ctx.font = '700 16px Cairo, sans-serif';
+            const maxRuleTextW = contentW - 48;
+            const ruleLineStep = 26;
+            const ruleItemGap = 6;
+            const wrappedRuleGroups = activeRules.map(r => wrapCanvasLines(ctx, r, maxRuleTextW)).filter(g => g.length > 0);
+            const totalRuleLines = wrappedRuleGroups.reduce((sum, g) => sum + g.length, 0);
+            const rulesH = wrappedRuleGroups.length
+                ? Math.max(82, 52 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
+                : 78;
 
             const teamHeaderColors = [
                 ['#059669', '#10b981'],
@@ -4937,15 +5210,12 @@
 
             const rulesTop = cursorY;
             const sigH = 34;
-            const proCardH = (rulesTop + rulesH + sigH + cardPad - 6) - outerPad;
+            const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPad - 6) - outerPad);
             const H = proCardH + outerPad * 2;
 
             const scale = 2;
-            const canvas = document.createElement('canvas');
             canvas.width = W * scale;
             canvas.height = H * scale;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) throw new Error('Canvas context unavailable');
 
             ctx.scale(scale, scale);
             ctx.direction = 'rtl';
@@ -5109,15 +5379,22 @@
 
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '700 16px Cairo, sans-serif';
-            const maxRuleTextW = contentW - 48;
-            activeRules.forEach((ruleStr, rIdx) => {
-                const ry = rulesTop + 68 + rIdx * 28;
-                ctx.beginPath();
-                ctx.arc(rulesRight - 22, ry, 3.2, 0, Math.PI * 2);
-                ctx.fillStyle = '#34d399';
-                ctx.fill();
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillText(truncateCanvasText(ctx, ruleStr, maxRuleTextW), rulesRight - 32, ry);
+            let ruleCursorY = rulesTop + 64;
+            wrappedRuleGroups.forEach((linesGroup, gIdx) => {
+                linesGroup.forEach((lineStr, lIdx) => {
+                    if (lIdx === 0) {
+                        ctx.beginPath();
+                        ctx.arc(rulesRight - 22, ruleCursorY, 3.2, 0, Math.PI * 2);
+                        ctx.fillStyle = '#34d399';
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(lineStr, rulesRight - 32, ruleCursorY);
+                    ruleCursorY += ruleLineStep;
+                });
+                if (gIdx < wrappedRuleGroups.length - 1) {
+                    ruleCursorY += ruleItemGap;
+                }
             });
 
             ctx.textAlign = 'center';
@@ -5271,6 +5548,44 @@
         return str + '…';
     }
 
+    function wrapCanvasLines(ctx, text, maxWidth) {
+        const raw = String(text ?? '').trim();
+        if (!raw) return [];
+        if (ctx.measureText(raw).width <= maxWidth) return [raw];
+
+        const words = raw.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        for (const word of words) {
+            const candidate = current ? `${current} ${word}` : word;
+            if (ctx.measureText(candidate).width <= maxWidth) {
+                current = candidate;
+            } else {
+                if (current) {
+                    lines.push(current);
+                    current = '';
+                }
+                if (ctx.measureText(word).width <= maxWidth) {
+                    current = word;
+                } else {
+                    let chunk = '';
+                    for (const ch of word) {
+                        if (chunk && ctx.measureText(chunk + ch).width > maxWidth) {
+                            lines.push(chunk);
+                            chunk = ch;
+                        } else {
+                            chunk += ch;
+                        }
+                    }
+                    current = chunk;
+                }
+            }
+        }
+        if (current) lines.push(current);
+        return lines;
+    }
+
     function fitCanvasFontSize(ctx, text, maxWidth, basePx, minPx = 10, weight = '700') {
         let size = basePx;
         ctx.font = `${weight} ${size}px Cairo, sans-serif`;
@@ -5329,8 +5644,19 @@
         const teamHeaderH = 40;
         const playerRowH = 34;
         const drawGap = 20;
-        const rulesH = Math.max(84, 56 + activeRules.length * 28);
-        const bottomPad = 28;
+        const bottomPad = 24;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.font = '700 16px Cairo, sans-serif';
+        const maxRuleW = W - padX * 2 - 52;
+        const vidRuleLineStep = 26;
+        const vidRuleItemGap = 6;
+        const wrappedVideoRules = activeRules.map(r => wrapCanvasLines(ctx, r, maxRuleW)).filter(g => g.length > 0);
+        const totalVidRuleLines = wrappedVideoRules.reduce((sum, g) => sum + g.length, 0);
+        const rulesH = wrappedVideoRules.length
+            ? Math.max(84, 52 + totalVidRuleLines * vidRuleLineStep + Math.max(0, wrappedVideoRules.length - 1) * vidRuleItemGap + 14)
+            : 78;
         const teamHeaderColors = [
             ['#059669', '#10b981'],
             ['#2563eb', '#3b82f6'],
@@ -5403,16 +5729,17 @@
         const rulesTop = cursorY;
         const rulesStartMs = currentStartMs + 80;
         const sigH = 38;
-        const totalContentH = rulesTop + rulesH + sigH + bottomPad;
+        const totalContentH = Math.ceil(rulesTop + rulesH + sigH + bottomPad);
 
-        const H = Math.min(1280, Math.max(760, totalContentH));
+        // Fit single-draw video snugly (no huge blank void) and force even H for H.264/MP4 codec compatibility
+        const rawH = Math.min(1280, Math.max(400, totalContentH));
+        const H = rawH + (rawH % 2);
+        const verticalOffset = H > totalContentH ? Math.floor((H - totalContentH) / 2) : 0;
         const maxScroll = Math.max(0, totalContentH - H);
         const totalDurationMs = rulesStartMs + 1900;
 
         canvas.width = W;
         canvas.height = H;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
         ctx.direction = 'rtl';
 
         const chunks = [];
@@ -5505,7 +5832,7 @@
             ctx.fillRect(0, 0, W, H);
 
             ctx.save();
-            ctx.translate(0, -currentScrollY);
+            ctx.translate(0, verticalOffset - currentScrollY);
 
             const titleT = Math.min(1, elapsed / 420);
             const titleEase = 1 - Math.pow(1 - titleT, 3);
@@ -5652,18 +5979,27 @@
                 ctx.lineTo(W - padX - 16, rulesTop + 42);
                 ctx.stroke();
 
+                ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#e2e8f0';
                 ctx.font = '700 16px Cairo, sans-serif';
-                const maxRuleW = W - padX * 2 - 52;
-                activeRules.forEach((ruleStr, rIdx) => {
-                    const ry = rulesTop + 70 + rIdx * 28;
-                    ctx.beginPath();
-                    ctx.arc(W - padX - 24, ry - 5, 3.2, 0, Math.PI * 2);
-                    ctx.fillStyle = '#34d399';
-                    ctx.fill();
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.fillText(truncateCanvasText(ctx, ruleStr, maxRuleW), W - padX - 34, ry);
+                let vidRuleY = rulesTop + 64;
+                wrappedVideoRules.forEach((linesGroup, gIdx) => {
+                    linesGroup.forEach((lineStr, lIdx) => {
+                        if (lIdx === 0) {
+                            ctx.beginPath();
+                            ctx.arc(W - padX - 24, vidRuleY, 3.2, 0, Math.PI * 2);
+                            ctx.fillStyle = '#34d399';
+                            ctx.fill();
+                        }
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.fillText(lineStr, W - padX - 34, vidRuleY);
+                        vidRuleY += vidRuleLineStep;
+                    });
+                    if (gIdx < wrappedVideoRules.length - 1) {
+                        vidRuleY += vidRuleItemGap;
+                    }
                 });
+                ctx.textBaseline = 'alphabetic';
 
                 ctx.restore();
             }
@@ -5718,6 +6054,7 @@
     let matchTargetGoals = 3; // 0 = open / no target limit
     let matchEnded = false;
     let matchEndReason = null; // null | 'goals' | 'time'
+    let timerWasRunningBeforeGoalEnd = false;
     let matchWinnerSide = null; // null | 'A' | 'B' | 'draw'
     let matchEndFlashActive = false;
     let matchEndFlashTimeout = null;
@@ -5871,16 +6208,26 @@
 
     // Lock or unlock scoreboard, time-adjustment controls & 3-second end-of-match red flash
     function syncMatchLockControls() {
-        const scoreLockedIds = [
-            'scoreTeamAPlusBtn', 'scoreTeamAMinusBtn',
-            'scoreTeamBPlusBtn', 'scoreTeamBMinusBtn',
-            'powerSaverScoreAPlusBtn', 'powerSaverScoreAMinusBtn',
-            'powerSaverScoreBPlusBtn', 'powerSaverScoreBMinusBtn',
+        const canUndoGoalA = matchEnded && matchEndReason === 'goals' && matchWinnerSide === 'A' && matchScoreA > 0;
+        const canUndoGoalB = matchEnded && matchEndReason === 'goals' && matchWinnerSide === 'B' && matchScoreB > 0;
+
+        const alwaysLockedWhenEnded = [
+            'scoreTeamAPlusBtn', 'scoreTeamBPlusBtn',
+            'powerSaverScoreAPlusBtn', 'powerSaverScoreBPlusBtn',
             'resetMatchScoresBtn'
         ];
-        scoreLockedIds.forEach(id => {
+        alwaysLockedWhenEnded.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.disabled = matchEnded;
+        });
+
+        ['scoreTeamAMinusBtn', 'powerSaverScoreAMinusBtn'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = matchEnded && !canUndoGoalA;
+        });
+        ['scoreTeamBMinusBtn', 'powerSaverScoreBMinusBtn'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = matchEnded && !canUndoGoalB;
         });
 
         // Lock all time adjustments once match has started (only Pause / Resume allowed)
@@ -5952,10 +6299,10 @@
                 ? 'الدخول لوضع توفير الطاقة الآن'
                 : 'تفعيل توفير الطاقة تلقائياً عند بدء الماتش';
             quickBtn.className = isDirectPowerSaver
-                ? 'w-[102px] h-8 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0'
+                ? 'h-8 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0'
                 : powerSaverAuto
-                    ? 'w-[102px] h-8 px-2 rounded-lg bg-emerald-500/18 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0'
-                    : 'w-[102px] h-8 px-2 rounded-lg bg-slate-800/85 hover:bg-slate-800 border border-slate-700/90 text-slate-400 font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0';
+                    ? 'h-8 px-2 rounded-lg bg-emerald-500/18 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0'
+                    : 'h-8 px-2 rounded-lg bg-slate-800/85 hover:bg-slate-800 border border-slate-700/90 text-slate-400 font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95 shrink-0';
         }
         if (quickIcon) {
             quickIcon.setAttribute('class', (isDirectPowerSaver || powerSaverAuto)
@@ -6368,6 +6715,9 @@
             startPowerSaverRealClock();
         }
         if (timerRunning) {
+            if (timerSoundEnabled) {
+                unlockMatchAudioContext();
+            }
             syncRunningTimerTick();
             if (timerRunning) {
                 requestMatchWakeLock();
@@ -6404,13 +6754,21 @@
         return applyArabicKashida(name, 2, 5, 3);
     }
 
-    // Format a team/captain name cleanly as "فريق - <الاسم>" with balanced Kashida
+    // Format a team/captain name cleanly without duplicating "فريق" / "الفريق"
     function formatCaptainTeamLabel(rawName, idx) {
+        const fallback = teamNames[idx] || `الفريق ${idx + 1}`;
         const clean = String(rawName || '').trim().replace(/\s+/g, ' ');
-        if (!clean) return teamNames[idx] || `الفريق ${idx + 1}`;
-        if (clean === (teamNames[idx] || `الفريق ${idx + 1}`)) return clean;
-        const stripped = clean.replace(/^فريق\s*[-–—]?\s*/, '').trim();
-        if (!stripped) return teamNames[idx] || `الفريق ${idx + 1}`;
+        if (!clean) return fallback;
+        if (teamNames.includes(clean) || /^الفريق\s+\S+/.test(clean)) {
+            const afterDash = clean.replace(/^الفريق\s*[-–—:]\s*/, '').trim();
+            if (afterDash !== clean) {
+                return afterDash ? `فريق - ${applyTeamNameKashida(afterDash)}` : fallback;
+            }
+            return clean;
+        }
+        if (/^(?:ال)?فريق\s*[-–—:]?$/.test(clean)) return fallback;
+        const stripped = clean.replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim();
+        if (!stripped) return fallback;
         return `فريق - ${applyTeamNameKashida(stripped)}`;
     }
 
@@ -6473,7 +6831,7 @@
             return `
                 <div id="matchTeamCard-${idx}" class="flex items-center gap-1.5 h-8 px-1.5 rounded-lg bg-slate-900/95 border transition-colors focus-within:bg-slate-900 ${accentBorders[idx % 4]}">
                     <span class="badge-stable w-4 h-4 rounded border text-[9.5px] font-black flex items-center justify-center shrink-0 tabular-nums ${accentBadges[idx % 4]}">${idx + 1}</span>
-                    <input type="text" maxlength="24" value="${escapeHtml(val)}" oninput="onMatchTeamInput(${idx}, this.value)" onkeypress="if(event.key==='Enter'){const next=document.getElementById('matchTeamInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="matchTeamInput-${idx}" placeholder="${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] font-extrabold text-white placeholder-slate-500 focus:outline-none" />
+                    <input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(val)}" oninput="onMatchTeamInput(${idx}, this.value)" onkeypress="if(event.key==='Enter'){const next=document.getElementById('matchTeamInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="matchTeamInput-${idx}" placeholder="${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] font-extrabold text-white placeholder-slate-500 focus:outline-none" />
                     ${canRemove ? `
                         <button type="button" onclick="removeMatchTeamInput(${idx})" title="حذف الفريق" aria-label="حذف الفريق" class="w-4 h-4 rounded text-slate-500 hover:text-rose-300 flex items-center justify-center shrink-0 transition active:scale-90">
                             ${CLOSE_ICON_SVG}
@@ -6547,6 +6905,12 @@
         } else {
             const trimmed = matchTeamInputs[idx].trim();
             const updatedName = formatCaptainTeamLabel(trimmed, idx);
+            matchWaitingQueue.forEach(item => {
+                if (item.idx === idx) {
+                    item.name = updatedName;
+                    item.manual = trimmed.length > 0;
+                }
+            });
             if (idx === scoreTeamAIdx) {
                 scoreTeamAText = updatedName;
                 scoreTeamAManual = trimmed.length > 0;
@@ -6578,18 +6942,48 @@
         if (idx < 0 || idx >= matchTeamInputs.length) return;
         matchTeamInputs.splice(idx, 1);
 
-        if (scoreTeamAIdx === idx) {
-            scoreTeamAIdx = 0;
-            scoreTeamAManual = false;
-        } else if (scoreTeamAIdx > idx) {
-            scoreTeamAIdx--;
+        const removedA = scoreTeamAIdx === idx;
+        const removedB = scoreTeamBIdx === idx;
+        if (!removedA && scoreTeamAIdx > idx) scoreTeamAIdx--;
+        if (!removedB && scoreTeamBIdx > idx) scoreTeamBIdx--;
+
+        const activeTeams = getActiveMatchTeams();
+        const pickReplacement = (excludeIdx) => {
+            const fromActive = activeTeams.find(t => t.idx !== excludeIdx);
+            if (fromActive) return fromActive.idx;
+            for (let i = 0; i < matchTeamInputs.length; i++) {
+                if (i !== excludeIdx) return i;
+            }
+            return 0;
+        };
+
+        if (removedA) {
+            scoreTeamAIdx = pickReplacement(removedB ? -1 : scoreTeamBIdx);
         }
-        if (scoreTeamBIdx === idx) {
-            scoreTeamBIdx = scoreTeamAIdx === 0 ? 1 : 0;
-            scoreTeamBManual = false;
-        } else if (scoreTeamBIdx > idx) {
-            scoreTeamBIdx--;
+        if (removedB || scoreTeamBIdx === scoreTeamAIdx) {
+            scoreTeamBIdx = pickReplacement(scoreTeamAIdx);
         }
+
+        const trimA = String(matchTeamInputs[scoreTeamAIdx] || '').trim();
+        scoreTeamAText = formatCaptainTeamLabel(trimA, scoreTeamAIdx);
+        scoreTeamAManual = trimA.length > 0;
+
+        const trimB = String(matchTeamInputs[scoreTeamBIdx] || '').trim();
+        scoreTeamBText = formatCaptainTeamLabel(trimB, scoreTeamBIdx);
+        scoreTeamBManual = trimB.length > 0;
+
+        matchWaitingQueue = matchWaitingQueue
+            .filter(item => item.idx !== idx)
+            .map(item => {
+                const nextIdx = item.idx > idx ? item.idx - 1 : item.idx;
+                const trimmed = String(matchTeamInputs[nextIdx] || '').trim();
+                return {
+                    idx: nextIdx,
+                    name: formatCaptainTeamLabel(trimmed, nextIdx),
+                    manual: trimmed.length > 0
+                };
+            })
+            .filter(item => item.idx >= 0 && item.idx < matchTeamInputs.length && item.idx !== scoreTeamAIdx && item.idx !== scoreTeamBIdx);
 
         renderMatchTeamsInputs();
         syncIdleScoreboardWithTeamInputs();
@@ -6627,6 +7021,7 @@
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        timerWasRunningBeforeGoalEnd = false;
         if (!powerSaverActive) {
             releaseMatchWakeLock();
         }
@@ -6926,6 +7321,7 @@
             matchEnded = false;
             matchEndReason = null;
             matchWinnerSide = null;
+            timerWasRunningBeforeGoalEnd = false;
             updateScoreboardUI();
             updateMatchTimerUI(true);
             updatePowerSaverUI(false);
@@ -6994,7 +7390,9 @@
     }
 
     function changeMatchScore(side, delta) {
-        if (matchEnded) return;
+        const isUndoingGoalWin = matchEnded && matchEndReason === 'goals' && delta < 0 && matchWinnerSide === side;
+        if (matchEnded && !isUndoingGoalWin) return;
+
         if (side === 'A') {
             matchScoreA = Math.max(0, matchScoreA + delta);
         } else {
@@ -7010,21 +7408,50 @@
             }
         }
 
-        if (matchTargetGoals > 0) {
-            if (!matchWinnerSide) {
-                if (matchScoreA >= matchTargetGoals && matchScoreA > matchScoreB) {
-                    handleMatchGoalVictory('A');
-                    return;
+        if (isUndoingGoalWin) {
+            const currentScore = side === 'A' ? matchScoreA : matchScoreB;
+            const otherScore = side === 'A' ? matchScoreB : matchScoreA;
+            if (matchTargetGoals === 0 || currentScore < matchTargetGoals || currentScore <= otherScore) {
+                clearMatchEndFlashTimer();
+                closeNextMatchTeamsModal();
+                closePowerSaverNextPicker();
+                matchEnded = false;
+                matchEndReason = null;
+                matchWinnerSide = null;
+
+                const shouldResume = timerWasRunningBeforeGoalEnd && timerRemainingSec > 0;
+                timerWasRunningBeforeGoalEnd = false;
+                if (shouldResume) {
+                    timerRunning = true;
+                    timerEndTimestamp = Date.now() + timerRemainingSec * 1000;
+                    timerLastRenderedSec = timerRemainingSec;
+                    requestMatchWakeLock();
+                    scheduleNextTimerTick();
                 }
-                if (matchScoreB >= matchTargetGoals && matchScoreB > matchScoreA) {
-                    handleMatchGoalVictory('B');
-                    return;
-                }
-            } else if (delta < 0 && matchWinnerSide === side) {
-                const currentScore = side === 'A' ? matchScoreA : matchScoreB;
-                if (currentScore < matchTargetGoals) {
-                    matchWinnerSide = null;
-                }
+
+                updateMatchTimerUI(true);
+                updateScoreboardUI();
+                updatePowerSaverUI(false);
+                showToast(
+                    shouldResume ? 'تم التراجع عن هدف الفوز • استكمال الماتش' : 'تم التراجع عن هدف الفوز',
+                    'refresh',
+                    2000
+                );
+                return;
+            }
+            updateScoreboardUI();
+            updatePowerSaverUI(false);
+            return;
+        }
+
+        if (matchTargetGoals > 0 && !matchWinnerSide) {
+            if (matchScoreA >= matchTargetGoals && matchScoreA > matchScoreB) {
+                handleMatchGoalVictory('A');
+                return;
+            }
+            if (matchScoreB >= matchTargetGoals && matchScoreB > matchScoreA) {
+                handleMatchGoalVictory('B');
+                return;
             }
         }
 
@@ -7032,17 +7459,20 @@
     }
 
     function handleMatchGoalVictory(side) {
-        matchEnded = true;
-        matchEndReason = 'goals';
-        matchWinnerSide = side;
-
+        const wasRunning = timerRunning;
         if (timerRunning) {
             stopTimerTicker();
+            timerRemainingSec = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
+            timerLastRenderedSec = timerRemainingSec;
             timerRunning = false;
             if (!powerSaverActive) {
                 releaseMatchWakeLock();
             }
         }
+        timerWasRunningBeforeGoalEnd = wasRunning;
+        matchEnded = true;
+        matchEndReason = 'goals';
+        matchWinnerSide = side;
 
         updateMatchTimerUI(true);
         updateScoreboardUI();
@@ -7056,6 +7486,7 @@
 
     function handleMatchTimeExpired() {
         timerRunning = false;
+        timerWasRunningBeforeGoalEnd = false;
         stopTimerTicker();
         if (!powerSaverActive) {
             releaseMatchWakeLock();
@@ -7092,6 +7523,7 @@
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        timerWasRunningBeforeGoalEnd = false;
         timerRemainingSec = timerDurationSec;
         timerHasStarted = true;
         twoMinAlertPlayed = timerRemainingSec <= 120;
@@ -7234,6 +7666,7 @@
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        timerWasRunningBeforeGoalEnd = false;
         scoreTeamAIdx = 0;
         scoreTeamBIdx = 1;
         scoreTeamAManual = false;
@@ -7320,15 +7753,15 @@
                 if (matchEnded) {
                     if (startPauseIcon) startPauseIcon.innerHTML = PLAY_ICON_SVG;
                     startPauseText.textContent = 'الماتش القادم';
-                    startPauseBtn.className = 'flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm';
+                    startPauseBtn.className = 'flex-1 min-w-0 h-8 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.97] shadow-sm';
                 } else if (timerRunning) {
                     if (startPauseIcon) startPauseIcon.innerHTML = PAUSE_ICON_SVG;
                     startPauseText.textContent = 'إيقاف مؤقت';
-                    startPauseBtn.className = 'flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm';
+                    startPauseBtn.className = 'flex-1 min-w-0 h-8 px-2 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.97] shadow-sm';
                 } else {
                     if (startPauseIcon) startPauseIcon.innerHTML = PLAY_ICON_SVG;
                     startPauseText.textContent = (timerHasStarted && remainingPositive) ? 'استكمال' : 'ابدأ الماتش';
-                    startPauseBtn.className = 'flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1.5 transition active:scale-[0.97] shadow-sm';
+                    startPauseBtn.className = 'flex-1 min-w-0 h-8 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.97] shadow-sm';
                 }
             }
             syncMatchLockControls();
@@ -7392,9 +7825,11 @@
 
         if (!twoMinAlertPlayed && timerDurationSec > 120 && remaining <= 120 && remaining > 0) {
             twoMinAlertPlayed = true;
-            playRefereeWhistle(false);
-            try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (e) {}
-            showToast('تبقّى دقيقتان', 'clock', 1600);
+            if (remaining >= 105) {
+                playRefereeWhistle(false);
+                try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (e) {}
+                showToast('تبقّى دقيقتان', 'clock', 1600);
+            }
         }
 
         if (remaining <= 0) {
@@ -7456,15 +7891,22 @@
     }
 
     function resetMatchTimer() {
+        const shouldResetScores = matchEnded
+            || (matchTargetGoals > 0 && (matchScoreA >= matchTargetGoals || matchScoreB >= matchTargetGoals));
         clearMatchEndFlashTimer();
         closeNextMatchTeamsModal();
         closePowerSaverNextPicker();
         stopTimerTicker();
         timerRunning = false;
         timerHasStarted = false;
+        timerWasRunningBeforeGoalEnd = false;
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        if (shouldResetScores) {
+            matchScoreA = 0;
+            matchScoreB = 0;
+        }
         timerRemainingSec = timerDurationSec;
         twoMinAlertPlayed = timerRemainingSec <= 120;
         timerLastRenderedSec = -1;
@@ -7474,6 +7916,9 @@
         updateScoreboardUI();
         updateMatchTimerUI(true);
         updatePowerSaverUI(false);
+        if (shouldResetScores) {
+            showToast('تمت إعادة الماتش والأهداف', 'refresh', 1600);
+        }
     }
 
     function toggleTimerSound() {
@@ -7486,7 +7931,7 @@
         try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
-            if (!whistleAudioCtx) {
+            if (!whistleAudioCtx || whistleAudioCtx.state === 'closed') {
                 whistleAudioCtx = new AudioCtx();
             }
             if (whistleAudioCtx.state === 'suspended') {
@@ -7498,8 +7943,13 @@
         }
     }
 
-    function playRefereeWhistle(isEndWhistle = false) {
-        if (!timerSoundEnabled) return;
+    function playRefereeWhistle(isEndWhistle = false, isManual = false) {
+        if (!timerSoundEnabled) {
+            if (isManual) {
+                showToast('الصفارة مكتومة • فعّل الصوت أولاً', 'warn', 1600);
+            }
+            return;
+        }
         try {
             const ctx = unlockMatchAudioContext();
             if (!ctx) return;
