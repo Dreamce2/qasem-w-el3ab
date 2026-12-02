@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0b1120">
     <meta name="color-scheme" content="only dark">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="قسّم والعب">
     <title>قسّم والعب</title>
 
-    <!-- App Logo Favicon -->
-    <link rel="icon" type="image/png" href="logo.png">
+    <!-- App Logo & Mobile Install Icons -->
+    <link rel="icon" type="image/png" href="./logo.png">
+    <link rel="apple-touch-icon" href="./logo.png">
 
     <!-- PWA Manifest -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -777,7 +781,7 @@
                 <!-- Collapsible Result Content Body -->
                 <div id="resultsBody" class="p-2.5 space-y-2.5">
                     <!-- Smooth Tap-to-Swap Active Selection Bar (Only shown when Swap Mode is toggled ON) -->
-                    <div id="swapHintBar" data-html2canvas-ignore="true" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold">
+                    <div id="swapHintBar" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M16 3l4 4-4 4"/>
@@ -802,7 +806,7 @@
                                 <span class="w-1 h-3.5 rounded-full bg-emerald-400"></span>
                                 <span class="text-[11px] font-black text-emerald-300">نظام اللعب</span>
                             </div>
-                            <button type="button" data-html2canvas-ignore="true" onclick="openMatchRulesModal()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95">
+                            <button type="button" onclick="openMatchRulesModal()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95">
                                 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -1397,6 +1401,36 @@
 
                     <div id="matchTeamsInputsContainer" class="scroll-isolated grid grid-cols-2 gap-1.5 max-h-[124px] overflow-y-auto"></div>
                 </div>
+
+                <!-- 4. Session Win Standings Card (Auto-shown once at least 1 match finishes) -->
+                <div id="matchSessionStatsCard" class="hidden rounded-2xl bg-slate-950/75 border border-amber-500/25 p-2 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1.5 px-0.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                                <path d="M4 22h16"/>
+                                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                                <path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                            </svg>
+                            <span class="text-[11px] font-black text-amber-200 truncate">جدول الانتصارات</span>
+                            <span id="matchSessionMatchesCount" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-extrabold tabular-nums shrink-0 leading-none">0 ماتش</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="copyMatchSessionStats()" title="نسخ ملخص الجلسة" aria-label="نسخ ملخص الجلسة" class="w-6 h-6 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 flex items-center justify-center transition active:scale-95">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                            <button type="button" onclick="clearMatchSessionStats()" title="مسح إحصائية الجلسة" aria-label="مسح إحصائية الجلسة" class="h-6 px-2 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95">
+                                <span>مسح</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="matchSessionStatsList" class="scroll-isolated space-y-1 max-h-[128px] overflow-y-auto pr-0.5"></div>
+                </div>
             </div>
 
             <!-- Designer Signature Pinned Inside Bottom of Modal -->
@@ -1486,7 +1520,7 @@
             <div class="w-full grid grid-cols-11 items-stretch gap-2">
                 <!-- Team A -->
                 <div class="ps-score-card col-span-5 rounded-2xl bg-black/80 border border-neutral-800/90 px-2 py-3 flex flex-col items-center justify-between gap-2">
-                    <button type="button" onclick="openPowerSaverNextPicker('A')" title="اضغط لتغيير الفرق" class="ps-lockable ps-team-pill-a w-full px-2 py-1.5 rounded-xl bg-black border border-emerald-900/70 flex items-center justify-center gap-1 active:opacity-75">
+                    <button type="button" onclick="openPowerSaverNextPicker()" title="اضغط لتغيير الفرق" class="ps-lockable ps-team-pill-a w-full px-2 py-1.5 rounded-xl bg-black border border-emerald-900/70 flex items-center justify-center gap-1 active:opacity-75">
                         <span id="powerSaverNameA" class="text-xs font-black text-[#8ad1b6] text-center leading-snug whitespace-normal break-words max-w-full">الفريق الأول</span>
                     </button>
                     <button type="button" id="powerSaverScoreAPlusBtn" onclick="changeMatchScore('A', 1)" aria-label="إضافة هدف للفريق الأول" class="w-full py-1 text-6xl font-black text-[#aebcb6] tabular-nums leading-none text-center active:opacity-70 disabled:opacity-40 disabled:pointer-events-none">
@@ -1502,7 +1536,7 @@
 
                 <!-- Team B -->
                 <div class="ps-score-card col-span-5 rounded-2xl bg-black/80 border border-neutral-800/90 px-2 py-3 flex flex-col items-center justify-between gap-2">
-                    <button type="button" onclick="openPowerSaverNextPicker('B')" title="اضغط لتغيير الفرق" class="ps-lockable ps-team-pill-b w-full px-2 py-1.5 rounded-xl bg-black border border-sky-900/70 flex items-center justify-center gap-1 active:opacity-75">
+                    <button type="button" onclick="openPowerSaverNextPicker()" title="اضغط لتغيير الفرق" class="ps-lockable ps-team-pill-b w-full px-2 py-1.5 rounded-xl bg-black border border-sky-900/70 flex items-center justify-center gap-1 active:opacity-75">
                         <span id="powerSaverNameB" class="text-xs font-black text-[#88b7df] text-center leading-snug whitespace-normal break-words max-w-full">الفريق الثاني</span>
                     </button>
                     <button type="button" id="powerSaverScoreBPlusBtn" onclick="changeMatchScore('B', 1)" aria-label="إضافة هدف للفريق الثاني" class="w-full py-1 text-6xl font-black text-[#aebcb6] tabular-nums leading-none text-center active:opacity-70 disabled:opacity-40 disabled:pointer-events-none">
@@ -1740,6 +1774,9 @@
 
     const SAVED_SQUAD_STORAGE_KEY = 'qasem_w_el3ab_saved_squad_v1';
     const MATCH_RULES_STORAGE_KEY = 'qasem_w_el3ab_match_rules_v1';
+    const SESSION_ROSTER_STORAGE_KEY = 'qasem_w_el3ab_session_roster_v1';
+    const LAST_ROSTER_STORAGE_KEY = 'qasem_w_el3ab_last_roster_v1';
+    const SESSION_MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_session_match_stats_v1';
     const DEFAULT_MATCH_RULES_TEXT = 'الماتش 15 دقيقة أو تسجيل 3 أهداف\nفي حالة التعادل لعب ضربتين جزاء';
     let matchRulesText = DEFAULT_MATCH_RULES_TEXT;
     let savedSquad = [];
@@ -1869,8 +1906,139 @@
         return `<svg class="${sizeClass} shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
     }
 
+    function buildRosterPersistencePayload() {
+        return {
+            players: players.map(p => {
+                const normSkill = normalizeSkillLevel(p.skill);
+                const item = {
+                    id: p.id,
+                    name: p.name,
+                    skill: normSkill,
+                    isGk: Boolean(p.isGk),
+                    isCap: Boolean(p.isCap)
+                };
+                if (item.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
+                    item.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
+                }
+                return item;
+            }),
+            constraints: constraints.map(c => ({ id: c.id, type: c.type, p1: c.p1, p2: c.p2 })),
+            teamCount,
+            savedAt: Date.now()
+        };
+    }
+
+    function parseStoredRosterPayload(raw) {
+        if (!raw) return null;
+        try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.players)) return null;
+            const cleanPlayers = [];
+            const seenIds = new Set();
+            const seenNames = new Set();
+            parsed.players.forEach((p, idx) => {
+                const name = String(p?.name || '').trim().replace(/\s+/g, ' ');
+                const normName = normalizeName(name);
+                if (!name || seenNames.has(normName)) return;
+                let id = String(p?.id || `p_restored_${idx}`).trim();
+                if (!id || seenIds.has(id)) id = `p_restored_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+                seenIds.add(id);
+                seenNames.add(normName);
+                const normSkill = normalizeSkillLevel(p?.skill);
+                const item = {
+                    id,
+                    name,
+                    skill: normSkill,
+                    isGk: Boolean(p?.isGk),
+                    isCap: Boolean(p?.isCap)
+                };
+                if (item.isCap && p?.prevSkillBeforeCap != null && normSkill === 3) {
+                    item.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
+                }
+                cleanPlayers.push(item);
+            });
+            if (!cleanPlayers.length) return null;
+            const cleanTeamCount = Math.min(8, Math.max(2, parseInt(parsed.teamCount, 10) || 3));
+            const cleanConstraints = Array.isArray(parsed.constraints)
+                ? parsed.constraints
+                    .filter(c => c && (c.type === 'link' || c.type === 'avoid') && c.p1 && c.p2 && c.p1 !== c.p2 && seenIds.has(c.p1) && seenIds.has(c.p2))
+                    .map((c, idx) => ({
+                        id: String(c.id || `c_restored_${idx}`),
+                        type: c.type,
+                        p1: c.p1,
+                        p2: c.p2
+                    }))
+                : [];
+            return {
+                players: cleanPlayers,
+                constraints: cleanConstraints,
+                teamCount: cleanTeamCount,
+                savedAt: Number(parsed.savedAt) || 0
+            };
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function getSavedLastRosterSnapshot() {
+        try {
+            return parseStoredRosterPayload(localStorage.getItem(LAST_ROSTER_STORAGE_KEY));
+        } catch (err) {
+            return null;
+        }
+    }
+
     function saveData() {
-        // Active match roster intentionally stays in-memory so each new session starts clean
+        try {
+            if (players.length > 0 || constraints.length > 0) {
+                const json = JSON.stringify(buildRosterPersistencePayload());
+                sessionStorage.setItem(SESSION_ROSTER_STORAGE_KEY, json);
+                if (players.length > 0) {
+                    localStorage.setItem(LAST_ROSTER_STORAGE_KEY, json);
+                }
+            } else {
+                sessionStorage.removeItem(SESSION_ROSTER_STORAGE_KEY);
+            }
+        } catch (err) {
+            console.error('Roster save error:', err);
+        }
+    }
+
+    function restoreSessionRosterIfPresent() {
+        try {
+            const snap = parseStoredRosterPayload(sessionStorage.getItem(SESSION_ROSTER_STORAGE_KEY));
+            if (!snap) return false;
+            players = snap.players;
+            constraints = snap.constraints;
+            teamCount = snap.teamCount;
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function restoreLastRoster() {
+        const snap = getSavedLastRosterSnapshot();
+        if (!snap || !snap.players.length) {
+            showToast('لا توجد قائمة سابقة محفوظة', 'ℹ️', 1700);
+            renderPlayers();
+            return;
+        }
+        players = snap.players;
+        constraints = snap.constraints;
+        setTeamCount(snap.teamCount, true);
+        saveData();
+        renderPlayers();
+        const rulesPart = constraints.length ? ` • ${constraints.length} شرط` : '';
+        showToast(`تم استعادة آخر قائمة (${players.length} لاعب${rulesPart})`, 'refresh', 2000);
+    }
+
+    function clearLastRosterSnapshot() {
+        try {
+            localStorage.removeItem(LAST_ROSTER_STORAGE_KEY);
+        } catch (err) {}
+        renderPlayers();
+        showToast('تم مسح النسخة الاحتياطية', 'trash', 1500);
     }
 
     function updateSavedSquadBadge() {
@@ -2355,6 +2523,7 @@
             added++;
         });
 
+        saveData();
         renderPlayers();
         closeSavedSquadModal();
 
@@ -2566,10 +2735,11 @@
         }, duration);
     }
 
-    // Team count controls (2 to 8 teams) with automatic captain count sync
-    function setTeamCount(count) {
+    // Team count controls (2 to 8 teams) with automatic captain count sync & conflict check
+    function setTeamCount(count, silent = false) {
+        const prevCount = teamCount;
         const nextCount = Math.min(8, Math.max(2, parseInt(count, 10) || 2));
-        if (nextCount !== teamCount) {
+        if (nextCount !== prevCount) {
             resetDrawHistory();
         }
         teamCount = nextCount;
@@ -2580,6 +2750,7 @@
         if (btnDec) btnDec.disabled = teamCount <= 2;
         if (btnInc) btnInc.disabled = teamCount >= 8;
 
+        let adjustedCaps = false;
         // Automatically adjust captains count if teamCount is reduced below current captains
         const currentCaps = players.filter(p => p.isCap);
         if (currentCaps.length > teamCount) {
@@ -2592,9 +2763,25 @@
                     delete demoted.prevSkillBeforeCap;
                 }
             }
-            saveData();
+            adjustedCaps = true;
             renderPlayers();
-            showToast(`تم ضبط عدد الكباتن إلى ${teamCount}`, 'ℹ️', 1800);
+        }
+
+        if (!silent && nextCount !== prevCount && (players.length > 0 || constraints.length > 0)) {
+            saveData();
+        }
+
+        if (!silent) {
+            if (constraints.length > 0 && players.length > 0) {
+                const feasibility = checkConstraintsFeasibility(null, players.length >= teamCount);
+                if (!feasibility.ok) {
+                    showToast(feasibility.reason, 'warn', 2600);
+                    return;
+                }
+            }
+            if (adjustedCaps) {
+                showToast(`تم ضبط عدد الكباتن إلى ${teamCount}`, 'ℹ️', 1800);
+            }
         }
     }
 
@@ -3647,8 +3834,8 @@
             return false;
         }
         const capsCount = players.filter(p => p.isCap).length;
-        if (capsCount !== teamCount) {
-            showToast(`يجب اختيار ${teamCount} كباتن لتقسيم الفرق`, '⚠️', 2200);
+        if (capsCount > teamCount) {
+            showToast(`الحد الأقصى ${teamCount} كباتن لتقسيم الفرق`, '⚠️', 2200);
             return false;
         }
         const feasibility = checkConstraintsFeasibility(null, true);
@@ -3808,7 +3995,29 @@
         if (!container) return;
 
         if (!players.length) {
-            container.innerHTML = `<p class="text-center text-xs text-slate-500 py-5">لا يوجد لاعبين .. قم بإضافة لاعبين</p>`;
+            const lastSnap = getSavedLastRosterSnapshot();
+            if (lastSnap && lastSnap.players.length > 0) {
+                const rulesTag = lastSnap.constraints.length ? ` • ${lastSnap.constraints.length} شرط` : '';
+                container.innerHTML = `
+                    <div class="py-3.5 px-2 flex flex-col items-center justify-center gap-2 text-center">
+                        <p class="text-xs text-slate-500">لا يوجد لاعبين .. قم بإضافة لاعبين</p>
+                        <div class="inline-flex items-center gap-1 max-w-full">
+                            <button type="button" onclick="restoreLastRoster()" class="badge-stable h-8 px-3 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="1 4 1 10 7 10"/>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                                </svg>
+                                <span class="truncate">استعادة آخر قائمة (${lastSnap.players.length} لاعب${rulesTag})</span>
+                            </button>
+                            <button type="button" onclick="clearLastRosterSnapshot()" title="مسح النسخة الاحتياطية" aria-label="مسح النسخة الاحتياطية" class="badge-stable w-8 h-8 rounded-lg bg-[#1e293b] border border-slate-700 text-slate-400 hover:text-rose-300 flex items-center justify-center shrink-0 transition active:scale-95">
+                                ${CLOSE_ICON_SVG}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `<p class="text-center text-xs text-slate-500 py-5">لا يوجد لاعبين .. قم بإضافة لاعبين</p>`;
+            }
             updateSelectDropdowns();
             renderConstraints();
             return;
@@ -5056,7 +5265,7 @@
 
         const buildDivisionActionIcons = (dIdx, isSwapHere) => `
             <div class="flex items-center gap-1.5">
-                <button type="button" data-html2canvas-ignore="true" onclick="toggleSwapMode(${dIdx})" title="تبديل لاعب بلاعب (مع الحفاظ على الشروط)" aria-label="تبديل لاعب بلاعب" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-90 ${isSwapHere ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'}">
+                <button type="button" onclick="toggleSwapMode(${dIdx})" title="تبديل لاعب بلاعب (مع الحفاظ على الشروط)" aria-label="تبديل لاعب بلاعب" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-90 ${isSwapHere ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'}">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M16 3l4 4-4 4"/>
                         <path d="M20 7H4"/>
@@ -5064,10 +5273,10 @@
                         <path d="M4 17h16"/>
                     </svg>
                 </button>
-                <button type="button" data-html2canvas-ignore="true" onclick="deleteSingleDraw(${dIdx})" title="مسح التقسيمة" aria-label="مسح التقسيمة" class="w-6 h-6 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 flex items-center justify-center transition active:scale-90">
+                <button type="button" onclick="deleteSingleDraw(${dIdx})" title="مسح التقسيمة" aria-label="مسح التقسيمة" class="w-6 h-6 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 flex items-center justify-center transition active:scale-90">
                     ${TRASH_ICON_SVG}
                 </button>
-                <button type="button" data-html2canvas-ignore="true" onclick="shareDraw(${dIdx})" title="مشاركة التقسيمة" aria-label="مشاركة التقسيمة" class="w-6 h-6 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-200 flex items-center justify-center transition active:scale-90">
+                <button type="button" onclick="shareDraw(${dIdx})" title="مشاركة التقسيمة" aria-label="مشاركة التقسيمة" class="w-6 h-6 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-200 flex items-center justify-center transition active:scale-90">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="18" cy="5" r="3"/>
                         <circle cx="6" cy="12" r="3"/>
@@ -5076,7 +5285,7 @@
                         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                     </svg>
                 </button>
-                <button type="button" data-html2canvas-ignore="true" onclick="copyDrawToClipboard(${dIdx})" title="نسخ التقسيمة" aria-label="نسخ التقسيمة" class="w-6 h-6 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 flex items-center justify-center transition active:scale-90">
+                <button type="button" onclick="copyDrawToClipboard(${dIdx})" title="نسخ التقسيمة" aria-label="نسخ التقسيمة" class="w-6 h-6 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 flex items-center justify-center transition active:scale-90">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -5092,7 +5301,7 @@
             if (!isMulti) {
                 return `
                     <div class="space-y-2">
-                        <div data-html2canvas-ignore="true" class="flex items-center justify-end px-0.5">
+                        <div class="flex items-center justify-end px-0.5">
                             ${buildDivisionActionIcons(dIdx, isSwapHere)}
                         </div>
                         ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
@@ -6746,6 +6955,8 @@
 
     let matchTeamInputs = ['', '', ''];
     let matchWaitingQueue = [];
+    let matchSessionHistory = [];
+    let lastRecordedMatchId = null;
     let isTossingTeams = false;
     let tossTickInterval = null;
 
@@ -7021,6 +7232,7 @@
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        lastRecordedMatchId = null;
         timerWasRunningBeforeGoalEnd = false;
         if (!powerSaverActive) {
             releaseMatchWakeLock();
@@ -7321,6 +7533,7 @@
             matchEnded = false;
             matchEndReason = null;
             matchWinnerSide = null;
+            lastRecordedMatchId = null;
             timerWasRunningBeforeGoalEnd = false;
             updateScoreboardUI();
             updateMatchTimerUI(true);
@@ -7418,6 +7631,7 @@
                 matchEnded = false;
                 matchEndReason = null;
                 matchWinnerSide = null;
+                revertLastRecordedMatchStats();
 
                 const shouldResume = timerWasRunningBeforeGoalEnd && timerRemainingSec > 0;
                 timerWasRunningBeforeGoalEnd = false;
@@ -7458,6 +7672,229 @@
         updateScoreboardUI();
     }
 
+    function formatMatchCountLabel(count) {
+        const n = Math.max(0, parseInt(count, 10) || 0);
+        if (n === 1) return 'ماتش واحد';
+        if (n === 2) return 'ماتشين';
+        if (n >= 3 && n <= 10) return `${n} ماتشات`;
+        return `${n} ماتش`;
+    }
+
+    function saveMatchSessionStats() {
+        try {
+            if (matchSessionHistory.length > 0) {
+                sessionStorage.setItem(SESSION_MATCH_STATS_STORAGE_KEY, JSON.stringify(matchSessionHistory));
+            } else {
+                sessionStorage.removeItem(SESSION_MATCH_STATS_STORAGE_KEY);
+            }
+        } catch (err) {
+            console.error('Match session stats save error:', err);
+        }
+    }
+
+    function loadMatchSessionStatsFromSession() {
+        try {
+            const raw = sessionStorage.getItem(SESSION_MATCH_STATS_STORAGE_KEY);
+            if (!raw) {
+                matchSessionHistory = [];
+                return;
+            }
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) {
+                matchSessionHistory = [];
+                return;
+            }
+            matchSessionHistory = parsed
+                .filter(m =>
+                    m &&
+                    typeof m.teamAName === 'string' && m.teamAName.trim() &&
+                    typeof m.teamBName === 'string' && m.teamBName.trim() &&
+                    (m.winnerSide === 'A' || m.winnerSide === 'B' || m.winnerSide === 'draw')
+                )
+                .map((m, idx) => ({
+                    id: String(m.id || `m_restored_${idx}`),
+                    teamAName: m.teamAName.trim(),
+                    teamBName: m.teamBName.trim(),
+                    scoreA: Math.max(0, parseInt(m.scoreA, 10) || 0),
+                    scoreB: Math.max(0, parseInt(m.scoreB, 10) || 0),
+                    winnerSide: m.winnerSide,
+                    reason: m.reason === 'goals' ? 'goals' : 'time',
+                    endedAt: Number(m.endedAt) || 0
+                }));
+        } catch (err) {
+            matchSessionHistory = [];
+        }
+    }
+
+    function computeMatchSessionStandings() {
+        const table = new Map();
+        const getRow = (rawName) => {
+            const clean = String(rawName || '').trim();
+            const key = normalizeName(clean);
+            if (!table.has(key)) {
+                table.set(key, {
+                    key,
+                    name: clean,
+                    played: 0,
+                    wins: 0,
+                    draws: 0,
+                    losses: 0,
+                    gf: 0,
+                    ga: 0
+                });
+            }
+            const row = table.get(key);
+            row.name = clean;
+            return row;
+        };
+
+        for (const rec of matchSessionHistory) {
+            const rowA = getRow(rec.teamAName);
+            const rowB = getRow(rec.teamBName);
+            rowA.played++;
+            rowB.played++;
+            rowA.gf += rec.scoreA;
+            rowA.ga += rec.scoreB;
+            rowB.gf += rec.scoreB;
+            rowB.ga += rec.scoreA;
+
+            if (rec.winnerSide === 'A') {
+                rowA.wins++;
+                rowB.losses++;
+            } else if (rec.winnerSide === 'B') {
+                rowB.wins++;
+                rowA.losses++;
+            } else {
+                rowA.draws++;
+                rowB.draws++;
+            }
+        }
+
+        return [...table.values()].sort((a, b) =>
+            (b.wins - a.wins) ||
+            (b.draws - a.draws) ||
+            ((b.gf - b.ga) - (a.gf - a.ga)) ||
+            (b.gf - a.gf) ||
+            (a.played - b.played)
+        );
+    }
+
+    function recordCurrentMatchInSessionStats() {
+        if (lastRecordedMatchId) return;
+        const nameA = (scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx)).trim();
+        const nameB = (scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx)).trim();
+        const winner = (matchWinnerSide === 'A' || matchWinnerSide === 'B') ? matchWinnerSide : 'draw';
+        const record = {
+            id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            teamAName: nameA,
+            teamBName: nameB,
+            scoreA: Math.max(0, parseInt(matchScoreA, 10) || 0),
+            scoreB: Math.max(0, parseInt(matchScoreB, 10) || 0),
+            winnerSide: winner,
+            reason: matchEndReason === 'goals' ? 'goals' : 'time',
+            endedAt: Date.now()
+        };
+        matchSessionHistory.push(record);
+        lastRecordedMatchId = record.id;
+        saveMatchSessionStats();
+        renderMatchSessionStatsUI();
+    }
+
+    function revertLastRecordedMatchStats() {
+        if (!lastRecordedMatchId) return;
+        const idx = matchSessionHistory.findIndex(m => m.id === lastRecordedMatchId);
+        if (idx !== -1) {
+            matchSessionHistory.splice(idx, 1);
+            saveMatchSessionStats();
+        }
+        lastRecordedMatchId = null;
+        renderMatchSessionStatsUI();
+    }
+
+    function renderMatchSessionStatsUI() {
+        const card = document.getElementById('matchSessionStatsCard');
+        const listEl = document.getElementById('matchSessionStatsList');
+        const countEl = document.getElementById('matchSessionMatchesCount');
+        if (!card || !listEl) return;
+
+        if (!matchSessionHistory.length) {
+            card.classList.add('hidden');
+            listEl.innerHTML = '';
+            return;
+        }
+
+        const standings = computeMatchSessionStandings();
+        const topWins = standings.length ? standings[0].wins : 0;
+
+        card.classList.remove('hidden');
+        if (countEl) countEl.textContent = formatMatchCountLabel(matchSessionHistory.length);
+
+        listEl.innerHTML = standings.map((row, idx) => {
+            const isLeader = idx === 0 && topWins > 0;
+            const rankClass = isLeader
+                ? 'bg-amber-500/25 border-amber-400/60 text-amber-200'
+                : 'bg-slate-800 border-slate-700 text-slate-300';
+            const rowClass = isLeader
+                ? 'bg-amber-500/10 border-amber-500/30'
+                : 'bg-slate-900/90 border-slate-800/90';
+
+            const statPills = [];
+            statPills.push(`<span class="px-1.5 py-0.5 rounded bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[9.5px] font-black tabular-nums whitespace-nowrap">${row.wins} فوز</span>`);
+            if (row.draws > 0) {
+                statPills.push(`<span class="px-1 py-0.5 rounded bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] text-[9.5px] font-extrabold tabular-nums whitespace-nowrap">${row.draws} ت</span>`);
+            }
+            if (row.losses > 0) {
+                statPills.push(`<span class="px-1 py-0.5 rounded bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[9.5px] font-extrabold tabular-nums whitespace-nowrap">${row.losses} خ</span>`);
+            }
+            statPills.push(`<span dir="ltr" title="الأهداف (له : عليه)" class="px-1 py-0.5 rounded bg-slate-950/90 border border-slate-700/80 text-slate-300 text-[9.5px] font-bold tabular-nums whitespace-nowrap">${row.gf}:${row.ga}</span>`);
+
+            return `
+                <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border ${rowClass}">
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span class="w-4 h-4 rounded border text-[9.5px] font-black flex items-center justify-center shrink-0 tabular-nums ${rankClass}">${idx + 1}</span>
+                        <span title="${escapeHtml(row.name)}" class="text-[11px] font-extrabold text-slate-100 truncate">${escapeHtml(row.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${statPills.join('')}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function copyMatchSessionStats() {
+        if (!matchSessionHistory.length) {
+            showToast('لا توجد نتائج للنسخ', '⚠️', 1500);
+            return;
+        }
+        const standings = computeMatchSessionStandings();
+        const medals = ['🥇', '🥈', '🥉'];
+        const lines = [`🏆 *جدول انتصارات الجلسة (${formatMatchCountLabel(matchSessionHistory.length)})*`, ''];
+        standings.forEach((row, idx) => {
+            const prefix = (idx < 3 && row.wins > 0) ? medals[idx] : `${idx + 1}.`;
+            const parts = [`${row.wins} فوز`];
+            if (row.draws > 0) parts.push(`${row.draws} تعادل`);
+            if (row.losses > 0) parts.push(`${row.losses} خسارة`);
+            lines.push(`${prefix} *${row.name}* — ${parts.join(' • ')} (أهداف ${row.gf}:${row.ga})`);
+        });
+        if (await copyTextSilently(lines.join('\n'))) {
+            showToast('تم نسخ جدول الانتصارات', 'copy', 1600);
+        } else {
+            showToast('تعذر النسخ', 'warn', 1700);
+        }
+    }
+
+    function clearMatchSessionStats() {
+        if (!matchSessionHistory.length) return;
+        showConfirm('هل تريد مسح جدول انتصارات الجلسة الحالية؟', () => {
+            matchSessionHistory = [];
+            lastRecordedMatchId = null;
+            saveMatchSessionStats();
+            renderMatchSessionStatsUI();
+            showToast('تم مسح جدول الانتصارات', 'trash', 1600);
+        }, 'warn', 'مسح إحصائية الجلسة');
+    }
+
     function handleMatchGoalVictory(side) {
         const wasRunning = timerRunning;
         if (timerRunning) {
@@ -7473,6 +7910,7 @@
         matchEnded = true;
         matchEndReason = 'goals';
         matchWinnerSide = side;
+        recordCurrentMatchInSessionStats();
 
         updateMatchTimerUI(true);
         updateScoreboardUI();
@@ -7501,6 +7939,7 @@
         } else {
             matchWinnerSide = 'draw';
         }
+        recordCurrentMatchInSessionStats();
 
         updateMatchTimerUI(true);
         updateScoreboardUI();
@@ -7523,6 +7962,7 @@
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        lastRecordedMatchId = null;
         timerWasRunningBeforeGoalEnd = false;
         timerRemainingSec = timerDurationSec;
         timerHasStarted = true;
@@ -7552,6 +7992,7 @@
         updatePowerSaverAutoUI();
         updateMatchTimerUI(true);
         updateScoreboardUI();
+        renderMatchSessionStatsUI();
         const modal = document.getElementById('matchTimerModal');
         modal?.classList.remove('hidden');
         modal?.classList.add('flex');
@@ -7628,7 +8069,7 @@
 
     // Reset everything inside Match Manager (with quick confirm protection if match/scores active)
     function resetAllMatchManager() {
-        const hasActiveMatchState = timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || Boolean(matchWinnerSide);
+        const hasActiveMatchState = timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || Boolean(matchWinnerSide) || matchSessionHistory.length > 0;
         if (hasActiveMatchState) {
             showConfirm('هل تريد تصفير التايمر والنتيجة وكافة بيانات الماتش؟', performResetAllMatchManager, 'warn', 'تصفير إدارة الماتش');
             return;
@@ -7673,6 +8114,9 @@
         scoreTeamBManual = false;
         matchTeamInputs = ['', '', ''];
         matchWaitingQueue = [];
+        matchSessionHistory = [];
+        lastRecordedMatchId = null;
+        saveMatchSessionStats();
         syncMatchCaptainNames();
 
         const btnToss = document.getElementById('btnRunTeamToss');
@@ -7682,6 +8126,7 @@
         updateTargetGoalsUI();
         updateScoreboardUI();
         updateMatchTimerUI(true);
+        renderMatchSessionStatsUI();
         showToast('تم تصفير إدارة الماتش', 'trash', 1700);
     }
 
@@ -7903,6 +8348,7 @@
         matchEnded = false;
         matchEndReason = null;
         matchWinnerSide = null;
+        lastRecordedMatchId = null;
         if (shouldResetScores) {
             matchScoreA = 0;
             matchScoreB = 0;
@@ -8089,11 +8535,71 @@
         });
     });
 
+    // =========================================================
+    // PWA Offline Support (Service Worker for GitHub Pages)
+    // =========================================================
+    const SW_READY_STORAGE_KEY = 'qasem_w_el3ab_sw_ready_v1';
+    let wasOfflineInSession = !navigator.onLine;
+
+    function registerOfflineServiceWorker() {
+        window.addEventListener('offline', () => {
+            wasOfflineInSession = true;
+            showToast('أنت بدون إنترنت • التطبيق يعمل أوفلاين', 'info', 2200);
+        });
+        window.addEventListener('online', () => {
+            if (wasOfflineInSession) {
+                wasOfflineInSession = false;
+                showToast('عاد الاتصال بالإنترنت', 'success', 1600);
+            }
+        });
+
+        if (!('serviceWorker' in navigator)) return;
+        const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        if (window.location.protocol !== 'https:' && !isLocalhost) return;
+
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' })
+                .then((registration) => {
+                    const markOfflineReady = () => {
+                        try {
+                            if (localStorage.getItem(SW_READY_STORAGE_KEY) !== '1') {
+                                localStorage.setItem(SW_READY_STORAGE_KEY, '1');
+                                showToast('التطبيق جاهز للعمل بدون إنترنت', 'success', 2200);
+                            }
+                        } catch (err) {}
+                    };
+
+                    if (registration.active && !navigator.serviceWorker.controller) {
+                        markOfflineReady();
+                    }
+
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+                        if (!newWorker) return;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed') {
+                                if (navigator.serviceWorker.controller) {
+                                    showToast('تم تحميل تحديث جديد للتطبيق', 'refresh', 2400);
+                                } else {
+                                    markOfflineReady();
+                                }
+                            }
+                        });
+                    });
+                })
+                .catch((err) => {
+                    console.warn('Service Worker registration skipped:', err);
+                });
+        });
+    }
+
     function initApp() {
         loadSavedSquadFromStorage();
         loadMatchRulesFromStorage();
         loadPowerSaverPref();
-        setTeamCount(teamCount);
+        loadMatchSessionStatsFromSession();
+        restoreSessionRosterIfPresent();
+        setTeamCount(teamCount, true);
         setMultiDrawCount(multiDrawCount);
         updateTabStyles();
         updateRoleButtons();
@@ -8105,10 +8611,13 @@
         updateTargetGoalsUI();
         updateScoreboardUI();
         updateMatchTimerUI(true);
+        renderMatchSessionStatsUI();
 
-        ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2'].forEach(id => {
+        ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchSessionStatsList'].forEach(id => {
             attachScrollIsolation(document.getElementById(id));
         });
+
+        registerOfflineServiceWorker();
     }
 
     initApp();
