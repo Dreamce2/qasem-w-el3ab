@@ -696,7 +696,7 @@
                 </div>
 
                 <!-- Active Constraints List -->
-                <div id="constraintsList" class="scroll-isolated hidden grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pt-0.5 pr-0.5"></div>
+                <div id="constraintsList" class="scroll-isolated hidden grid-cols-2 grid-flow-row-dense gap-1.5 max-h-44 overflow-y-auto pt-0.5 pr-0.5"></div>
             </div>
         </section>
 
@@ -3895,6 +3895,9 @@
             const pl2 = players.find(p => p.id === c.p2);
             if (!pl1 || !pl2) return '';
             const isLink = c.type === 'link';
+            const combinedLen = pl1.name.length + pl2.name.length;
+            const maxSingleLen = Math.max(pl1.name.length, pl2.name.length);
+            const initFullWidth = combinedLen > 19 || maxSingleLen > 11;
             const cardStyle = isLink
                 ? 'bg-[#0d1726] border-[#1c6b57]/55 border-r-2 border-r-[#10b981]'
                 : 'bg-[#0d1726] border-[#882d46]/55 border-r-2 border-r-[#f43f5e]';
@@ -3902,11 +3905,11 @@
                 ? 'bg-[#0d352d] text-[#a7f3d0]'
                 : 'bg-[#3b1523] text-[#fecdd3]';
             return `
-            <div title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg border min-w-0 ${cardStyle}">
-                <div class="flex items-center gap-1 min-w-0 flex-1">
-                    <span class="text-[9.5px] font-bold text-slate-200 truncate min-w-0">${escapeHtml(pl1.name)}</span>
-                    <span class="badge-stable px-1 py-px rounded text-[8px] font-black leading-none shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
-                    <span class="text-[9.5px] font-bold text-slate-200 truncate min-w-0">${escapeHtml(pl2.name)}</span>
+            <div data-constraint-card="1" title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="${initFullWidth ? 'col-span-2' : 'col-span-1'} flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border min-w-0 ${cardStyle}">
+                <div data-constraint-inner="1" class="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
+                    <span data-constraint-name="1" class="text-[10px] font-bold text-slate-200 whitespace-nowrap leading-tight">${escapeHtml(pl1.name)}</span>
+                    <span class="badge-stable px-1 py-px rounded text-[8.5px] font-black leading-none shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
+                    <span data-constraint-name="1" class="text-[10px] font-bold text-slate-200 whitespace-nowrap leading-tight">${escapeHtml(pl2.name)}</span>
                 </div>
                 <button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-4 h-4 rounded text-slate-400 active:text-white flex items-center justify-center shrink-0 active:scale-90">
                     <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -3914,6 +3917,49 @@
             </div>
             `;
         }).join('');
+
+        requestAnimationFrame(fitConstraintCards);
+    }
+
+    // Automatically fit constraint names: keep short pairs 2-per-row and promote long pairs to full width so no name is clipped
+    function fitConstraintCards() {
+        const list = document.getElementById('constraintsList');
+        if (!list || list.offsetParent === null) return;
+        const cards = list.querySelectorAll('[data-constraint-card="1"]');
+        cards.forEach((card) => {
+            const inner = card.querySelector('[data-constraint-inner="1"]');
+            const names = card.querySelectorAll('[data-constraint-name="1"]');
+            if (!inner || !names.length) return;
+
+            card.classList.remove('col-span-2');
+            card.classList.add('col-span-1');
+            names.forEach(n => {
+                n.style.fontSize = '10px';
+                n.classList.remove('truncate', 'min-w-0');
+            });
+
+            const availHalf = inner.clientWidth;
+            if (availHalf <= 0) return;
+
+            if (inner.scrollWidth > availHalf + 1) {
+                names.forEach(n => { n.style.fontSize = '9px'; });
+            }
+            if (inner.scrollWidth > availHalf + 1) {
+                card.classList.remove('col-span-1');
+                card.classList.add('col-span-2');
+                names.forEach(n => { n.style.fontSize = '10px'; });
+
+                const availFull = inner.clientWidth;
+                if (availFull > 0 && inner.scrollWidth > availFull + 1) {
+                    const ratio = availFull / inner.scrollWidth;
+                    const fitted = Math.max(8, Number((10 * ratio - 0.15).toFixed(1)));
+                    names.forEach(n => { n.style.fontSize = `${fitted}px`; });
+                    if (inner.scrollWidth > availFull + 1) {
+                        names.forEach(n => { n.classList.add('truncate', 'min-w-0'); });
+                    }
+                }
+            }
+        });
     }
 
     function canGenerateTeams() {
@@ -3956,6 +4002,9 @@
         if (rulesHeader) {
             rulesHeader.classList.toggle('rounded-[13px]', !isRulesVisible);
             rulesHeader.classList.toggle('rounded-t-[13px]', isRulesVisible);
+        }
+        if (isRulesVisible) {
+            requestAnimationFrame(fitConstraintCards);
         }
     }
 
@@ -4201,24 +4250,127 @@
         return constraints.map(c => ({ id: c.id, type: c.type, p1: c.p1, p2: c.p2 }));
     }
 
+    // Realistic 5-a-side football weights for the 3 skill tiers (Outfield vs Goalkeeper separated)
+    // Outfield: عادي (1.0) | لعيب (2.2) | جامد (3.8)
+    // Goalkeeper: عادي (1.0) | لعيب (1.75) | جامد (2.6)
+    const OUTFIELD_SKILL_WEIGHTS = { 1: 1.0, 2: 2.2, 3: 3.8 };
+    const GK_SKILL_WEIGHTS = { 1: 1.0, 2: 1.75, 3: 2.6 };
+    const GK_MISSING_COMPENSATION = 1.15;
+    const SHORT_HANDED_COMPENSATION = 1.15;
+
+    function getPlayerEffectiveWeight(p) {
+        const lvl = normalizeSkillLevel(p?.skill);
+        return p?.isGk ? GK_SKILL_WEIGHTS[lvl] : OUTFIELD_SKILL_WEIGHTS[lvl];
+    }
+
+    // Evaluate true balance of any generated division (used for discreet in-app balance badge only — never exported)
+    function evaluateDrawBalanceSummary(teams) {
+        if (!Array.isArray(teams) || teams.length < 2) {
+            return { pct: 100, label: 'متعادل', tone: 'emerald', teamStats: [] };
+        }
+        const nTeams = teams.length;
+        const flat = teams.flat();
+        const totalPlayers = flat.length;
+        const totalGks = flat.filter(p => p.isGk).length;
+        const minSize = Math.floor(totalPlayers / nTeams);
+        const remainder = totalPlayers % nTeams;
+        const largerCount = remainder;
+        const smallerCount = remainder > 0 ? (nTeams - remainder) : 0;
+        const usePerPlayerRate = remainder > 0 && (
+            minSize >= 5 || (minSize >= 4 && largerCount < smallerCount)
+        );
+        const useShortHanded = remainder > 0 && !usePerPlayerRate;
+        const hasPartialGks = totalGks > 0 && totalGks < nTeams;
+        const noGkCount = hasPartialGks ? (nTeams - totalGks) : 0;
+
+        const totalPower = flat.reduce((s, p) => s + getPlayerEffectiveWeight(p), 0);
+        const avgPower = totalPower / nTeams;
+        const avgRate = totalPower / Math.max(1, totalPlayers);
+        const avgSize = totalPlayers / nTeams;
+
+        const teamStats = teams.map((team, idx) => {
+            const size = team.length;
+            const gkCount = team.filter(p => p.isGk).length;
+            const outGamed = team.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
+            const outLa3eeb = team.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 2).length;
+            const power = team.reduce((s, p) => s + getPlayerEffectiveWeight(p), 0);
+
+            let target = avgPower;
+            if (usePerPlayerRate) {
+                target = size * avgRate;
+            } else if (useShortHanded) {
+                target += size === minSize
+                    ? SHORT_HANDED_COMPENSATION * (largerCount / nTeams)
+                    : -SHORT_HANDED_COMPENSATION * (smallerCount / nTeams);
+            }
+            if (hasPartialGks) {
+                target += gkCount === 0
+                    ? GK_MISSING_COMPENSATION * (totalGks / nTeams)
+                    : -GK_MISSING_COMPENSATION * (noGkCount / nTeams);
+            }
+
+            const rawResidual = power - target;
+            const effectiveResidual = usePerPlayerRate
+                ? (rawResidual / Math.max(1, size)) * avgSize
+                : rawResidual;
+
+            return {
+                idx,
+                name: teamNames[idx] || `الفريق ${idx + 1}`,
+                power,
+                size,
+                gkCount,
+                outGamed,
+                outLa3eeb,
+                effectiveResidual
+            };
+        });
+
+        const residuals = teamStats.map(t => t.effectiveResidual);
+        const spread = Math.max(...residuals) - Math.min(...residuals);
+        const outGamedCounts = teamStats.map(t => t.outGamed);
+        const outGamedSpread = Math.max(...outGamedCounts) - Math.min(...outGamedCounts);
+        const denom = Math.max(4.5, avgPower);
+        const penalty = (spread / denom) * 95 + Math.max(0, outGamedSpread - 1) * 8;
+        const pct = Math.max(55, Math.min(100, Math.round(100 - penalty)));
+
+        let label = 'متعادل جداً';
+        let tone = 'emerald';
+        if (pct < 82) {
+            label = 'فرق ملحوظ';
+            tone = 'amber';
+        } else if (pct < 92) {
+            label = 'متقارب';
+            tone = 'sky';
+        }
+        return { pct, label, tone, teamStats };
+    }
+
+    function toggleDrawBalanceDetails(drawIdx) {
+        const panel = document.getElementById(`drawBalanceDetails-${drawIdx}`);
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+    }
+
     // Ultra-strict, fast & fair team-generation solver:
     // Priority hierarchy:
     // 1) Hard constraints (Captains, Avoids, Links, Goalkeepers, Team Sizes)
-    // 2) True team strength balance (smartly adapts to even, short-handed 5-5-4, sub-bench 6-5-5, and partial GKs)
-    // 3) Even distribution of top-tier "جامد" players (prevents stacking stars)
-    // 4) Fine tie-breaking for "لعيب" and "عادي" counts (never overrides total strength balance)
+    // 2) Outfield Star ("جامد") evenness (GK skill never steals an outfield star slot)
+    // 3) True total team strength balance (realistic 3-tier outfield weights + independent GK strength + uneven/partial-GK compensation)
+    // 4) Outfield strength balance + smooth "لعيب" and "عادي" distribution
     function computeBalancedTeams(usedSignatures = null, options = {}) {
         const { strictnessBoost = 0, pairHistory = null } = options;
         const solverStartMs = performance.now();
-        const searchBudgetMs = 65 + Math.min(45, strictnessBoost * 12);
+        const searchBudgetMs = 70 + Math.min(45, strictnessBoost * 12);
 
         const avoids = constraints.filter(c => c.type === 'avoid');
         const totalPlayers = players.length;
         const totalGks = players.filter(p => p.isGk).length;
-        const totalGamed = players.filter(p => normalizeSkillLevel(p.skill) === 3).length;
-        const totalLa3eeb = players.filter(p => normalizeSkillLevel(p.skill) === 2).length;
-        const totalNormal = players.filter(p => normalizeSkillLevel(p.skill) === 1).length;
-        const totalSkill = players.reduce((s, p) => s + normalizeSkillLevel(p.skill), 0);
+        const totalOutGamed = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
+        const totalOutLa3eeb = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 2).length;
+        const totalOutNormal = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 1).length;
+        const totalPower = players.reduce((s, p) => s + getPlayerEffectiveWeight(p), 0);
+        const totalOutfieldPower = players.reduce((s, p) => s + (p.isGk ? 0 : getPlayerEffectiveWeight(p)), 0);
 
         const minTeamSize = Math.floor(totalPlayers / teamCount);
         const maxTeamSize = Math.ceil(totalPlayers / teamCount);
@@ -4227,53 +4379,52 @@
         const smallerTeamsCount = remainder > 0 ? (teamCount - remainder) : 0;
 
         // Uneven count intelligence:
-        // - Sub-bench mode (e.g., 6-5-5 or 6-5 or 5-4-4): every team fields a full squad and larger teams have a sub -> balance per-player average.
-        // - Short-handed mode (e.g., 5-5-4 or 5-4): smaller team plays 1 player down -> match total strength + gentle bonus for the short-handed team.
+        // - Sub-bench mode (e.g., 6-5-5 or 6-5 or 5-4-4): every team fields a full squad -> balance per-player effective rate.
+        // - Short-handed mode (e.g., 5-5-4 or 5-4): smaller team plays 1 player down -> compensate with stronger squad.
         const usePerPlayerRateMode = remainder > 0 && (
             minTeamSize >= 5 || (minTeamSize >= 4 && largerTeamsCount < smallerTeamsCount)
         );
         const useShortHandedMode = remainder > 0 && !usePerPlayerRateMode;
 
         // Partial goalkeeper compensation (e.g., 2 GKs for 3 teams):
-        // Teams without a specialist GK get a gentle zero-sum outfield strength nudge when options tie or an extra skill point exists.
+        // Teams without a specialist GK receive stronger outfield quality to balance overall match strength.
         const hasPartialGks = totalGks > 0 && totalGks < teamCount;
         const noGkTeamsCount = hasPartialGks ? (teamCount - totalGks) : 0;
-        const GK_COMPENSATION_SPAN = 0.45;
-        const SHORT_HANDED_SPAN = 0.48;
 
         const minGkPerTeam = Math.floor(totalGks / teamCount);
         const maxGkPerTeam = Math.ceil(totalGks / teamCount);
-        const minGamedPerTeam = Math.floor(totalGamed / teamCount);
-        const maxGamedPerTeam = Math.ceil(totalGamed / teamCount);
-        const minLa3eebPerTeam = Math.floor(totalLa3eeb / teamCount);
-        const maxLa3eebPerTeam = Math.ceil(totalLa3eeb / teamCount);
-        const minNormalPerTeam = Math.floor(totalNormal / teamCount);
-        const maxNormalPerTeam = Math.ceil(totalNormal / teamCount);
+        const minOutGamedPerTeam = Math.floor(totalOutGamed / teamCount);
+        const maxOutGamedPerTeam = Math.ceil(totalOutGamed / teamCount);
+        const minOutLa3eebPerTeam = Math.floor(totalOutLa3eeb / teamCount);
+        const maxOutLa3eebPerTeam = Math.ceil(totalOutLa3eeb / teamCount);
+        const minOutNormalPerTeam = Math.floor(totalOutNormal / teamCount);
+        const maxOutNormalPerTeam = Math.ceil(totalOutNormal / teamCount);
 
         const avgTeamSize = totalPlayers / teamCount;
-        const avgSkillPerTeam = totalSkill / teamCount;
-        const avgSkillPerPlayer = totalSkill / Math.max(1, totalPlayers);
-        const avgGamed = totalGamed / teamCount;
-        const avgLa3eeb = totalLa3eeb / teamCount;
+        const avgPowerPerTeam = totalPower / teamCount;
+        const avgPowerPerPlayer = totalPower / Math.max(1, totalPlayers);
+        const avgOutfieldPower = totalOutfieldPower / teamCount;
+        const avgOutGamed = totalOutGamed / teamCount;
+        const avgOutLa3eeb = totalOutLa3eeb / teamCount;
 
-        // Compute ideal zero-sum target skill for a team given its size and GK status
-        function getTeamTargetSkill(size, gkCount) {
-            let target = avgSkillPerTeam;
+        // Compute ideal zero-sum target total strength for a team given its size and GK status
+        function getTeamTargetPower(size, gkCount) {
+            let target = avgPowerPerTeam;
             if (usePerPlayerRateMode) {
-                target = size * avgSkillPerPlayer;
+                target = size * avgPowerPerPlayer;
             } else if (useShortHandedMode) {
                 if (size === minTeamSize) {
-                    target += SHORT_HANDED_SPAN * (largerTeamsCount / teamCount);
+                    target += SHORT_HANDED_COMPENSATION * (largerTeamsCount / teamCount);
                 } else {
-                    target -= SHORT_HANDED_SPAN * (smallerTeamsCount / teamCount);
+                    target -= SHORT_HANDED_COMPENSATION * (smallerTeamsCount / teamCount);
                 }
             }
 
             if (hasPartialGks) {
                 if (gkCount === 0) {
-                    target += GK_COMPENSATION_SPAN * (totalGks / teamCount);
+                    target += GK_MISSING_COMPENSATION * (totalGks / teamCount);
                 } else {
-                    target -= GK_COMPENSATION_SPAN * (noGkTeamsCount / teamCount);
+                    target -= GK_MISSING_COMPENSATION * (noGkTeamsCount / teamCount);
                 }
             }
             return target;
@@ -4312,10 +4463,11 @@
                 externalAvoids,
                 capCount: groupPlayers.filter(x => x.isCap).length,
                 gkCount: groupPlayers.filter(x => x.isGk).length,
-                gamedCount: groupPlayers.filter(x => normalizeSkillLevel(x.skill) === 3).length,
-                la3eebCount: groupPlayers.filter(x => normalizeSkillLevel(x.skill) === 2).length,
-                normalCount: groupPlayers.filter(x => normalizeSkillLevel(x.skill) === 1).length,
-                skillSum: groupPlayers.reduce((s, x) => s + normalizeSkillLevel(x.skill), 0),
+                outGamedCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 3).length,
+                outLa3eebCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 2).length,
+                outNormalCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 1).length,
+                powerSum: groupPlayers.reduce((s, x) => s + getPlayerEffectiveWeight(x), 0),
+                outfieldPowerSum: groupPlayers.reduce((s, x) => s + (x.isGk ? 0 : getPlayerEffectiveWeight(x)), 0),
                 size: groupPlayers.length,
                 avoidDegree: externalAvoids.size
             });
@@ -4329,20 +4481,24 @@
 
             let minSize = Infinity, maxSize = -Infinity;
             let minGk = Infinity, maxGk = -Infinity;
-            let minGamed = Infinity, maxGamed = -Infinity;
-            let minLa3eeb = Infinity, maxLa3eeb = -Infinity;
-            let minNormal = Infinity, maxNormal = -Infinity;
+            let minOutGamed = Infinity, maxOutGamed = -Infinity;
+            let minOutLa3eeb = Infinity, maxOutLa3eeb = -Infinity;
+            let minOutNormal = Infinity, maxOutNormal = -Infinity;
             let minResidual = Infinity, maxResidual = -Infinity;
+            let minOutPower = Infinity, maxOutPower = -Infinity;
             let residualVariance = 0;
-            let gamedVariance = 0;
-            let la3eebVariance = 0;
+            let outfieldVariance = 0;
+            let outGamedVariance = 0;
+            let outLa3eebVariance = 0;
             let rateVariance = 0;
 
             const teamIdSets = avoids.length > 0 ? new Array(teamCount) : null;
 
             for (let tIdx = 0; tIdx < teamCount; tIdx++) {
                 const units = unitTeams[tIdx];
-                let size = 0, capCount = 0, gkCount = 0, gamedCount = 0, la3eebCount = 0, normalCount = 0, skillSum = 0;
+                let size = 0, capCount = 0, gkCount = 0;
+                let outGamedCount = 0, outLa3eebCount = 0, outNormalCount = 0;
+                let powerSum = 0, outfieldPowerSum = 0;
                 const ids = teamIdSets ? new Set() : null;
 
                 for (let uIdx = 0; uIdx < units.length; uIdx++) {
@@ -4350,10 +4506,11 @@
                     size += u.size;
                     capCount += u.capCount;
                     gkCount += u.gkCount;
-                    gamedCount += u.gamedCount;
-                    la3eebCount += u.la3eebCount;
-                    normalCount += u.normalCount;
-                    skillSum += u.skillSum;
+                    outGamedCount += u.outGamedCount;
+                    outLa3eebCount += u.outLa3eebCount;
+                    outNormalCount += u.outNormalCount;
+                    powerSum += u.powerSum;
+                    outfieldPowerSum += u.outfieldPowerSum;
                     if (ids) {
                         for (const id of u.ids) ids.add(id);
                     }
@@ -4381,28 +4538,28 @@
                     fairnessScore += 10000000 * (minTeamSize - size);
                 }
 
-                // Tier 3: Top-tier "جامد" bounds (prevents star stacking without overriding total strength balance)
-                if (gamedCount > maxGamedPerTeam) {
-                    fairnessScore += 180000 * (gamedCount - maxGamedPerTeam);
-                } else if (gamedCount < minGamedPerTeam) {
-                    fairnessScore += 180000 * (minGamedPerTeam - gamedCount);
+                // Tier 2: Outfield star ("جامد") evenness — a star GK never steals an outfield star
+                if (outGamedCount > maxOutGamedPerTeam) {
+                    fairnessScore += 750000 * (outGamedCount - maxOutGamedPerTeam);
+                } else if (outGamedCount < minOutGamedPerTeam) {
+                    fairnessScore += 750000 * (minOutGamedPerTeam - outGamedCount);
                 }
 
-                // Tier 4: Gentle tie-breaker for "لعيب" and "عادي" counts (never breaks strength equality)
-                if (la3eebCount > maxLa3eebPerTeam) {
-                    fairnessScore += 12000 * (la3eebCount - maxLa3eebPerTeam);
-                } else if (la3eebCount < minLa3eebPerTeam) {
-                    fairnessScore += 12000 * (minLa3eebPerTeam - la3eebCount);
+                // Tier 4: Gentle tie-breaker for outfield "لعيب" and "عادي" counts (never breaks total strength equality)
+                if (outLa3eebCount > maxOutLa3eebPerTeam) {
+                    fairnessScore += 10000 * (outLa3eebCount - maxOutLa3eebPerTeam);
+                } else if (outLa3eebCount < minOutLa3eebPerTeam) {
+                    fairnessScore += 10000 * (minOutLa3eebPerTeam - outLa3eebCount);
                 }
-                if (normalCount > maxNormalPerTeam) {
-                    fairnessScore += 8000 * (normalCount - maxNormalPerTeam);
-                } else if (normalCount < minNormalPerTeam) {
-                    fairnessScore += 8000 * (minNormalPerTeam - normalCount);
+                if (outNormalCount > maxOutNormalPerTeam) {
+                    fairnessScore += 6000 * (outNormalCount - maxOutNormalPerTeam);
+                } else if (outNormalCount < minOutNormalPerTeam) {
+                    fairnessScore += 6000 * (minOutNormalPerTeam - outNormalCount);
                 }
 
-                // Tier 2: Effective team strength residual against smart target
-                const targetSkill = getTeamTargetSkill(size, gkCount);
-                const rawResidual = skillSum - targetSkill;
+                // Tier 3: True effective team power (Outfield + GK) against smart target
+                const targetPower = getTeamTargetPower(size, gkCount);
+                const rawResidual = powerSum - targetPower;
                 const effectiveResidual = usePerPlayerRateMode
                     ? (rawResidual / Math.max(1, size)) * avgTeamSize
                     : rawResidual;
@@ -4411,21 +4568,25 @@
                 if (size > maxSize) maxSize = size;
                 if (gkCount < minGk) minGk = gkCount;
                 if (gkCount > maxGk) maxGk = gkCount;
-                if (gamedCount < minGamed) minGamed = gamedCount;
-                if (gamedCount > maxGamed) maxGamed = gamedCount;
-                if (la3eebCount < minLa3eeb) minLa3eeb = la3eebCount;
-                if (la3eebCount > maxLa3eeb) maxLa3eeb = la3eebCount;
-                if (normalCount < minNormal) minNormal = normalCount;
-                if (normalCount > maxNormal) maxNormal = normalCount;
+                if (outGamedCount < minOutGamed) minOutGamed = outGamedCount;
+                if (outGamedCount > maxOutGamed) maxOutGamed = outGamedCount;
+                if (outLa3eebCount < minOutLa3eeb) minOutLa3eeb = outLa3eebCount;
+                if (outLa3eebCount > maxOutLa3eeb) maxOutLa3eeb = outLa3eebCount;
+                if (outNormalCount < minOutNormal) minOutNormal = outNormalCount;
+                if (outNormalCount > maxOutNormal) maxOutNormal = outNormalCount;
                 if (effectiveResidual < minResidual) minResidual = effectiveResidual;
                 if (effectiveResidual > maxResidual) maxResidual = effectiveResidual;
+                if (outfieldPowerSum < minOutPower) minOutPower = outfieldPowerSum;
+                if (outfieldPowerSum > maxOutPower) maxOutPower = outfieldPowerSum;
 
                 residualVariance += effectiveResidual * effectiveResidual;
-                const gDiff = gamedCount - avgGamed;
-                gamedVariance += gDiff * gDiff;
-                const lDiff = la3eebCount - avgLa3eeb;
-                la3eebVariance += lDiff * lDiff;
-                const rateDiff = (skillSum / Math.max(1, size)) - avgSkillPerPlayer;
+                const outDiff = outfieldPowerSum - avgOutfieldPower;
+                outfieldVariance += outDiff * outDiff;
+                const gDiff = outGamedCount - avgOutGamed;
+                outGamedVariance += gDiff * gDiff;
+                const lDiff = outLa3eebCount - avgOutLa3eeb;
+                outLa3eebVariance += lDiff * lDiff;
+                const rateDiff = (powerSum / Math.max(1, size)) - avgPowerPerPlayer;
                 rateVariance += rateDiff * rateDiff;
             }
 
@@ -4445,27 +4606,31 @@
 
             const sizeSpread = maxSize - minSize;
             const gkSpread = maxGk - minGk;
-            const gamedSpread = maxGamed - minGamed;
-            const la3eebSpread = maxLa3eeb - minLa3eeb;
-            const normalSpread = maxNormal - minNormal;
+            const outGamedSpread = maxOutGamed - minOutGamed;
+            const outLa3eebSpread = maxOutLa3eeb - minOutLa3eeb;
+            const outNormalSpread = maxOutNormal - minOutNormal;
             const residualSpread = maxResidual - minResidual;
+            const outPowerSpread = maxOutPower - minOutPower;
 
             // Tier 1 spread reinforcement
             fairnessScore += gkSpread * 1000000;
             fairnessScore += sizeSpread * 500000;
 
-            // Tier 2: Primary strength balance (strictly highest soft priority)
-            fairnessScore += residualSpread * 400000;
-            fairnessScore += residualVariance * 120000;
+            // Tier 2: Outfield "جامد" spread & variance
+            fairnessScore += Math.max(0, outGamedSpread - 1) * 450000;
+            fairnessScore += outGamedSpread * 35000;
+            fairnessScore += outGamedVariance * 18000;
 
-            // Tier 3: Top-tier "جامد" spread & variance
-            fairnessScore += gamedSpread * 60000;
-            fairnessScore += gamedVariance * 25000;
+            // Tier 3: Primary total strength balance (Outfield + GK combined)
+            fairnessScore += residualSpread * 360000;
+            fairnessScore += residualVariance * 140000;
 
-            // Tier 4: Secondary tie-breakers ("لعيب", "عادي", per-player rate smoothness)
-            fairnessScore += la3eebSpread * 4000;
-            fairnessScore += normalSpread * 3000;
-            fairnessScore += la3eebVariance * 2000;
+            // Tier 4: Outfield balance smoothness & secondary tie-breakers
+            fairnessScore += outPowerSpread * 16000;
+            fairnessScore += outfieldVariance * 6000;
+            fairnessScore += outLa3eebSpread * 3500;
+            fairnessScore += outNormalSpread * 2500;
+            fairnessScore += outLa3eebVariance * 1800;
             fairnessScore += rateVariance * 5000;
 
             const teamSigs = [];
@@ -4502,7 +4667,7 @@
 
         function polishSolution(unitTeams, currentEval, deadlineMs) {
             let bestE = currentEval;
-            const maxPasses = 32 + Math.min(20, strictnessBoost * 6);
+            const maxPasses = 34 + Math.min(20, strictnessBoost * 6);
 
             const isBetter = (cand, curr) => {
                 if (cand.fairnessScore + 1e-6 < curr.fairnessScore) return true;
@@ -4691,7 +4856,7 @@
             return bestE;
         }
 
-        // Phase 1: Multi-start constrained greedy generation aligned with the new fairness hierarchy
+        // Phase 1: Multi-start constrained greedy generation aligned with Outfield/GK separated fairness
         const totalAttempts = Math.min(1800, 750 + strictnessBoost * 250);
         const topCandidates = [];
         const seenCandidateSigs = new Set();
@@ -4709,10 +4874,10 @@
                 size: 0,
                 capCount: 0,
                 gkCount: 0,
-                gamedCount: 0,
-                la3eebCount: 0,
-                normalCount: 0,
-                skillSum: 0
+                outGamedCount: 0,
+                outLa3eebCount: 0,
+                outNormalCount: 0,
+                powerSum: 0
             }));
 
             const orderedUnits = shuffle(baseUnits).sort((a, b) => {
@@ -4721,9 +4886,9 @@
                 if (b.size !== a.size) return b.size - a.size;
                 if (b.avoidDegree !== a.avoidDegree) return b.avoidDegree - a.avoidDegree;
                 if (exploratoryMode) return 0;
-                if (b.gamedCount !== a.gamedCount) return b.gamedCount - a.gamedCount;
-                if (b.la3eebCount !== a.la3eebCount) return b.la3eebCount - a.la3eebCount;
-                return b.skillSum - a.skillSum;
+                if (b.outGamedCount !== a.outGamedCount) return b.outGamedCount - a.outGamedCount;
+                if (b.outLa3eebCount !== a.outLa3eebCount) return b.outLa3eebCount - a.outLa3eebCount;
+                return b.powerSum - a.powerSum;
             });
 
             for (const unit of orderedUnits) {
@@ -4753,28 +4918,28 @@
                     if (newSize > maxTeamSize) cost += 10000000 * (newSize - maxTeamSize);
                     cost += t.size * 4200;
 
-                    // Tier 2: Projected strength balance (with partial GK compensation)
-                    const projectedSkill = t.skillSum + unit.skillSum;
+                    // Tier 2: Outfield "جامد" distribution
+                    const newOutGamed = t.outGamedCount + unit.outGamedCount;
+                    if (newOutGamed > maxOutGamedPerTeam) cost += 750000 * (newOutGamed - maxOutGamedPerTeam);
+                    cost += newOutGamed * 2400;
+
+                    // Tier 3: Projected effective team power (with partial GK compensation)
+                    const projectedPower = t.powerSum + unit.powerSum;
                     const projectedGk = t.gkCount + unit.gkCount;
-                    const gkBias = hasPartialGks ? (projectedGk === 0 ? -0.35 : 0.20) : 0;
+                    const gkBias = hasPartialGks ? (projectedGk === 0 ? -0.9 : 0.45) : 0;
                     if (usePerPlayerRateMode) {
-                        cost += ((projectedSkill / Math.max(1, newSize)) + (gkBias / Math.max(1, newSize))) * 9000;
+                        cost += ((projectedPower / Math.max(1, newSize)) + (gkBias / Math.max(1, newSize))) * 9000;
                     } else {
-                        cost += (projectedSkill + gkBias) * 3200;
+                        cost += (projectedPower + gkBias) * 3200;
                     }
 
-                    // Tier 3: "جامد" distribution
-                    const newGamed = t.gamedCount + unit.gamedCount;
-                    if (newGamed > maxGamedPerTeam) cost += 180000 * (newGamed - maxGamedPerTeam);
-                    cost += newGamed * 1800;
+                    // Tier 4: Gentle outfield "لعيب" and "عادي" tie-breaker
+                    const newOutLa3eeb = t.outLa3eebCount + unit.outLa3eebCount;
+                    if (newOutLa3eeb > maxOutLa3eebPerTeam) cost += 10000 * (newOutLa3eeb - maxOutLa3eebPerTeam);
+                    cost += newOutLa3eeb * 350;
 
-                    // Tier 4: Gentle "لعيب" and "عادي" tie-breaker
-                    const newLa3eeb = t.la3eebCount + unit.la3eebCount;
-                    if (newLa3eeb > maxLa3eebPerTeam) cost += 12000 * (newLa3eeb - maxLa3eebPerTeam);
-                    cost += newLa3eeb * 350;
-
-                    const newNormal = t.normalCount + unit.normalCount;
-                    if (newNormal > maxNormalPerTeam) cost += 8000 * (newNormal - maxNormalPerTeam);
+                    const newOutNormal = t.outNormalCount + unit.outNormalCount;
+                    if (newOutNormal > maxOutNormalPerTeam) cost += 6000 * (newOutNormal - maxOutNormalPerTeam);
 
                     // Active freshness nudge against repeating recent teammates
                     if (pairHistory && pairHistory.size > 0 && t.ids.size > 0) {
@@ -4803,10 +4968,10 @@
                 chosen.size += unit.size;
                 chosen.capCount += unit.capCount;
                 chosen.gkCount += unit.gkCount;
-                chosen.gamedCount += unit.gamedCount;
-                chosen.la3eebCount += unit.la3eebCount;
-                chosen.normalCount += unit.normalCount;
-                chosen.skillSum += unit.skillSum;
+                chosen.outGamedCount += unit.outGamedCount;
+                chosen.outLa3eebCount += unit.outLa3eebCount;
+                chosen.outNormalCount += unit.outNormalCount;
+                chosen.powerSum += unit.powerSum;
             }
 
             const unitTeams = teams.map(t => t.units);
@@ -4834,7 +4999,7 @@
         // Phase 2: Polish top candidates within a snappy deadline
         let bestUnitTeams = null;
         let bestEval = { fairnessScore: Infinity, noveltyPenalty: Infinity, capViolations: 0, gkViolations: 0, avoidViolations: 0, sizeSpread: 0 };
-        const polishDeadline = performance.now() + 55;
+        const polishDeadline = performance.now() + 60;
 
         for (const cand of topCandidates) {
             const polishedEval = polishSolution(cand.unitTeams, cand.evalRes, polishDeadline);
@@ -5382,16 +5547,50 @@
             </div>
         `;
 
+        const buildBalancePillAndDetails = (drawTeams, dIdx) => {
+            const bal = evaluateDrawBalanceSummary(drawTeams);
+            const pillTone = bal.tone === 'emerald'
+                ? 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'
+                : bal.tone === 'sky'
+                    ? 'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]'
+                    : 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+            const pillHtml = `
+                <button type="button" onclick="toggleDrawBalanceDetails(${dIdx})" title="اضغط لعرض تفاصيل توازن الفرق (داخل التطبيق فقط)" class="badge-stable h-6 px-2 rounded-md border text-[10px] font-extrabold flex items-center gap-1 active:scale-95 ${pillTone}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span>
+                    <span>توازن ${bal.pct}%</span>
+                </button>
+            `;
+            const detailsHtml = `
+                <div id="drawBalanceDetails-${dIdx}" class="hidden rounded-lg bg-slate-950/85 border border-slate-800 px-2 py-1.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2 text-[9.5px] font-bold text-slate-400">
+                        <span>تقييم القوة (داخل التطبيق فقط — لا يظهر في الصورة أو الفيديو)</span>
+                        <span class="text-emerald-300 font-black shrink-0">${bal.label}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${bal.teamStats.map(ts => `
+                            <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-200 tabular-nums">
+                                ${escapeHtml(ts.name)}: <span class="text-emerald-300 font-black">${ts.power.toFixed(1)}</span>
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            return { pillHtml, detailsHtml };
+        };
+
         container.innerHTML = allGeneratedDraws.map((drawTeams, dIdx) => {
             const shouldAnimate = animateDrawIdx !== -2 && (animateDrawIdx === -1 || animateDrawIdx === dIdx);
             const isSwapHere = swapModeDrawIdx === dIdx;
+            const { pillHtml, detailsHtml } = buildBalancePillAndDetails(drawTeams, dIdx);
 
             if (!isMulti) {
                 return `
                     <div class="space-y-2">
-                        <div class="flex items-center justify-end px-0.5">
+                        <div class="flex items-center justify-between gap-2 px-0.5">
+                            ${pillHtml}
                             ${buildDivisionActionIcons(dIdx, isSwapHere)}
                         </div>
+                        ${detailsHtml}
                         ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
                     </div>
                 `;
@@ -5400,13 +5599,15 @@
             const boxAnimClass = shouldAnimate ? 'draw-box-anim' : '';
             return `
                 <div class="${boxAnimClass} rounded-2xl bg-slate-950/55 border border-indigo-500/35 p-1.5 space-y-2 shadow-inner">
-                    <div class="flex items-center justify-between px-1 pb-1 border-b border-indigo-500/20">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-md bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black flex items-center justify-center tabular-nums">${dIdx + 1}</span>
-                            <span class="text-xs font-black text-indigo-200">التقسيمة ${dIdx + 1}</span>
+                    <div class="flex items-center justify-between gap-1.5 px-1 pb-1 border-b border-indigo-500/20">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-5 h-5 rounded-md bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black flex items-center justify-center tabular-nums shrink-0">${dIdx + 1}</span>
+                            <span class="text-xs font-black text-indigo-200 truncate">التقسيمة ${dIdx + 1}</span>
+                            ${pillHtml}
                         </div>
                         ${buildDivisionActionIcons(dIdx, isSwapHere)}
                     </div>
+                    ${detailsHtml}
                     ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
                 </div>
             `;
@@ -9482,6 +9683,7 @@
         resizeRafId = requestAnimationFrame(() => {
             resizeRafId = null;
             fitTeamCardNames();
+            fitConstraintCards();
             resizeVisibleMatchNameFields();
         });
     });
