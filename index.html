@@ -263,11 +263,11 @@
             50% { opacity: 0.04; }
         }
         .match-ended-flash {
-            animation: matchEndRedFlash 0.95s ease-in-out infinite !important;
+            animation: matchEndRedFlash 0.85s ease-in-out infinite !important;
         }
         .match-ended-veil {
             background: radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.38) 0%, rgba(225, 29, 72, 0.16) 55%, rgba(244, 63, 94, 0.32) 100%);
-            animation: matchEndRedVeil 0.95s ease-in-out infinite !important;
+            animation: matchEndRedVeil 0.85s ease-in-out infinite !important;
         }
         @keyframes powerSaverRedFlash {
             0%, 100% {
@@ -696,7 +696,7 @@
                 </div>
 
                 <!-- Active Constraints List -->
-                <div id="constraintsList" class="scroll-isolated hidden space-y-1.5 max-h-44 overflow-y-auto pt-0.5 pr-0.5"></div>
+                <div id="constraintsList" class="scroll-isolated hidden grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pt-0.5 pr-0.5"></div>
             </div>
         </section>
 
@@ -1473,7 +1473,7 @@
     </div>
 
     <!-- Next Match Teams Selector Modal (Unified Penalty Shootout + Next Match Launch Card) -->
-    <div id="nextMatchTeamsModal" onclick="if(event.target===this) closeNextMatchTeamsModal()" class="fixed inset-0 bg-[#050914]/90 hidden items-center justify-center z-[96] p-4">
+    <div id="nextMatchTeamsModal" onclick="if(event.target===this) dismissNextMatchModal(false)" class="fixed inset-0 bg-[#050914]/90 hidden items-center justify-center z-[96] p-4">
         <div id="nextMatchModalCard" class="bg-slate-900 border border-slate-700/80 rounded-2xl p-3 max-w-[310px] w-full space-y-2.5 shadow-2xl">
             <!-- Unified Draw Penalty Section (Shown Only When Match Ends in Draw) -->
             <div id="nextMatchPenaltySection" class="hidden space-y-2 pb-2.5 border-b border-slate-800/90">
@@ -1492,7 +1492,7 @@
                         <h3 class="text-xs font-black text-amber-200 leading-tight truncate">تعادل • ضربات الجزاء</h3>
                         <span id="nextMatchPenaltyScoreBadge" dir="ltr" class="px-1.5 py-0.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-black tabular-nums shrink-0 leading-none">0 - 0</span>
                     </div>
-                    <button type="button" onclick="closeNextMatchTeamsModal()" aria-label="إغلاق" class="badge-stable w-6 h-6 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
+                    <button type="button" onclick="dismissNextMatchModal(false)" aria-label="إغلاق" class="badge-stable w-6 h-6 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
@@ -1515,7 +1515,7 @@
                     <h3 class="text-xs font-black text-white leading-tight shrink-0">الماتش القادم</h3>
                     <span class="text-[9.5px] font-bold text-slate-400 truncate">(اضغط على الفريق للتبديل)</span>
                 </div>
-                <button type="button" id="nextMatchCloseBtnTop" onclick="closeNextMatchTeamsModal()" aria-label="إغلاق" class="badge-stable w-6 h-6 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
+                <button type="button" id="nextMatchCloseBtnTop" onclick="dismissNextMatchModal(false)" aria-label="إغلاق" class="badge-stable w-6 h-6 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
@@ -1648,7 +1648,7 @@
 
 
         <!-- OLED-Native Unified Penalty Shootout + Next Match Launch Card -->
-        <div id="powerSaverNextPicker" onclick="if(event.target===this) closePowerSaverNextPicker()" class="fixed inset-0 z-30 bg-black/95 hidden items-center justify-center p-4">
+        <div id="powerSaverNextPicker" onclick="if(event.target===this) dismissNextMatchModal(true)" class="fixed inset-0 z-30 bg-black/95 hidden items-center justify-center p-4">
             <div id="psNextPickerCard" class="bg-black border border-neutral-800 rounded-2xl p-3 max-w-[310px] w-full space-y-2.5">
                 <!-- Unified OLED Draw Penalty Section (Shown Only When Match Ends in Draw) -->
                 <div id="psNextPenaltySection" class="hidden space-y-2 pb-2.5 border-b border-neutral-900">
@@ -1657,7 +1657,7 @@
                             <h3 class="text-xs font-black text-[#d4b072] leading-tight shrink-0">تعادل • ضربات الجزاء</h3>
                             <span id="psNextPenaltyScoreBadge" dir="ltr" class="px-1.5 py-0.5 rounded-md bg-black border border-amber-900/70 text-[#c4a166] text-[10px] font-black tabular-nums shrink-0 leading-none">0 - 0</span>
                         </div>
-                        <button type="button" onclick="closePowerSaverNextPicker()" aria-label="إغلاق" class="w-6 h-6 rounded-lg bg-black border border-neutral-800 text-neutral-500 active:text-neutral-200 flex items-center justify-center shrink-0">
+                        <button type="button" onclick="dismissNextMatchModal(true)" aria-label="إغلاق" class="w-6 h-6 rounded-lg bg-black border border-neutral-800 text-neutral-500 active:text-neutral-200 flex items-center justify-center shrink-0">
                             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                         </button>
                     </div>
@@ -1680,7 +1680,7 @@
                         <h3 class="text-xs font-black text-[#d4ddd9] leading-tight shrink-0">الماتش القادم</h3>
                         <span class="text-[9.5px] font-bold text-neutral-500 truncate">(اضغط على الفريق للتبديل)</span>
                     </div>
-                    <button type="button" id="psNextCloseBtnTop" onclick="closePowerSaverNextPicker()" aria-label="إغلاق" class="w-6 h-6 rounded-lg bg-black border border-neutral-800 text-neutral-500 active:text-neutral-200 flex items-center justify-center shrink-0">
+                    <button type="button" id="psNextCloseBtnTop" onclick="dismissNextMatchModal(true)" aria-label="إغلاق" class="w-6 h-6 rounded-lg bg-black border border-neutral-800 text-neutral-500 active:text-neutral-200 flex items-center justify-center shrink-0">
                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
@@ -1816,9 +1816,9 @@
 
         switch (topId) {
             case 'customModal': closeCustomModal(); break;
-            case 'powerSaverNextPicker': closePowerSaverNextPicker(); break;
+            case 'powerSaverNextPicker': dismissNextMatchModal(true); break;
             case 'powerSaver': exitPowerSaverMode(); break;
-            case 'nextMatchTeamsModal': closeNextMatchTeamsModal(); break;
+            case 'nextMatchTeamsModal': dismissNextMatchModal(false); break;
             case 'matchTimerModal': closeMatchTimerModal(); break;
             case 'savedSquadModal': closeSavedSquadModal(); break;
             case 'randomNamesModal': closeRandomNamesModal(); break;
@@ -3884,28 +3884,32 @@
         if (!constraints.length) {
             list.innerHTML = '';
             list.classList.add('hidden');
+            list.classList.remove('grid');
             return;
         }
 
         list.classList.remove('hidden');
+        list.classList.add('grid');
         list.innerHTML = constraints.map(c => {
             const pl1 = players.find(p => p.id === c.p1);
             const pl2 = players.find(p => p.id === c.p2);
             if (!pl1 || !pl2) return '';
             const isLink = c.type === 'link';
-            const rowStyle = isLink
-                ? 'bg-[#0c1626] border-[#1c6b57]/55'
-                : 'bg-[#0c1626] border-[#882d46]/55';
+            const cardStyle = isLink
+                ? 'bg-[#0d1726] border-[#1c6b57]/55 border-r-2 border-r-[#10b981]'
+                : 'bg-[#0d1726] border-[#882d46]/55 border-r-2 border-r-[#f43f5e]';
             const tagStyle = isLink
-                ? 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'
-                : 'bg-[#3b1523] border-[#882d46] text-[#fecdd3]';
+                ? 'bg-[#0d352d] text-[#a7f3d0]'
+                : 'bg-[#3b1523] text-[#fecdd3]';
             return `
-            <div class="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2 px-2.5 py-1.5 rounded-lg border ${rowStyle}">
-                <span title="${escapeHtml(pl1.name)}" class="text-[11px] font-bold text-slate-100 truncate text-right min-w-0">${escapeHtml(pl1.name)}</span>
-                <span class="badge-stable min-w-[38px] px-1.5 py-0.5 rounded-md border text-[10px] font-black text-center leading-tight shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
-                <span title="${escapeHtml(pl2.name)}" class="text-[11px] font-bold text-slate-100 truncate text-right min-w-0">${escapeHtml(pl2.name)}</span>
-                <button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-5 h-5 rounded-md bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-90">
-                    ${CLOSE_ICON_SVG}
+            <div title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg border min-w-0 ${cardStyle}">
+                <div class="flex items-center gap-1 min-w-0 flex-1">
+                    <span class="text-[9.5px] font-bold text-slate-200 truncate min-w-0">${escapeHtml(pl1.name)}</span>
+                    <span class="badge-stable px-1 py-px rounded text-[8px] font-black leading-none shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
+                    <span class="text-[9.5px] font-bold text-slate-200 truncate min-w-0">${escapeHtml(pl2.name)}</span>
+                </div>
+                <button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-4 h-4 rounded text-slate-400 active:text-white flex items-center justify-center shrink-0 active:scale-90">
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
             `;
@@ -6963,7 +6967,7 @@
         matchEndFlashActive = false;
     }
 
-    // Flash red alert for 3 seconds on match end, then stop and open Next Match team selector
+    // Flash red alert for 1.8 seconds on match end, then stop and open Next Match team selector
     function startMatchEndFlashSequence() {
         clearMatchEndFlashTimer();
         matchEndFlashActive = true;
@@ -6982,7 +6986,7 @@
             } else if (isModalVisible) {
                 openNextMatchTeamsModal();
             }
-        }, 3000);
+        }, 1800);
     }
 
     function getMatchEndSummary() {
@@ -8167,6 +8171,25 @@
         modal?.classList.add('hidden');
         modal?.classList.remove('flex');
         popNavLayer('nextMatchTeamsModal');
+    }
+
+    // If user already picked the penalty shootout winner and presses X/Back, commit the winner & stage the next match
+    function dismissNextMatchModal(isPowerSaver = false) {
+        const hasChosenPenaltyWinner = isUnifiedDrawPenaltyPending()
+            && Boolean(nextMatchPenaltySelection)
+            && nextMatchSelectedIndices.length === 2
+            && nextMatchSelectedIndices[0] >= 0
+            && nextMatchSelectedIndices[1] >= 0;
+
+        if (hasChosenPenaltyWinner) {
+            confirmNextMatchSelection(false, isPowerSaver);
+            return;
+        }
+        if (isPowerSaver) {
+            closePowerSaverNextPicker();
+        } else {
+            closeNextMatchTeamsModal();
+        }
     }
 
     function selectNextMatchPenaltyWinner(side, isPowerSaver = false) {
