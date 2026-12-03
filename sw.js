@@ -1,6 +1,6 @@
 /* Service Worker for قسّم والعب — Full Offline PWA on GitHub Pages */
-const CORE_CACHE = 'qasem-w-el3ab-core-v9';
-const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v9';
+const CORE_CACHE = 'qasem-w-el3ab-core-v11';
+const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v11';
 
 const CORE_ASSETS = [
     './',
@@ -9,15 +9,17 @@ const CORE_ASSETS = [
     './logo.png'
 ];
 
+const LOCAL_FONT_ASSETS = [
+    './cairo.ttf',
+    './cairo.woff2'
+];
+
 const EXTERNAL_PRECACHE = [
-    'https://cdn.tailwindcss.com',
-    'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap'
+    'https://cdn.tailwindcss.com'
 ];
 
 const ALLOWED_EXTERNAL_HOSTS = new Set([
-    'cdn.tailwindcss.com',
-    'fonts.googleapis.com',
-    'fonts.gstatic.com'
+    'cdn.tailwindcss.com'
 ]);
 
 self.addEventListener('install', (event) => {
@@ -25,7 +27,19 @@ self.addEventListener('install', (event) => {
         const coreCache = await caches.open(CORE_CACHE);
         await coreCache.addAll(CORE_ASSETS);
 
-        // Best-effort pre-cache for Tailwind CDN & Cairo Google Fonts CSS (never blocks install)
+        // Pre-cache local Cairo font file into CORE_CACHE (supports cairo.ttf or cairo.woff2 without blocking install)
+        await Promise.allSettled(
+            LOCAL_FONT_ASSETS.map(async (fontUrl) => {
+                try {
+                    const res = await fetch(new Request(fontUrl, { cache: 'reload' }));
+                    if (res && res.ok) {
+                        await coreCache.put(fontUrl, res.clone());
+                    }
+                } catch (e) {}
+            })
+        );
+
+        // Best-effort pre-cache for Tailwind CDN (never blocks install)
         const runtimeCache = await caches.open(RUNTIME_CACHE);
         await Promise.allSettled(
             EXTERNAL_PRECACHE.map(async (url) => {
@@ -101,7 +115,8 @@ async function networkFirstNavigation(request) {
 
 async function cacheFirstWithBackgroundRefresh(request, cacheName, refresh = true) {
     const cache = await caches.open(cacheName);
-    const cached = await cache.match(request) || await cache.match(request.url);
+    const cached = await cache.match(request, { ignoreSearch: true })
+        || await cache.match(request.url, { ignoreSearch: true });
 
     const fetchAndCache = async () => {
         const networkRes = await fetch(request);
@@ -143,19 +158,20 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 2. Same-origin assets (logo.png, manifest.json, index.html, etc.)
+    // 2. Same-origin assets (cairo.ttf, logo.png, manifest.json, index.html, etc.)
     if (url.origin === self.location.origin) {
         if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
             event.respondWith(networkFirstNavigation(request));
+        } else if (/\.(?:ttf|woff2?|otf)$/i.test(url.pathname)) {
+            event.respondWith(cacheFirstWithBackgroundRefresh(request, CORE_CACHE, false));
         } else {
             event.respondWith(cacheFirstWithBackgroundRefresh(request, CORE_CACHE, true));
         }
         return;
     }
 
-    // 3. External fonts & Tailwind CDN -> Cache-first so styling & Cairo font work offline
+    // 3. Tailwind CDN -> Cache-first so styling works offline
     if (ALLOWED_EXTERNAL_HOSTS.has(url.hostname)) {
-        const isImmutableFont = url.hostname === 'fonts.gstatic.com';
-        event.respondWith(cacheFirstWithBackgroundRefresh(request, RUNTIME_CACHE, !isImmutableFont));
+        event.respondWith(cacheFirstWithBackgroundRefresh(request, RUNTIME_CACHE, true));
     }
 });
