@@ -1,6 +1,6 @@
 /* Service Worker for قسّم والعب — Full Offline PWA on GitHub Pages */
-const CORE_CACHE = 'qasem-w-el3ab-core-v13';
-const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v13';
+const CORE_CACHE = 'qasem-w-el3ab-core-v14';
+const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v14';
 
 const CORE_ASSETS = [
     './',

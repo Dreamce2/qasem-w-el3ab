@@ -1452,9 +1452,14 @@
                             <span class="text-[11px] font-black text-amber-200 truncate">جدول الانتصارات</span>
                             <span id="matchSessionMatchesCount" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-extrabold tabular-nums shrink-0 leading-none">0 ماتش</span>
                         </div>
-                        <button type="button" onclick="clearMatchSessionStats()" title="مسح إحصائية الجلسة" aria-label="مسح إحصائية الجلسة" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] font-extrabold flex items-center gap-1 shrink-0 active:scale-95">
-                            <span>مسح</span>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="undoLastMatchSessionStat()" title="تراجع عن آخر نتيجة" aria-label="تراجع عن آخر نتيجة" class="badge-stable h-6 px-2 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
+                                <span>تراجع</span>
+                            </button>
+                            <button type="button" onclick="clearMatchSessionStats()" title="مسح إحصائية الجلسة" aria-label="مسح إحصائية الجلسة" class="badge-stable h-6 px-2 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
+                                <span>مسح</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="matchSessionStatsList" class="scroll-isolated space-y-1 max-h-[128px] overflow-y-auto pr-0.5"></div>
                 </div>
@@ -1871,6 +1876,8 @@
     const SESSION_ROSTER_STORAGE_KEY = 'qasem_w_el3ab_session_roster_v1';
     const LAST_ROSTER_STORAGE_KEY = 'qasem_w_el3ab_last_roster_v1';
     const SESSION_MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_session_match_stats_v1';
+    const MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_match_stats_v2';
+    const MATCH_STATS_TTL_MS = 10 * 60 * 60 * 1000;
     const DEFAULT_MATCH_RULES_TEXT = 'الماتش 15 دقيقة أو تسجيل 3 أهداف\nفي حالة التعادل لعب ضربتين جزاء';
     let matchRulesText = DEFAULT_MATCH_RULES_TEXT;
     let savedSquad = [];
@@ -7037,6 +7044,10 @@
         };
     }
 
+    function isMatchInProgress() {
+        return timerRunning || (timerHasStarted && !matchEnded) || ((matchScoreA > 0 || matchScoreB > 0) && !matchEnded);
+    }
+
     function isScoreTeamSwitchLocked() {
         return timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || matchEnded;
     }
@@ -7076,10 +7087,11 @@
             if (el) el.disabled = timeLocked;
         });
 
+        const targetGoalsLocked = timeLocked || matchScoreA > 0 || matchScoreB > 0;
         const btnDecTarget = document.getElementById('btnDecTargetGoals');
         const btnIncTarget = document.getElementById('btnIncTargetGoals');
-        if (btnDecTarget) btnDecTarget.disabled = timeLocked || matchTargetGoals <= 0;
-        if (btnIncTarget) btnIncTarget.disabled = timeLocked || matchTargetGoals >= 15;
+        if (btnDecTarget) btnDecTarget.disabled = targetGoalsLocked || matchTargetGoals <= 0;
+        if (btnIncTarget) btnIncTarget.disabled = targetGoalsLocked || matchTargetGoals >= 15;
 
         // Lock team switching on scoreboard headers once match starts, any goal is scored, or match ends
         const teamSwitchLocked = isScoreTeamSwitchLocked();
@@ -7105,7 +7117,7 @@
 
         const resetBtn = document.getElementById('timerResetBtn');
         if (resetBtn) {
-            resetBtn.disabled = !timerRunning && !timerHasStarted && !matchEnded && timerRemainingSec === timerDurationSec;
+            resetBtn.disabled = !timerRunning && !timerHasStarted && !matchEnded && matchScoreA === 0 && matchScoreB === 0 && timerRemainingSec === timerDurationSec;
         }
 
         // Show 3-second red flash on Match Manager & full-screen OLED Power Saver when match ends
@@ -7735,7 +7747,7 @@
                     <span class="badge-stable w-[15px] h-[15px] rounded border text-[9px] font-black flex items-center justify-center shrink-0 tabular-nums ${accentBadges[idx % 4]}">${idx + 1}</span>
                     <input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(val)}" oninput="onMatchTeamInput(${idx}, this.value)" onkeypress="if(event.key==='Enter'){const next=document.getElementById('matchTeamInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="matchTeamInput-${idx}" placeholder="${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] placeholder:text-[10px] placeholder:font-bold font-extrabold text-white placeholder-slate-500 focus:outline-none" />
                     ${canRemove ? `
-                        <button type="button" onclick="removeMatchTeamInput(${idx})" title="حذف الفريق" aria-label="حذف الفريق" class="badge-stable w-3.5 h-3.5 rounded text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-90">
+                        <button type="button" id="matchTeamRemoveBtn-${idx}" onclick="removeMatchTeamInput(${idx})" title="حذف الفريق" aria-label="حذف الفريق" class="badge-stable w-3.5 h-3.5 rounded text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-90 disabled:opacity-25 disabled:pointer-events-none">
                             ${CLOSE_ICON_SVG}
                         </button>
                     ` : ''}
@@ -7761,6 +7773,7 @@
     // Highlight the two teams currently on the pitch in "أسماء الفرق" and dim uncounted empty slots
     function updateMatchTeamsPlayingHighlights() {
         const filledCount = matchTeamInputs.filter(v => String(v || '').trim().length > 0).length;
+        const inProgress = isMatchInProgress();
         for (let idx = 0; idx < matchTeamInputs.length; idx++) {
             const card = document.getElementById(`matchTeamCard-${idx}`);
             if (!card) continue;
@@ -7774,6 +7787,9 @@
             card.classList.toggle('bg-emerald-950/35', isA);
             card.classList.toggle('bg-sky-950/35', isB);
             card.classList.toggle('opacity-55', isEmptyUncounted && !isA && !isB);
+
+            const rmBtn = document.getElementById(`matchTeamRemoveBtn-${idx}`);
+            if (rmBtn) rmBtn.disabled = inProgress && (isA || isB);
         }
     }
 
@@ -7842,6 +7858,10 @@
     function removeMatchTeamInput(idx) {
         if (matchTeamInputs.length <= 2) return;
         if (idx < 0 || idx >= matchTeamInputs.length) return;
+        if (isMatchInProgress() && (idx === scoreTeamAIdx || idx === scoreTeamBIdx)) {
+            showToast('لا يمكن حذف فريق أثناء اللعب', 'warn', 1800);
+            return;
+        }
         matchTeamInputs.splice(idx, 1);
 
         const removedA = scoreTeamAIdx === idx;
@@ -7892,6 +7912,39 @@
         updateScoreboardUI();
     }
 
+    function performAutofillMatchTeams(rosterCaps, resetActiveMatch = false) {
+        const targetLen = Math.max(2, Math.min(8, Math.max(rosterCaps.length, teamCount)));
+        matchTeamInputs = Array.from({ length: targetLen }, (_, idx) => rosterCaps[idx] || '');
+        if (resetActiveMatch) {
+            clearMatchEndFlashTimer();
+            closePenaltyWinnerModal();
+            closePowerSaverPenaltyPicker();
+            closeNextMatchTeamsModal();
+            closePowerSaverNextPicker();
+            stopTimerTicker();
+            timerRunning = false;
+            timerHasStarted = false;
+            timerWasRunningBeforeGoalEnd = false;
+            matchEnded = false;
+            matchEndReason = null;
+            matchWinnerSide = null;
+            lastRecordedMatchId = null;
+            matchScoreA = 0;
+            matchScoreB = 0;
+            timerRemainingSec = timerDurationSec;
+            twoMinAlertPlayed = timerRemainingSec <= 120;
+            timerLastRenderedSec = -1;
+            scoreTeamAIdx = 0;
+            scoreTeamBIdx = 1;
+            if (!powerSaverActive) releaseMatchWakeLock();
+        }
+        renderMatchTeamsInputs();
+        syncIdleScoreboardWithTeamInputs();
+        updateMatchTimerUI(true);
+        updatePowerSaverUI(false);
+        showToast('تم جلب أسماء الكباتن', '✅', 1600);
+    }
+
     function autofillMatchTeamsFromRoster() {
         const rosterCaps = [];
         for (let i = 0; i < 8; i++) {
@@ -7902,11 +7955,11 @@
             showToast('لا يوجد كباتن في القائمة', '⚠️', 1700);
             return;
         }
-        const targetLen = Math.max(2, Math.min(8, Math.max(rosterCaps.length, teamCount)));
-        matchTeamInputs = Array.from({ length: targetLen }, (_, idx) => rosterCaps[idx] || '');
-        renderMatchTeamsInputs();
-        syncIdleScoreboardWithTeamInputs();
-        showToast('تم جلب أسماء الكباتن', '✅', 1600);
+        if (isMatchInProgress()) {
+            showConfirm('جلب أسماء الكباتن وتصفير الماتش الحالي؟', () => performAutofillMatchTeams(rosterCaps, true), 'warn', 'جلب الكباتن');
+            return;
+        }
+        performAutofillMatchTeams(rosterCaps, matchEnded);
     }
 
     function applyTeamsToScoreboard(teamA, teamB, waitingList = [], toastMsg = '', toastIcon = 'success') {
@@ -8358,7 +8411,7 @@
     }
 
     function changeTargetGoals(delta) {
-        if (timerRunning || timerHasStarted || matchEnded) return;
+        if (timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || matchEnded) return;
         const next = Math.min(15, Math.max(0, matchTargetGoals + delta));
         matchTargetGoals = next;
         if (matchTargetGoals === 0) {
@@ -8454,10 +8507,15 @@
 
     function saveMatchSessionStats() {
         try {
+            sessionStorage.removeItem(SESSION_MATCH_STATS_STORAGE_KEY);
             if (matchSessionHistory.length > 0) {
-                sessionStorage.setItem(SESSION_MATCH_STATS_STORAGE_KEY, JSON.stringify(matchSessionHistory));
+                const payload = {
+                    updatedAt: Date.now(),
+                    history: matchSessionHistory
+                };
+                localStorage.setItem(MATCH_STATS_STORAGE_KEY, JSON.stringify(payload));
             } else {
-                sessionStorage.removeItem(SESSION_MATCH_STATS_STORAGE_KEY);
+                localStorage.removeItem(MATCH_STATS_STORAGE_KEY);
             }
         } catch (err) {
             console.error('Match session stats save error:', err);
@@ -8466,17 +8524,32 @@
 
     function loadMatchSessionStatsFromSession() {
         try {
-            const raw = sessionStorage.getItem(SESSION_MATCH_STATS_STORAGE_KEY);
-            if (!raw) {
+            let rawList = null;
+            let updatedAt = 0;
+
+            const lsRaw = localStorage.getItem(MATCH_STATS_STORAGE_KEY);
+            if (lsRaw) {
+                const parsed = JSON.parse(lsRaw);
+                if (parsed && Array.isArray(parsed.history)) {
+                    rawList = parsed.history;
+                    updatedAt = Number(parsed.updatedAt) || 0;
+                } else if (Array.isArray(parsed)) {
+                    rawList = parsed;
+                }
+            } else {
+                const ssRaw = sessionStorage.getItem(SESSION_MATCH_STATS_STORAGE_KEY);
+                if (ssRaw) {
+                    const parsed = JSON.parse(ssRaw);
+                    if (Array.isArray(parsed)) rawList = parsed;
+                }
+            }
+
+            if (!Array.isArray(rawList) || !rawList.length) {
                 matchSessionHistory = [];
                 return;
             }
-            const parsed = JSON.parse(raw);
-            if (!Array.isArray(parsed)) {
-                matchSessionHistory = [];
-                return;
-            }
-            matchSessionHistory = parsed
+
+            const cleaned = rawList
                 .filter(m =>
                     m &&
                     typeof m.teamAName === 'string' && m.teamAName.trim() &&
@@ -8490,9 +8563,23 @@
                     scoreA: Math.max(0, parseInt(m.scoreA, 10) || 0),
                     scoreB: Math.max(0, parseInt(m.scoreB, 10) || 0),
                     winnerSide: m.winnerSide,
-                    reason: m.reason === 'goals' ? 'goals' : 'time',
+                    reason: m.reason === 'goals' ? 'goals' : (m.reason === 'penalties' ? 'penalties' : 'time'),
                     endedAt: Number(m.endedAt) || 0
                 }));
+
+            const latestEndedAt = cleaned.reduce((maxT, m) => Math.max(maxT, m.endedAt || 0), 0);
+            const refTime = updatedAt || latestEndedAt;
+            if (refTime > 0 && (Date.now() - refTime) > MATCH_STATS_TTL_MS) {
+                matchSessionHistory = [];
+                localStorage.removeItem(MATCH_STATS_STORAGE_KEY);
+                sessionStorage.removeItem(SESSION_MATCH_STATS_STORAGE_KEY);
+                return;
+            }
+
+            matchSessionHistory = cleaned;
+            if (!lsRaw && cleaned.length > 0) {
+                saveMatchSessionStats();
+            }
         } catch (err) {
             matchSessionHistory = [];
         }
@@ -8634,6 +8721,47 @@
         }).join('');
     }
 
+    function undoLastMatchSessionStat() {
+        if (!matchSessionHistory.length) return;
+        const last = matchSessionHistory[matchSessionHistory.length - 1];
+        const winnerLabel = last.winnerSide === 'A'
+            ? last.teamAName
+            : (last.winnerSide === 'B' ? last.teamBName : `${last.teamAName} × ${last.teamBName}`);
+        const detail = last.winnerSide === 'A' || last.winnerSide === 'B'
+            ? `فوز ${winnerLabel}${last.reason === 'penalties' ? ' بضربات الجزاء' : ''}`
+            : winnerLabel;
+
+        showConfirm(`هل تريد التراجع عن آخر نتيجة (${detail})؟`, () => {
+            if (!matchSessionHistory.length) return;
+            const removed = matchSessionHistory.pop();
+            const wasCurrentPenaltyMatch = Boolean(
+                removed &&
+                lastRecordedMatchId === removed.id &&
+                matchEnded &&
+                matchEndReason === 'penalties'
+            );
+
+            if (removed && lastRecordedMatchId === removed.id) {
+                lastRecordedMatchId = null;
+            }
+
+            saveMatchSessionStats();
+            renderMatchSessionStatsUI();
+
+            if (wasCurrentPenaltyMatch) {
+                matchWinnerSide = 'draw';
+                matchEndReason = 'time';
+                updateScoreboardUI();
+                updateMatchTimerUI(true);
+                updatePowerSaverUI(false);
+                showToast('تم التراجع • اختر الفائز بضربات الجزاء', 'refresh', 2000);
+                openPenaltyWinnerModal();
+            } else {
+                showToast('تم التراجع عن آخر نتيجة', 'refresh', 1700);
+            }
+        }, 'warn', 'تراجع عن آخر نتيجة');
+    }
+
     function clearMatchSessionStats() {
         if (!matchSessionHistory.length) return;
         showConfirm('هل تريد مسح جدول انتصارات الجلسة الحالية؟', () => {
@@ -8771,7 +8899,7 @@
             return;
         }
 
-        const hasActiveInProgress = timerRunning || ((matchScoreA > 0 || matchScoreB > 0) && !matchEnded);
+        const hasActiveInProgress = isMatchInProgress();
         if (hasActiveInProgress) {
             showConfirm('سحب قرعة جديدة وتصفير نتيجة الماتش الحالي؟', () => executeTeamOrderToss(activeTeams), 'warn', 'تأكيد القرعة');
             return;
@@ -9106,6 +9234,7 @@
 
     function resetMatchTimer() {
         const shouldResetScores = matchEnded
+            || (!timerRunning && !timerHasStarted && (matchScoreA > 0 || matchScoreB > 0))
             || (matchTargetGoals > 0 && (matchScoreA >= matchTargetGoals || matchScoreB >= matchTargetGoals));
         clearMatchEndFlashTimer();
         closePenaltyWinnerModal();
@@ -9384,7 +9513,7 @@
         updateMatchTimerUI(true);
         renderMatchSessionStatsUI();
 
-        ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchSessionStatsList'].forEach(id => {
+        ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
             attachScrollIsolation(document.getElementById(id));
         });
 
