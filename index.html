@@ -661,7 +661,7 @@
                                 </svg>
                             </button>
                             <input type="hidden" id="ruleP1" value="" />
-                            <div id="picker-list-ruleP1" class="scroll-isolated absolute right-0 left-0 top-full mt-1 bg-[#0f172a] border border-indigo-500/45 rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.85)] max-h-52 overflow-y-auto hidden z-[80] p-1 space-y-0.5"></div>
+                            <div id="picker-list-ruleP1" class="scroll-isolated absolute right-0 left-0 top-full mt-1 bg-[#0f172a] border border-slate-700/90 rounded-xl max-h-52 overflow-y-auto hidden z-[80] p-1 space-y-0.5"></div>
                         </div>
 
                         <div class="relative" id="picker-container-ruleP2">
@@ -672,7 +672,7 @@
                                 </svg>
                             </button>
                             <input type="hidden" id="ruleP2" value="" />
-                            <div id="picker-list-ruleP2" class="scroll-isolated absolute right-0 left-0 top-full mt-1 bg-[#0f172a] border border-indigo-500/45 rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.85)] max-h-52 overflow-y-auto hidden z-[80] p-1 space-y-0.5"></div>
+                            <div id="picker-list-ruleP2" class="scroll-isolated absolute right-0 left-0 top-full mt-1 bg-[#0f172a] border border-slate-700/90 rounded-xl max-h-52 overflow-y-auto hidden z-[80] p-1 space-y-0.5"></div>
                         </div>
                     </div>
 
@@ -696,7 +696,7 @@
                 </div>
 
                 <!-- Active Constraints List -->
-                <div id="constraintsList" class="hidden flex-wrap gap-1 pt-0.5"></div>
+                <div id="constraintsList" class="scroll-isolated hidden space-y-1.5 max-h-44 overflow-y-auto pt-0.5 pr-0.5"></div>
             </div>
         </section>
 
@@ -3513,20 +3513,10 @@
 
         list.innerHTML = available.map(p => {
             const active = p.id === currentVal;
-            const roleBadges = [];
-            if (p.isCap) {
-                roleBadges.push(`<span class="inline-flex items-center justify-center w-4 h-4 rounded bg-[#362812] border border-[#855c1c] text-[#fde68a] shrink-0" title="رأس مجموعة">${CAPTAIN_ICON_SVG.replace('w-3.5 h-3.5', 'w-2.5 h-2.5')}</span>`);
-            }
-            if (p.isGk) {
-                roleBadges.push(`<span class="inline-flex items-center justify-center w-4 h-4 rounded bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] shrink-0" title="حارس مرمى">${GK_ICON_SVG.replace('w-3.5 h-3.5', 'w-2.5 h-2.5')}</span>`);
-            }
             return `
-                <button type="button" onclick="selectRulePlayer('${key}', '${p.id}')" class="w-full px-2 py-1.5 rounded-lg text-right text-xs font-bold flex items-center justify-between gap-1.5 transition ${active ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/45' : 'text-slate-200 hover:bg-slate-800/90 border border-transparent'}">
+                <button type="button" onclick="selectRulePlayer('${key}', '${p.id}')" class="w-full px-2.5 py-1.5 rounded-lg text-right text-xs font-bold flex items-center justify-between gap-1.5 ${active ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/45' : 'text-slate-200 border border-transparent active:bg-slate-800'}">
                     <span class="truncate min-w-0 flex-1">${escapeHtml(p.name)}</span>
-                    <span class="flex items-center gap-1 shrink-0">
-                        ${roleBadges.join('')}
-                        ${active ? `<span class="text-indigo-300 shrink-0">${MINI_CHECK_ICON_SVG}</span>` : ''}
-                    </span>
+                    ${active ? `<span class="text-indigo-300 shrink-0">${MINI_CHECK_ICON_SVG}</span>` : ''}
                 </button>
             `;
         }).join('');
@@ -3894,30 +3884,30 @@
         if (!constraints.length) {
             list.innerHTML = '';
             list.classList.add('hidden');
-            list.classList.remove('flex');
             return;
         }
 
         list.classList.remove('hidden');
-        list.classList.add('flex');
         list.innerHTML = constraints.map(c => {
             const pl1 = players.find(p => p.id === c.p1);
             const pl2 = players.find(p => p.id === c.p2);
             if (!pl1 || !pl2) return '';
             const isLink = c.type === 'link';
-            const pillStyle = isLink
-                ? 'bg-emerald-500/12 border-emerald-500/35 text-slate-100'
-                : 'bg-rose-500/12 border-rose-500/35 text-slate-100';
+            const rowStyle = isLink
+                ? 'bg-[#0c1626] border-[#1c6b57]/55'
+                : 'bg-[#0c1626] border-[#882d46]/55';
             const tagStyle = isLink
-                ? 'bg-emerald-500/20 text-emerald-300'
-                : 'bg-rose-500/20 text-rose-300';
+                ? 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'
+                : 'bg-[#3b1523] border-[#882d46] text-[#fecdd3]';
             return `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9.5px] leading-tight font-bold max-w-full ${pillStyle}">
-                <span class="truncate max-w-[78px]">${escapeHtml(pl1.name)}</span>
-                <span class="px-1 py-px rounded text-[8.5px] font-black shrink-0 leading-none ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
-                <span class="truncate max-w-[78px]">${escapeHtml(pl2.name)}</span>
-                <button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" class="text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition active:scale-90"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-            </span>
+            <div class="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2 px-2.5 py-1.5 rounded-lg border ${rowStyle}">
+                <span title="${escapeHtml(pl1.name)}" class="text-[11px] font-bold text-slate-100 truncate text-right min-w-0">${escapeHtml(pl1.name)}</span>
+                <span class="badge-stable min-w-[38px] px-1.5 py-0.5 rounded-md border text-[10px] font-black text-center leading-tight shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
+                <span title="${escapeHtml(pl2.name)}" class="text-[11px] font-bold text-slate-100 truncate text-right min-w-0">${escapeHtml(pl2.name)}</span>
+                <button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-5 h-5 rounded-md bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-90">
+                    ${CLOSE_ICON_SVG}
+                </button>
+            </div>
             `;
         }).join('');
     }
@@ -9551,7 +9541,7 @@
         updateMatchTimerUI(true);
         renderMatchSessionStatsUI();
 
-        ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
+        ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'constraintsList', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
             attachScrollIsolation(document.getElementById(id));
         });
 
