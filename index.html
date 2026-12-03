@@ -1259,7 +1259,7 @@
                 <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-2 text-center">
                     <div class="flex items-center justify-between gap-2 py-0.5">
                         <!-- Right Button: Increase Time (+1 min) -->
-                        <button type="button" id="btnIncTimerMin" onclick="adjustTimerMinutes(1)" title="زيادة دقيقة" aria-label="زيادة دقيقة" class="badge-stable w-9 h-9 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
+                        <button type="button" id="btnIncTimerMin" onclick="adjustTimerMinutes(1)" title="زيادة دقيقة" aria-label="زيادة دقيقة" class="badge-stable w-9 h-9 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <line x1="12" y1="5" x2="12" y2="19"/>
                                 <line x1="5" y1="12" x2="19" y2="12"/>
@@ -1360,20 +1360,20 @@
                         </div>
 
                         <!-- Team A Unified Compact Card -->
-                        <div class="w-full rounded-xl bg-emerald-500/12 border border-emerald-500/35 overflow-hidden flex flex-col">
-                            <button type="button" id="scoreTeamAHeader" onclick="cycleScoreTeamSide('A')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الأول" class="badge-stable relative w-full h-7 flex items-center justify-center bg-[#0d352d] border-b border-[#1c6b57] pl-6 pr-2 active:opacity-85 disabled:pointer-events-none">
-                                <span id="scoreTeamAName" class="w-full text-[11.5px] font-black text-emerald-300 text-center leading-none whitespace-nowrap overflow-hidden text-ellipsis">الفريق الأول</span>
-                                <span id="scoreTeamASwapIcon" class="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 flex items-center justify-center">
+                        <div class="w-full rounded-xl bg-[#0a2620] border border-[#1c6b57] overflow-hidden flex flex-col">
+                            <button type="button" id="scoreTeamAHeader" onclick="cycleScoreTeamSide('A')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الأول" class="badge-stable relative w-full h-9 flex items-center justify-center bg-[#0a2620] border-b border-[#1c6b57]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
+                                <span id="scoreTeamAName" class="w-full text-[13px] font-black text-emerald-100 text-center leading-normal py-0.5 whitespace-nowrap overflow-hidden text-ellipsis">الفريق الأول</span>
+                                <span id="scoreTeamASwapIcon" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#0f382f] border border-[#247a64] text-emerald-200 flex items-center justify-center">
                                     <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="m7 15 5 5 5-5"/>
                                         <path d="m7 9 5-5 5 5"/>
                                     </svg>
                                 </span>
                             </button>
-                            <button type="button" id="scoreTeamAPlusBtn" onclick="changeMatchScore('A', 1)" title="اضغط لإضافة هدف" class="badge-stable w-full py-1.5 bg-[#09241e] flex items-center justify-center active:scale-95 select-none disabled:opacity-45 disabled:pointer-events-none">
+                            <button type="button" id="scoreTeamAPlusBtn" onclick="changeMatchScore('A', 1)" title="اضغط لإضافة هدف" class="badge-stable w-full py-2 bg-[#0a2620] flex items-center justify-center active:scale-95 select-none disabled:opacity-45 disabled:pointer-events-none">
                                 <span id="scoreTeamAVal" class="text-3xl font-black text-white tabular-nums leading-none">0</span>
                             </button>
-                            <button type="button" id="scoreTeamAMinusBtn" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1c6b57] text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-40 disabled:pointer-events-none">
+                            <button type="button" id="scoreTeamAMinusBtn" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1c6b57]/75 text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-40 disabled:pointer-events-none">
                                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
                                     <line x1="6" y1="12" x2="18" y2="12"></line>
                                 </svg>
@@ -1381,20 +1381,20 @@
                         </div>
 
                         <!-- Team B Unified Compact Card -->
-                        <div class="w-full rounded-xl bg-sky-500/12 border border-sky-500/35 overflow-hidden flex flex-col">
-                            <button type="button" id="scoreTeamBHeader" onclick="cycleScoreTeamSide('B')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الثاني" class="badge-stable relative w-full h-7 flex items-center justify-center bg-[#0e2c42] border-b border-[#1f628c] pl-6 pr-2 active:opacity-85 disabled:pointer-events-none">
-                                <span id="scoreTeamBName" class="w-full text-[11.5px] font-black text-sky-300 text-center leading-none whitespace-nowrap overflow-hidden text-ellipsis">الفريق الثاني</span>
-                                <span id="scoreTeamBSwapIcon" class="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 flex items-center justify-center">
+                        <div class="w-full rounded-xl bg-[#092032] border border-[#1f628c] overflow-hidden flex flex-col">
+                            <button type="button" id="scoreTeamBHeader" onclick="cycleScoreTeamSide('B')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الثاني" class="badge-stable relative w-full h-9 flex items-center justify-center bg-[#092032] border-b border-[#1f628c]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
+                                <span id="scoreTeamBName" class="w-full text-[13px] font-black text-sky-100 text-center leading-normal py-0.5 whitespace-nowrap overflow-hidden text-ellipsis">الفريق الثاني</span>
+                                <span id="scoreTeamBSwapIcon" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#0f334d] border border-[#2974a3] text-sky-200 flex items-center justify-center">
                                     <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="m7 15 5 5 5-5"/>
                                         <path d="m7 9 5-5 5 5"/>
                                     </svg>
                                 </span>
                             </button>
-                            <button type="button" id="scoreTeamBPlusBtn" onclick="changeMatchScore('B', 1)" title="اضغط لإضافة هدف" class="badge-stable w-full py-1.5 bg-[#081c2b] flex items-center justify-center active:scale-95 select-none disabled:opacity-45 disabled:pointer-events-none">
+                            <button type="button" id="scoreTeamBPlusBtn" onclick="changeMatchScore('B', 1)" title="اضغط لإضافة هدف" class="badge-stable w-full py-2 bg-[#092032] flex items-center justify-center active:scale-95 select-none disabled:opacity-45 disabled:pointer-events-none">
                                 <span id="scoreTeamBVal" class="text-3xl font-black text-white tabular-nums leading-none">0</span>
                             </button>
-                            <button type="button" id="scoreTeamBMinusBtn" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1f628c] text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-40 disabled:pointer-events-none">
+                            <button type="button" id="scoreTeamBMinusBtn" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1f628c]/75 text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-40 disabled:pointer-events-none">
                                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
                                     <line x1="6" y1="12" x2="18" y2="12"></line>
                                 </svg>
@@ -6948,10 +6948,10 @@
             scoreNameMeasureCtx = c.getContext('2d');
         }
         const availW = Math.max(58, (el.clientWidth || 100) - 4);
-        let size = 12;
+        let size = 13;
         if (scoreNameMeasureCtx && text) {
             scoreNameMeasureCtx.font = `900 ${size}px Cairo, system-ui, sans-serif`;
-            while (size > 8.5 && scoreNameMeasureCtx.measureText(text).width > availW) {
+            while (size > 9 && scoreNameMeasureCtx.measureText(text).width > availW) {
                 size = Number((size - 0.5).toFixed(1));
                 scoreNameMeasureCtx.font = `900 ${size}px Cairo, system-ui, sans-serif`;
             }
@@ -7091,7 +7091,7 @@
             const iconEl = document.getElementById(iconId);
             if (btnEl) {
                 btnEl.disabled = teamSwitchLocked;
-                btnEl.classList.toggle('pl-6', !teamSwitchLocked);
+                btnEl.classList.toggle('pl-7', !teamSwitchLocked);
                 btnEl.classList.toggle('pr-2', !teamSwitchLocked);
                 btnEl.classList.toggle('px-2', teamSwitchLocked);
             }
