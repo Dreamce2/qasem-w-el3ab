@@ -1,15 +1,12 @@
-/* Service Worker for قسّم والعب — Full Offline PWA on GitHub Pages */
-const CORE_CACHE = 'qasem-w-el3ab-core-v19';
-const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v19';
+/* Service Worker for قسّم والعب — Bulletproof Full Offline PWA on GitHub Pages */
+const CORE_CACHE = 'qasem-w-el3ab-core-v19-offline';
+const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v19-offline';
 
 const CORE_ASSETS = [
     './',
     './index.html',
     './manifest.json',
-    './logo.png'
-];
-
-const LOCAL_FONT_ASSETS = [
+    './logo.png',
     './cairo.ttf',
     './cairo.woff2'
 ];
@@ -22,38 +19,49 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
     'cdn.tailwindcss.com'
 ]);
 
+// Remove the `redirected` flag from responses so iOS Safari & Chrome never reject cached navigation responses offline
+async function toCleanResponse(res) {
+    if (!res || !res.redirected) return res;
+    const body = await res.clone().arrayBuffer();
+    const headers = new Headers(res.headers);
+    return new Response(body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers
+    });
+}
+
+// Cache each file individually so a missing optional asset (e.g. cairo.woff2 or logo.png) NEVER breaks offline install
+async function precacheOne(cache, url) {
+    try {
+        const res = await fetch(new Request(url, { cache: 'reload' }));
+        if (res && res.ok) {
+            const clean = await toCleanResponse(res);
+            await cache.put(url, clean.clone());
+            if (url === './index.html') {
+                await cache.put('./', clean.clone());
+            }
+        }
+    } catch (e) {}
+}
+
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
         const coreCache = await caches.open(CORE_CACHE);
-        await coreCache.addAll(CORE_ASSETS);
+        await Promise.allSettled(CORE_ASSETS.map((url) => precacheOne(coreCache, url)));
 
-        // Pre-cache local Cairo font file into CORE_CACHE (supports cairo.ttf or cairo.woff2 without blocking install)
-        await Promise.allSettled(
-            LOCAL_FONT_ASSETS.map(async (fontUrl) => {
-                try {
-                    const res = await fetch(new Request(fontUrl, { cache: 'reload' }));
-                    if (res && res.ok) {
-                        await coreCache.put(fontUrl, res.clone());
-                    }
-                } catch (e) {}
-            })
-        );
-
-        // Best-effort pre-cache for Tailwind CDN (never blocks install)
         const runtimeCache = await caches.open(RUNTIME_CACHE);
         await Promise.allSettled(
             EXTERNAL_PRECACHE.map(async (url) => {
                 try {
-                    const req = new Request(url, { mode: 'cors' });
-                    const res = await fetch(req);
+                    const res = await fetch(new Request(url, { mode: 'cors' }));
                     if (res && (res.ok || res.type === 'opaque')) {
-                        await runtimeCache.put(url, res.clone());
+                        await runtimeCache.put(url, (await toCleanResponse(res)).clone());
                         return;
                     }
                 } catch (e) {}
                 try {
-                    const noCorsReq = new Request(url, { mode: 'no-cors' });
-                    const noCorsRes = await fetch(noCorsReq);
+                    const noCorsRes = await fetch(new Request(url, { mode: 'no-cors' }));
                     if (noCorsRes) {
                         await runtimeCache.put(url, noCorsRes.clone());
                     }
@@ -96,20 +104,23 @@ async function fetchWithTimeout(request, timeoutMs) {
 async function networkFirstNavigation(request) {
     const coreCache = await caches.open(CORE_CACHE);
     try {
-        const networkRes = await fetchWithTimeout(request, 3000);
+        const networkRes = await fetchWithTimeout(request, 2500);
         if (networkRes && networkRes.ok) {
-            coreCache.put('./index.html', networkRes.clone()).catch(() => {});
-            return networkRes;
+            const clean = await toCleanResponse(networkRes);
+            coreCache.put('./index.html', clean.clone()).catch(() => {});
+            coreCache.put('./', clean.clone()).catch(() => {});
+            return clean;
         }
     } catch (err) {
         // Offline or slow connection -> fall back to cached app shell
     }
-    const cachedExact = await coreCache.match(request);
-    if (cachedExact) return cachedExact;
-    const cachedIndex = await coreCache.match('./index.html');
-    if (cachedIndex) return cachedIndex;
-    const cachedRoot = await coreCache.match('./');
-    if (cachedRoot) return cachedRoot;
+
+    const cachedExact = await coreCache.match(request, { ignoreSearch: true });
+    if (cachedExact) return toCleanResponse(cachedExact);
+    const cachedIndex = await coreCache.match('./index.html', { ignoreSearch: true });
+    if (cachedIndex) return toCleanResponse(cachedIndex);
+    const cachedRoot = await coreCache.match('./', { ignoreSearch: true });
+    if (cachedRoot) return toCleanResponse(cachedRoot);
     return Response.error();
 }
 
@@ -121,7 +132,9 @@ async function cacheFirstWithBackgroundRefresh(request, cacheName, refresh = tru
     const fetchAndCache = async () => {
         const networkRes = await fetch(request);
         if (networkRes && (networkRes.ok || networkRes.type === 'opaque')) {
-            await cache.put(request, networkRes.clone());
+            const toStore = networkRes.type === 'opaque' ? networkRes : await toCleanResponse(networkRes);
+            await cache.put(request, toStore.clone());
+            return toStore;
         }
         return networkRes;
     };
@@ -152,7 +165,7 @@ self.addEventListener('fetch', (event) => {
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-    // 1. Page navigations (HTML) -> Network-first with fast offline fallback
+    // 1. Page navigations (HTML) -> Network-first with clean offline fallback
     if (request.mode === 'navigate') {
         event.respondWith(networkFirstNavigation(request));
         return;
