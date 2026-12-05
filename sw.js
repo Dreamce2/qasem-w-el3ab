@@ -1,6 +1,6 @@
 /* Service Worker for قسّم والعب — Bulletproof Full Offline PWA on GitHub Pages */
-const CORE_CACHE = 'qasem-w-el3ab-core-v21';
-const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v21';
+const CORE_CACHE = 'qasem-w-el3ab-core-v22';
+const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v22';
 
 const CORE_ASSETS = [
     './',

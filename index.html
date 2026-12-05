@@ -340,6 +340,24 @@
         .ps-lock-pulse {
             animation: psLockPulse 0.45s ease-out 1 !important;
         }
+        #timerDisplay {
+            font-size: clamp(3.85rem, 16.5vw, 4.75rem);
+            line-height: 0.95;
+            letter-spacing: -0.02em;
+        }
+        #powerSaverClock {
+            font-size: clamp(6.75rem, 33vw, 9.75rem);
+            line-height: 0.9;
+            letter-spacing: -0.03em;
+        }
+        .balance-subtle-num {
+            opacity: 0.24;
+            transition: opacity 0.15s ease;
+        }
+        .balance-subtle-num:active,
+        .balance-subtle-num:hover {
+            opacity: 0.78;
+        }
     </style>
 </head>
 <body>
@@ -399,7 +417,7 @@
                         <line x1="12" y1="14" x2="15" y2="11"/>
                         <circle cx="12" cy="14" r="8"/>
                     </svg>
-                    <span id="headerTimerLabel" class="tabular-nums">الماتش</span>
+                    <span id="headerTimerLabel" class="tabular-nums text-[13px]">الماتش</span>
                 </button>
                 <button type="button" onclick="clearAllPlayers(false)" title="مسح وإعادة ضبط" class="badge-stable px-2.5 py-1.5 rounded-xl bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1257,7 +1275,7 @@
             <div class="mt-2 space-y-2">
                 <!-- 1. Compact Countdown Clock & Controls Card -->
                 <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-2 text-center">
-                    <div class="flex items-center justify-between gap-2 py-0.5">
+                    <div class="flex items-center justify-between gap-1.5 py-1">
                         <!-- Right Button: Increase Time (+1 min) -->
                         <button type="button" id="btnIncTimerMin" onclick="adjustTimerMinutes(1)" title="زيادة دقيقة" aria-label="زيادة دقيقة" class="badge-stable w-9 h-9 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1266,7 +1284,7 @@
                             </svg>
                         </button>
 
-                        <div id="timerDisplay" class="text-[54px] sm:text-6xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center">15:00</div>
+                        <div id="timerDisplay" class="font-black text-white tabular-nums whitespace-nowrap flex-1 text-center">15:00</div>
 
                         <!-- Left Button: Decrease Time (-1 min) -->
                         <button type="button" id="btnDecTimerMin" onclick="adjustTimerMinutes(-1)" title="تقليل دقيقة" aria-label="تقليل دقيقة" class="badge-stable w-9 h-9 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
@@ -1437,9 +1455,9 @@
                     <div id="matchTeamsInputsContainer" class="scroll-isolated grid grid-cols-2 gap-1.5 max-h-[124px] overflow-y-auto"></div>
                 </div>
 
-                <!-- 4. Session Win Standings Card (Auto-shown once at least 1 match finishes) -->
-                <div id="matchSessionStatsCard" class="hidden rounded-2xl bg-slate-950/75 border border-amber-500/25 p-2 space-y-1.5">
-                    <div class="flex items-center justify-between gap-1.5 px-0.5">
+                <!-- 4. Session Win Standings Toggle Button & Collapsible Card (Starts collapsed to keep screen compact) -->
+                <div id="matchSessionStatsCard" class="hidden rounded-2xl bg-slate-950/75 border border-amber-500/30 overflow-hidden">
+                    <button type="button" id="matchSessionStatsToggleBtn" onclick="toggleMatchSessionStatsVisibility()" aria-expanded="false" class="badge-stable w-full px-2.5 py-2 flex items-center justify-between gap-2 text-right active:opacity-85 select-none">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
@@ -1452,16 +1470,24 @@
                             <span class="text-[11px] font-black text-amber-200 truncate">جدول الانتصارات</span>
                             <span id="matchSessionMatchesCount" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-extrabold tabular-nums shrink-0 leading-none">0 ماتش</span>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="undoLastMatchSessionStat()" title="تراجع عن آخر نتيجة" aria-label="تراجع عن آخر نتيجة" class="badge-stable h-6 px-2 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span id="matchSessionStatsToggleLabel" class="text-[10px] font-bold text-amber-300/75">عرض</span>
+                            <span id="matchSessionStatsArrow" class="text-amber-300 transition-transform duration-200 flex items-center justify-center shrink-0">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                            </span>
+                        </div>
+                    </button>
+                    <div id="matchSessionStatsBody" class="hidden px-2 pb-2 pt-1.5 space-y-1.5 border-t border-amber-500/20">
+                        <div id="matchSessionStatsList" class="scroll-isolated space-y-1 max-h-[128px] overflow-y-auto pr-0.5"></div>
+                        <div class="flex items-center justify-end gap-1.5 pt-0.5">
+                            <button type="button" onclick="undoLastMatchSessionStat()" title="تراجع عن آخر نتيجة" aria-label="تراجع عن آخر نتيجة" class="badge-stable h-6 px-2.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
                                 <span>تراجع</span>
                             </button>
-                            <button type="button" onclick="clearMatchSessionStats()" title="مسح إحصائية الجلسة" aria-label="مسح إحصائية الجلسة" class="badge-stable h-6 px-2 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
+                            <button type="button" onclick="clearMatchSessionStats()" title="مسح إحصائية الجلسة" aria-label="مسح إحصائية الجلسة" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
                                 <span>مسح</span>
                             </button>
                         </div>
                     </div>
-                    <div id="matchSessionStatsList" class="scroll-isolated space-y-1 max-h-[128px] overflow-y-auto pr-0.5"></div>
                 </div>
             </div>
 
@@ -1546,7 +1572,7 @@
 
         <!-- Minimal Top Bar: Live Current Time + Lock + Brightness + Auto + Exit -->
         <div class="relative z-20 w-full max-w-md mx-auto flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-1.5 text-neutral-500 text-xs font-extrabold min-w-0">
+            <div class="flex items-center gap-1.5 text-neutral-500 text-sm font-extrabold min-w-0">
                 <span id="powerSaverStateDot" class="w-2 h-2 rounded-full bg-emerald-700 shrink-0"></span>
                 <span id="powerSaverRealClock" class="tabular-nums tracking-wide whitespace-nowrap">--:--</span>
             </div>
@@ -1578,7 +1604,7 @@
         <div id="powerSaverMainContent" class="relative z-20 flex-1 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-4 py-3">
             <!-- Large Dim Countdown Clock -->
             <div class="text-center space-y-2 w-full">
-                <div id="powerSaverClock" class="text-[clamp(6.25rem,30vw,8.75rem)] font-black text-[#8fa69c] tracking-tight tabular-nums leading-[0.95]">15:00</div>
+                <div id="powerSaverClock" class="font-black text-[#8fa69c] tabular-nums whitespace-nowrap">15:00</div>
                 <div id="powerSaverStatusLine" class="text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2">أهداف الفوز: 3 أهداف</div>
             </div>
 
@@ -5601,12 +5627,12 @@
         const buildBalancePillAndDetails = (drawTeams, dIdx) => {
             const bal = evaluateDrawBalanceSummary(drawTeams);
             const textTone = bal.tone === 'emerald'
-                ? 'text-emerald-300/45 hover:text-emerald-300/80'
+                ? 'text-emerald-300'
                 : bal.tone === 'sky'
-                    ? 'text-sky-300/45 hover:text-sky-300/80'
-                    : 'text-amber-300/50 hover:text-amber-300/85';
+                    ? 'text-sky-300'
+                    : 'text-amber-300';
             const pillHtml = `
-                <button type="button" onclick="toggleDrawBalanceDetails(${dIdx})" title="توازن الفرق (اضغط للتفاصيل — داخل التطبيق فقط)" class="px-1 py-0.5 text-[10px] font-bold tabular-nums leading-none transition active:opacity-80 select-none ${textTone}">
+                <button type="button" onclick="toggleDrawBalanceDetails(${dIdx})" title="توازن الفرق (اضغط للتفاصيل — داخل التطبيق فقط)" class="balance-subtle-num px-1 py-0.5 text-[10px] font-bold tabular-nums leading-none select-none ${textTone}">
                     ${bal.pct}%
                 </button>
             `;
@@ -7617,8 +7643,8 @@
         if (clockEl) {
             if (clockEl.textContent !== formatted) clockEl.textContent = formatted;
             clockEl.className = isRed
-                ? 'ps-clock-red text-[clamp(6.25rem,30vw,8.75rem)] font-black text-[#cf7a7a] tracking-tight tabular-nums leading-[0.95]'
-                : 'text-[clamp(6.25rem,30vw,8.75rem)] font-black text-[#8fa69c] tracking-tight tabular-nums leading-[0.95]';
+                ? 'ps-clock-red font-black text-[#cf7a7a] tabular-nums whitespace-nowrap'
+                : 'font-black text-[#8fa69c] tabular-nums whitespace-nowrap';
         }
         if (clockOnly) return;
 
@@ -9000,6 +9026,24 @@
         renderMatchSessionStatsUI();
     }
 
+    let isMatchStatsOpen = false;
+
+    function applyMatchSessionStatsCollapsedUI() {
+        const body = document.getElementById('matchSessionStatsBody');
+        const arrow = document.getElementById('matchSessionStatsArrow');
+        const label = document.getElementById('matchSessionStatsToggleLabel');
+        const btn = document.getElementById('matchSessionStatsToggleBtn');
+        if (body) body.classList.toggle('hidden', !isMatchStatsOpen);
+        if (arrow) arrow.style.transform = isMatchStatsOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        if (label) label.textContent = isMatchStatsOpen ? 'إخفاء' : 'عرض';
+        if (btn) btn.setAttribute('aria-expanded', isMatchStatsOpen ? 'true' : 'false');
+    }
+
+    function toggleMatchSessionStatsVisibility() {
+        isMatchStatsOpen = !isMatchStatsOpen;
+        applyMatchSessionStatsCollapsedUI();
+    }
+
     function renderMatchSessionStatsUI() {
         const card = document.getElementById('matchSessionStatsCard');
         const listEl = document.getElementById('matchSessionStatsList');
@@ -9007,6 +9051,8 @@
         if (!card || !listEl) return;
 
         if (!matchSessionHistory.length) {
+            isMatchStatsOpen = false;
+            applyMatchSessionStatsCollapsedUI();
             card.classList.add('hidden');
             listEl.innerHTML = '';
             return;
@@ -9017,6 +9063,7 @@
 
         card.classList.remove('hidden');
         if (countEl) countEl.textContent = formatMatchCountLabel(matchSessionHistory.length);
+        applyMatchSessionStatsCollapsedUI();
 
         listEl.innerHTML = standings.map((row, idx) => {
             const isLeader = idx === 0 && topWins > 0;
@@ -9363,8 +9410,8 @@
             if (displayEl) {
                 displayEl.textContent = formatted;
                 displayEl.className = isRed
-                    ? 'text-[54px] sm:text-6xl font-black text-rose-400 tracking-wider tabular-nums leading-none flex-1 text-center'
-                    : 'text-[54px] sm:text-6xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center';
+                    ? 'font-black text-rose-400 tabular-nums whitespace-nowrap flex-1 text-center'
+                    : 'font-black text-white tabular-nums whitespace-nowrap flex-1 text-center';
             }
             const headerLabel = document.getElementById('headerTimerLabel');
             if (headerLabel) {
