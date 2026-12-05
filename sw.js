@@ -1,13 +1,12 @@
-/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v25) */
-const CORE_CACHE = 'qasem-w-el3ab-core-v25';
+/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v28) */
+const CORE_CACHE = 'qasem-w-el3ab-core-v28';
 
 const CORE_ASSETS = [
     './',
     './index.html',
     './manifest.json',
     './logo.png',
-    './cairo.ttf',
-    './cairo.woff2'
+    './cairo.ttf'
 ];
 
 // Remove the `redirected` flag from responses so iOS Safari & Chrome never reject cached navigation responses offline
@@ -22,7 +21,7 @@ async function toCleanResponse(res) {
     });
 }
 
-// Cache each file individually so a missing optional asset (e.g. cairo.woff2) NEVER breaks offline install
+// Cache each file individually so a single transient fetch error NEVER breaks offline install
 async function precacheOne(cache, url) {
     try {
         const res = await fetch(new Request(url, { cache: 'reload' }));
