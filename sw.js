@@ -1,6 +1,5 @@
-/* Service Worker for قسّم والعب — Bulletproof Full Offline PWA on GitHub Pages */
-const CORE_CACHE = 'qasem-w-el3ab-core-v22';
-const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v22';
+/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v25) */
+const CORE_CACHE = 'qasem-w-el3ab-core-v25';
 
 const CORE_ASSETS = [
     './',
@@ -10,14 +9,6 @@ const CORE_ASSETS = [
     './cairo.ttf',
     './cairo.woff2'
 ];
-
-const EXTERNAL_PRECACHE = [
-    'https://cdn.tailwindcss.com'
-];
-
-const ALLOWED_EXTERNAL_HOSTS = new Set([
-    'cdn.tailwindcss.com'
-]);
 
 // Remove the `redirected` flag from responses so iOS Safari & Chrome never reject cached navigation responses offline
 async function toCleanResponse(res) {
@@ -49,26 +40,6 @@ self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
         const coreCache = await caches.open(CORE_CACHE);
         await Promise.allSettled(CORE_ASSETS.map((url) => precacheOne(coreCache, url)));
-
-        const runtimeCache = await caches.open(RUNTIME_CACHE);
-        await Promise.allSettled(
-            EXTERNAL_PRECACHE.map(async (url) => {
-                try {
-                    const res = await fetch(new Request(url, { mode: 'cors' }));
-                    if (res && (res.ok || res.type === 'opaque')) {
-                        await runtimeCache.put(url, (await toCleanResponse(res)).clone());
-                        return;
-                    }
-                } catch (e) {}
-                try {
-                    const noCorsRes = await fetch(new Request(url, { mode: 'no-cors' }));
-                    if (noCorsRes) {
-                        await runtimeCache.put(url, noCorsRes.clone());
-                    }
-                } catch (e) {}
-            })
-        );
-
         await self.skipWaiting();
     })());
 });
@@ -78,7 +49,7 @@ self.addEventListener('activate', (event) => {
         const keys = await caches.keys();
         await Promise.all(
             keys
-                .filter((key) => key !== CORE_CACHE && key !== RUNTIME_CACHE)
+                .filter((key) => key !== CORE_CACHE)
                 .map((key) => caches.delete(key))
         );
         await self.clients.claim();
@@ -91,63 +62,45 @@ self.addEventListener('message', (event) => {
     }
 });
 
-async function fetchWithTimeout(request, timeoutMs) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-        return await fetch(request, { signal: controller.signal });
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-async function networkFirstNavigation(request) {
+// Pure Cache-First for Navigation: 0 KB network on normal opens; updates arrive cleanly via sw.js version bump
+async function cacheFirstNavigation(request) {
     const coreCache = await caches.open(CORE_CACHE);
-    try {
-        const networkRes = await fetchWithTimeout(request, 2500);
-        if (networkRes && networkRes.ok) {
-            const clean = await toCleanResponse(networkRes);
-            coreCache.put('./index.html', clean.clone()).catch(() => {});
-            coreCache.put('./', clean.clone()).catch(() => {});
-            return clean;
-        }
-    } catch (err) {
-        // Offline or slow connection -> fall back to cached app shell
-    }
-
     const cachedExact = await coreCache.match(request, { ignoreSearch: true });
     if (cachedExact) return toCleanResponse(cachedExact);
     const cachedIndex = await coreCache.match('./index.html', { ignoreSearch: true });
     if (cachedIndex) return toCleanResponse(cachedIndex);
     const cachedRoot = await coreCache.match('./', { ignoreSearch: true });
     if (cachedRoot) return toCleanResponse(cachedRoot);
-    return Response.error();
-}
-
-async function cacheFirstWithBackgroundRefresh(request, cacheName, refresh = true) {
-    const cache = await caches.open(cacheName);
-    const cached = await cache.match(request, { ignoreSearch: true })
-        || await cache.match(request.url, { ignoreSearch: true });
-
-    const fetchAndCache = async () => {
-        const networkRes = await fetch(request);
-        if (networkRes && (networkRes.ok || networkRes.type === 'opaque')) {
-            const toStore = networkRes.type === 'opaque' ? networkRes : await toCleanResponse(networkRes);
-            await cache.put(request, toStore.clone());
-            return toStore;
-        }
-        return networkRes;
-    };
-
-    if (cached) {
-        if (refresh) {
-            fetchAndCache().catch(() => {});
-        }
-        return cached;
-    }
 
     try {
-        return await fetchAndCache();
+        const networkRes = await fetch(request);
+        if (networkRes && networkRes.ok) {
+            const clean = await toCleanResponse(networkRes);
+            coreCache.put('./index.html', clean.clone()).catch(() => {});
+            coreCache.put('./', clean.clone()).catch(() => {});
+            return clean;
+        }
+        return networkRes;
+    } catch (err) {
+        return Response.error();
+    }
+}
+
+// Pure Cache-First for Same-Origin Static Assets: zero redundant background fetches
+async function cacheFirstStatic(request) {
+    const cache = await caches.open(CORE_CACHE);
+    const cached = await cache.match(request, { ignoreSearch: true })
+        || await cache.match(request.url, { ignoreSearch: true });
+    if (cached) return cached;
+
+    try {
+        const networkRes = await fetch(request);
+        if (networkRes && networkRes.ok) {
+            const clean = await toCleanResponse(networkRes);
+            await cache.put(request, clean.clone());
+            return clean;
+        }
+        return networkRes;
     } catch (err) {
         return Response.error();
     }
@@ -165,26 +118,18 @@ self.addEventListener('fetch', (event) => {
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-    // 1. Page navigations (HTML) -> Network-first with clean offline fallback
+    // 1. Page navigations (HTML) -> Instant Cache-First (0 KB network)
     if (request.mode === 'navigate') {
-        event.respondWith(networkFirstNavigation(request));
+        event.respondWith(cacheFirstNavigation(request));
         return;
     }
 
-    // 2. Same-origin assets (cairo.ttf, logo.png, manifest.json, index.html, etc.)
+    // 2. Same-origin assets (cairo.ttf, logo.png, manifest.json, index.html, etc.) -> Pure Cache-First
     if (url.origin === self.location.origin) {
         if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
-            event.respondWith(networkFirstNavigation(request));
-        } else if (/\.(?:ttf|woff2?|otf)$/i.test(url.pathname)) {
-            event.respondWith(cacheFirstWithBackgroundRefresh(request, CORE_CACHE, false));
+            event.respondWith(cacheFirstNavigation(request));
         } else {
-            event.respondWith(cacheFirstWithBackgroundRefresh(request, CORE_CACHE, true));
+            event.respondWith(cacheFirstStatic(request));
         }
-        return;
-    }
-
-    // 3. Tailwind CDN -> Cache-first so styling works offline
-    if (ALLOWED_EXTERNAL_HOSTS.has(url.hostname)) {
-        event.respondWith(cacheFirstWithBackgroundRefresh(request, RUNTIME_CACHE, true));
     }
 });
