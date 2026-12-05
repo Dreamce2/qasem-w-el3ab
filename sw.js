@@ -1,6 +1,6 @@
 /* Service Worker for قسّم والعب — Bulletproof Full Offline PWA on GitHub Pages */
-const CORE_CACHE = 'qasem-w-el3ab-core-v19-offline';
-const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v19-offline';
+const CORE_CACHE = 'qasem-w-el3ab-core-v21';
+const RUNTIME_CACHE = 'qasem-w-el3ab-runtime-v21';
 
 const CORE_ASSETS = [
     './',
@@ -31,7 +31,7 @@ async function toCleanResponse(res) {
     });
 }
 
-// Cache each file individually so a missing optional asset (e.g. cairo.woff2 or logo.png) NEVER breaks offline install
+// Cache each file individually so a missing optional asset (e.g. cairo.woff2) NEVER breaks offline install
 async function precacheOne(cache, url) {
     try {
         const res = await fetch(new Request(url, { cache: 'reload' }));

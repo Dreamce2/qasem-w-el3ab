@@ -1266,7 +1266,7 @@
                             </svg>
                         </button>
 
-                        <div id="timerDisplay" class="text-[42px] sm:text-5xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center">15:00</div>
+                        <div id="timerDisplay" class="text-[54px] sm:text-6xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center">15:00</div>
 
                         <!-- Left Button: Decrease Time (-1 min) -->
                         <button type="button" id="btnDecTimerMin" onclick="adjustTimerMinutes(-1)" title="تقليل دقيقة" aria-label="تقليل دقيقة" class="badge-stable w-9 h-9 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
@@ -1578,7 +1578,7 @@
         <div id="powerSaverMainContent" class="relative z-20 flex-1 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-4 py-3">
             <!-- Large Dim Countdown Clock -->
             <div class="text-center space-y-2 w-full">
-                <div id="powerSaverClock" class="text-[clamp(5.5rem,27vw,8rem)] font-black text-[#8fa69c] tracking-tight tabular-nums leading-[0.95]">15:00</div>
+                <div id="powerSaverClock" class="text-[clamp(6.25rem,30vw,8.75rem)] font-black text-[#8fa69c] tracking-tight tabular-nums leading-[0.95]">15:00</div>
                 <div id="powerSaverStatusLine" class="text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2">أهداف الفوز: 3 أهداف</div>
             </div>
 
@@ -2003,15 +2003,16 @@
     function buildRosterPersistencePayload() {
         return {
             players: players.map(p => {
-                const normSkill = normalizeSkillLevel(p.skill);
+                const isGk = Boolean(p.isGk);
+                const normSkill = isGk ? 1 : normalizeSkillLevel(p.skill);
                 const item = {
                     id: p.id,
                     name: p.name,
                     skill: normSkill,
-                    isGk: Boolean(p.isGk),
+                    isGk,
                     isCap: Boolean(p.isCap)
                 };
-                if (item.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
+                if (!isGk && item.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
                     item.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
                 }
                 return item;
@@ -2038,15 +2039,16 @@
                 if (!id || seenIds.has(id)) id = `p_restored_${idx}_${Math.random().toString(36).slice(2, 6)}`;
                 seenIds.add(id);
                 seenNames.add(normName);
-                const normSkill = normalizeSkillLevel(p?.skill);
+                const isGk = Boolean(p?.isGk);
+                const normSkill = isGk ? 1 : normalizeSkillLevel(p?.skill);
                 const item = {
                     id,
                     name,
                     skill: normSkill,
-                    isGk: Boolean(p?.isGk),
+                    isGk,
                     isCap: Boolean(p?.isCap)
                 };
-                if (item.isCap && p?.prevSkillBeforeCap != null && normSkill === 3) {
+                if (!isGk && item.isCap && p?.prevSkillBeforeCap != null && normSkill === 3) {
                     item.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
                 }
                 cleanPlayers.push(item);
@@ -2271,7 +2273,17 @@
         try {
             const raw = localStorage.getItem(SAVED_SQUAD_STORAGE_KEY);
             const parsed = raw ? JSON.parse(raw) : [];
-            savedSquad = Array.isArray(parsed) ? parsed : [];
+            savedSquad = Array.isArray(parsed)
+                ? parsed.map(item => {
+                    if (!item || typeof item !== 'object') return item;
+                    if (item.isGk) {
+                        const clean = { ...item, isGk: true, skill: 1 };
+                        delete clean.prevSkillBeforeCap;
+                        return clean;
+                    }
+                    return item;
+                }).filter(Boolean)
+                : [];
         } catch (err) {
             console.error('Saved squad load error:', err);
             savedSquad = [];
@@ -2355,31 +2367,33 @@
         let updated = 0;
         players.forEach((p, idx) => {
             const existing = savedSquad.find(s => normalizeName(s.name) === normalizeName(p.name));
-            const normSkill = normalizeSkillLevel(p.skill);
+            const isGk = Boolean(p.isGk);
+            const normSkill = isGk ? 1 : normalizeSkillLevel(p.skill);
             if (!existing) {
                 const item = {
                     id: 'sq_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
                     name: p.name,
                     skill: normSkill,
-                    isGk: Boolean(p.isGk),
+                    isGk,
                     isCap: Boolean(p.isCap)
                 };
-                if (item.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
+                if (!isGk && item.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
                     item.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
                 }
                 savedSquad.push(item);
                 savedSquadSelectedIds.add(item.id);
                 added++;
             } else {
+                const existingNormSkill = existing.isGk ? 1 : normalizeSkillLevel(existing.skill);
                 if (
-                    normalizeSkillLevel(existing.skill) !== normSkill ||
-                    Boolean(existing.isGk) !== Boolean(p.isGk) ||
+                    existingNormSkill !== normSkill ||
+                    Boolean(existing.isGk) !== isGk ||
                     Boolean(existing.isCap) !== Boolean(p.isCap)
                 ) {
                     existing.skill = normSkill;
-                    existing.isGk = Boolean(p.isGk);
+                    existing.isGk = isGk;
                     existing.isCap = Boolean(p.isCap);
-                    if (existing.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
+                    if (!isGk && existing.isCap && p.prevSkillBeforeCap != null && normSkill === 3) {
                         existing.prevSkillBeforeCap = normalizeSkillLevel(p.prevSkillBeforeCap);
                     } else {
                         delete existing.prevSkillBeforeCap;
@@ -2424,23 +2438,32 @@
         const item = savedSquad.find(p => p.id === id);
         if (!item) return;
         if (prop === 'skill') {
+            if (item.isGk) return;
             item.skill = getNextSkillLevel(item.skill);
             delete item.prevSkillBeforeCap;
         }
         if (prop === 'isCap') {
             if (!item.isCap) {
-                item.prevSkillBeforeCap = normalizeSkillLevel(item.skill);
                 item.isCap = true;
-                item.skill = 3;
+                if (!item.isGk) {
+                    item.prevSkillBeforeCap = normalizeSkillLevel(item.skill);
+                    item.skill = 3;
+                }
             } else {
                 item.isCap = false;
-                if (item.prevSkillBeforeCap != null) {
+                if (!item.isGk && item.prevSkillBeforeCap != null) {
                     item.skill = normalizeSkillLevel(item.prevSkillBeforeCap);
                     delete item.prevSkillBeforeCap;
                 }
             }
         }
-        if (prop === 'isGk') item.isGk = !item.isGk;
+        if (prop === 'isGk') {
+            item.isGk = !item.isGk;
+            if (item.isGk) {
+                item.skill = 1;
+                delete item.prevSkillBeforeCap;
+            }
+        }
         persistSavedSquad();
         renderSavedSquadList();
     }
@@ -2552,10 +2575,13 @@
                         <span class="text-xs font-bold text-slate-100 truncate">${escapeHtml(p.name)}</span>
                     </button>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'skill')" title="تبديل المستوى (عادي / لعيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[48px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${skillMeta.badgeClass}">
-                            ${skillMeta.icon}
-                            <span>${skillMeta.label}</span>
-                        </button>
+                        ${p.isGk
+                            ? `<span title="حارس مرمى (بدون تقييم)" class="badge-stable h-6 px-1.5 min-w-[48px] rounded-md border border-[#1f628c]/55 bg-[#0e2c42]/45 text-[#7dd3fc] text-[10px] font-extrabold flex items-center justify-center select-none">حارس</span>`
+                            : `<button type="button" onclick="toggleSavedSquadProp('${p.id}', 'skill')" title="تبديل المستوى (عادي / لعيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[48px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${skillMeta.badgeClass}">
+                                ${skillMeta.icon}
+                                <span>${skillMeta.label}</span>
+                            </button>`
+                        }
                         <button type="button" onclick="toggleSavedSquadProp('${p.id}', 'isCap')" title="كابتن" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isCap ? 'bg-[#362812] border-[#855c1c] text-[#fde68a]' : 'bg-[#0f172a] border-[#334155] text-[#94a3b8]'}">
                             ${CAPTAIN_ICON_SVG}
                         </button>
@@ -2591,12 +2617,13 @@
                 skipped++;
                 return;
             }
+            const isGk = Boolean(item.isGk);
             let assignCap = Boolean(item.isCap);
-            let playerSkill = normalizeSkillLevel(item.skill);
+            let playerSkill = isGk ? 1 : normalizeSkillLevel(item.skill);
             if (assignCap && currentCaps >= teamCount) {
                 assignCap = false;
                 demotedCaps++;
-                if (item.prevSkillBeforeCap != null) {
+                if (!isGk && item.prevSkillBeforeCap != null) {
                     playerSkill = normalizeSkillLevel(item.prevSkillBeforeCap);
                 }
             } else if (assignCap) {
@@ -2607,10 +2634,10 @@
                 id: 'p_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
                 name: item.name,
                 skill: playerSkill,
-                isGk: Boolean(item.isGk),
+                isGk,
                 isCap: assignCap
             };
-            if (assignCap && item.prevSkillBeforeCap != null && playerSkill === 3) {
+            if (!isGk && assignCap && item.prevSkillBeforeCap != null && playerSkill === 3) {
                 newPlayer.prevSkillBeforeCap = normalizeSkillLevel(item.prevSkillBeforeCap);
             }
             players.push(newPlayer);
@@ -2978,19 +3005,34 @@
             : idle;
     }
 
-    // Role and skill toggles in Single Add form
+    function setSkillRowDisabled(firstBtnId, isDisabled) {
+        const row = document.getElementById(firstBtnId)?.parentElement;
+        if (!row) return;
+        row.classList.toggle('opacity-35', isDisabled);
+        row.classList.toggle('pointer-events-none', isDisabled);
+    }
+
+    // Role and skill toggles in Single Add form (Goalkeepers have no skill rating)
     function toggleRoleInput(role) {
         if (role === 'isCap') {
             if (!singleRoleState.isCap) {
                 singlePrevSkillBeforeCap = selectedSkill;
                 singleRoleState.isCap = true;
-                selectSkill(3, false);
+                if (!singleRoleState.isGk) {
+                    selectSkill(3, false);
+                }
             } else {
                 singleRoleState.isCap = false;
-                if (singlePrevSkillBeforeCap !== null) {
+                if (!singleRoleState.isGk && singlePrevSkillBeforeCap !== null) {
                     selectSkill(singlePrevSkillBeforeCap, false);
                     singlePrevSkillBeforeCap = null;
                 }
+            }
+        } else if (role === 'isGk') {
+            singleRoleState.isGk = !singleRoleState.isGk;
+            if (singleRoleState.isGk) {
+                singlePrevSkillBeforeCap = null;
+                selectSkill(1, false);
             }
         } else {
             singleRoleState[role] = !singleRoleState[role];
@@ -3001,6 +3043,7 @@
     function updateRoleButtons() {
         applyRoleBtnStyle('gkRoleBtn', 'gkRoleCheck', singleRoleState.isGk, 'sky', 'bg-slate-900');
         applyRoleBtnStyle('capRoleBtn', 'capRoleCheck', singleRoleState.isCap, 'amber', 'bg-slate-900');
+        setSkillRowDisabled('skill-btn-1', singleRoleState.isGk);
     }
 
     function selectSkill(level, isManual = true) {
@@ -3037,14 +3080,15 @@
             }
         }
 
+        const finalSkill = isGk ? 1 : selectedSkill;
         const newPlayer = {
             id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             name,
-            skill: selectedSkill,
+            skill: finalSkill,
             isGk,
             isCap
         };
-        if (isCap && singlePrevSkillBeforeCap !== null && selectedSkill === 3) {
+        if (!isGk && isCap && singlePrevSkillBeforeCap !== null && finalSkill === 3) {
             newPlayer.prevSkillBeforeCap = normalizeSkillLevel(singlePrevSkillBeforeCap);
         }
         players.push(newPlayer);
@@ -3118,6 +3162,7 @@
         if (!player) return;
 
         if (prop === 'skill') {
+            if (player.isGk) return;
             player.skill = getNextSkillLevel(player.skill);
             delete player.prevSkillBeforeCap;
         } else if (prop === 'isCap') {
@@ -3132,12 +3177,14 @@
                     showToast(feasibility.reason, 'warn', 2200);
                     return;
                 }
-                player.prevSkillBeforeCap = normalizeSkillLevel(player.skill);
                 player.isCap = true;
-                player.skill = 3;
+                if (!player.isGk) {
+                    player.prevSkillBeforeCap = normalizeSkillLevel(player.skill);
+                    player.skill = 3;
+                }
             } else {
                 player.isCap = false;
-                if (player.prevSkillBeforeCap != null) {
+                if (!player.isGk && player.prevSkillBeforeCap != null) {
                     player.skill = normalizeSkillLevel(player.prevSkillBeforeCap);
                     delete player.prevSkillBeforeCap;
                 }
@@ -3150,6 +3197,10 @@
                 return;
             }
             player.isGk = nextIsGk;
+            if (nextIsGk) {
+                player.skill = 1;
+                delete player.prevSkillBeforeCap;
+            }
         }
 
         saveData();
@@ -3190,10 +3241,10 @@
         if (!player) return;
         editingPlayerId = id;
         tempEditState = {
-            skill: player.skill,
-            isGk: player.isGk,
-            isCap: player.isCap,
-            prevSkillBeforeCap: player.prevSkillBeforeCap != null ? normalizeSkillLevel(player.prevSkillBeforeCap) : null
+            skill: player.isGk ? 1 : normalizeSkillLevel(player.skill),
+            isGk: Boolean(player.isGk),
+            isCap: Boolean(player.isCap),
+            prevSkillBeforeCap: (!player.isGk && player.prevSkillBeforeCap != null) ? normalizeSkillLevel(player.prevSkillBeforeCap) : null
         };
 
         const nameInput = document.getElementById('editPlayerNameInput');
@@ -3229,12 +3280,14 @@
                     showToast(feasibility.reason, 'warn', 2200);
                     return;
                 }
-                tempEditState.prevSkillBeforeCap = normalizeSkillLevel(tempEditState.skill);
                 tempEditState.isCap = true;
-                tempEditState.skill = 3;
+                if (!tempEditState.isGk) {
+                    tempEditState.prevSkillBeforeCap = normalizeSkillLevel(tempEditState.skill);
+                    tempEditState.skill = 3;
+                }
             } else {
                 tempEditState.isCap = false;
-                if (tempEditState.prevSkillBeforeCap != null) {
+                if (!tempEditState.isGk && tempEditState.prevSkillBeforeCap != null) {
                     tempEditState.skill = normalizeSkillLevel(tempEditState.prevSkillBeforeCap);
                     tempEditState.prevSkillBeforeCap = null;
                 }
@@ -3249,11 +3302,16 @@
                 return;
             }
             tempEditState.isGk = nextIsGk;
+            if (nextIsGk) {
+                tempEditState.skill = 1;
+                tempEditState.prevSkillBeforeCap = null;
+            }
         }
         updateEditModalUI();
     }
 
     function setEditSkill(level) {
+        if (tempEditState.isGk) return;
         tempEditState.skill = normalizeSkillLevel(level);
         tempEditState.prevSkillBeforeCap = null;
         updateEditModalUI();
@@ -3263,6 +3321,7 @@
         applyRoleBtnStyle('editGkBtn', 'editGkCheck', tempEditState.isGk, 'sky', 'bg-slate-950');
         applyRoleBtnStyle('editCapBtn', 'editCapCheck', tempEditState.isCap, 'amber', 'bg-slate-950');
         applySkillBtnsStyle('edit-skill-1', 'edit-skill-2', 'edit-skill-3', tempEditState.skill, 'bg-slate-950');
+        setSkillRowDisabled('edit-skill-1', tempEditState.isGk);
     }
 
     function saveEditedPlayer() {
@@ -3285,10 +3344,10 @@
             return;
         }
         player.name = newName;
-        player.skill = tempEditState.skill;
-        player.isGk = tempEditState.isGk;
-        player.isCap = tempEditState.isCap;
-        if (player.isCap && tempEditState.prevSkillBeforeCap != null && player.skill === 3) {
+        player.isGk = Boolean(tempEditState.isGk);
+        player.skill = player.isGk ? 1 : normalizeSkillLevel(tempEditState.skill);
+        player.isCap = Boolean(tempEditState.isCap);
+        if (!player.isGk && player.isCap && tempEditState.prevSkillBeforeCap != null && player.skill === 3) {
             player.prevSkillBeforeCap = normalizeSkillLevel(tempEditState.prevSkillBeforeCap);
         } else {
             delete player.prevSkillBeforeCap;
@@ -4127,7 +4186,7 @@
         if (totalEl) totalEl.textContent = players.length;
         if (capEl) capEl.textContent = players.filter(p => p.isCap).length;
         if (gkEl) gkEl.textContent = players.filter(p => p.isGk).length;
-        if (proEl) proEl.textContent = players.filter(p => normalizeSkillLevel(p.skill) === 3).length;
+        if (proEl) proEl.textContent = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
 
         if (!container) return;
 
@@ -4169,10 +4228,13 @@
                     <span title="${escapeHtml(p.name)}" class="text-xs font-bold text-slate-100 flex-1 min-w-0 truncate text-right">${escapeHtml(formatRosterDisplayName(p.name))}</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="togglePlayerProp('${p.id}', 'skill')" title="تبديل المستوى (عادي / لعيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[50px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${skillMeta.badgeClass}">
-                        ${skillMeta.icon}
-                        <span>${skillMeta.label}</span>
-                    </button>
+                    ${p.isGk
+                        ? `<span title="حارس مرمى (بدون تقييم)" class="badge-stable h-6 px-1.5 min-w-[50px] rounded-md border border-[#1f628c]/55 bg-[#0e2c42]/45 text-[#7dd3fc] text-[10px] font-extrabold flex items-center justify-center select-none">حارس</span>`
+                        : `<button type="button" onclick="togglePlayerProp('${p.id}', 'skill')" title="تبديل المستوى (عادي / لعيب / جامد)" class="badge-stable h-6 px-1.5 min-w-[50px] rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95 ${skillMeta.badgeClass}">
+                            ${skillMeta.icon}
+                            <span>${skillMeta.label}</span>
+                        </button>`
+                    }
                     <button type="button" onclick="togglePlayerProp('${p.id}', 'isCap')" title="كابتن رأس مجموعة" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center active:scale-95 ${p.isCap ? 'bg-[#362812] border-[#855c1c] text-[#fde68a]' : 'bg-[#020617] border-[#334155] text-[#94a3b8]'}">
                         ${CAPTAIN_ICON_SVG}
                     </button>
@@ -4250,20 +4312,25 @@
         return constraints.map(c => ({ id: c.id, type: c.type, p1: c.p1, p2: c.p2 }));
     }
 
-    // Realistic 5-a-side football weights for the 3 skill tiers (Outfield vs Goalkeeper separated)
+    // Realistic 5-a-side football weights for outfield players only:
     // Outfield: عادي (1.0) | لعيب (2.2) | جامد (3.8)
-    // Goalkeeper: عادي (1.0) | لعيب (1.75) | جامد (2.6)
+    // Goalkeepers have NO skill rating — they receive an identical neutral weight and are distributed evenly across teams.
     const OUTFIELD_SKILL_WEIGHTS = { 1: 1.0, 2: 2.2, 3: 3.8 };
-    const GK_SKILL_WEIGHTS = { 1: 1.0, 2: 1.75, 3: 2.6 };
-    const GK_MISSING_COMPENSATION = 1.15;
     const SHORT_HANDED_COMPENSATION = 1.15;
 
-    function getPlayerEffectiveWeight(p) {
-        const lvl = normalizeSkillLevel(p?.skill);
-        return p?.isGk ? GK_SKILL_WEIGHTS[lvl] : OUTFIELD_SKILL_WEIGHTS[lvl];
+    function getNeutralGkWeight(playerList = players) {
+        const outfield = playerList.filter(p => !p.isGk);
+        if (!outfield.length) return 1.0;
+        const sum = outfield.reduce((s, p) => s + OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(p.skill)], 0);
+        return sum / outfield.length;
     }
 
-    // Evaluate true balance of any generated division (used for discreet in-app balance badge only — never exported)
+    function getPlayerEffectiveWeight(p, neutralGkWeight = 1.0) {
+        if (p?.isGk) return neutralGkWeight;
+        return OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(p?.skill)];
+    }
+
+    // Evaluate true balance of any generated division (used for discreet in-app balance number only — never exported)
     function evaluateDrawBalanceSummary(teams) {
         if (!Array.isArray(teams) || teams.length < 2) {
             return { pct: 100, label: 'متعادل', tone: 'emerald', teamStats: [] };
@@ -4271,7 +4338,7 @@
         const nTeams = teams.length;
         const flat = teams.flat();
         const totalPlayers = flat.length;
-        const totalGks = flat.filter(p => p.isGk).length;
+        const neutralGkW = getNeutralGkWeight(flat);
         const minSize = Math.floor(totalPlayers / nTeams);
         const remainder = totalPlayers % nTeams;
         const largerCount = remainder;
@@ -4280,10 +4347,8 @@
             minSize >= 5 || (minSize >= 4 && largerCount < smallerCount)
         );
         const useShortHanded = remainder > 0 && !usePerPlayerRate;
-        const hasPartialGks = totalGks > 0 && totalGks < nTeams;
-        const noGkCount = hasPartialGks ? (nTeams - totalGks) : 0;
 
-        const totalPower = flat.reduce((s, p) => s + getPlayerEffectiveWeight(p), 0);
+        const totalPower = flat.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0);
         const avgPower = totalPower / nTeams;
         const avgRate = totalPower / Math.max(1, totalPlayers);
         const avgSize = totalPlayers / nTeams;
@@ -4293,7 +4358,8 @@
             const gkCount = team.filter(p => p.isGk).length;
             const outGamed = team.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
             const outLa3eeb = team.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 2).length;
-            const power = team.reduce((s, p) => s + getPlayerEffectiveWeight(p), 0);
+            const power = team.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0);
+            const outfieldPower = team.reduce((s, p) => s + (p.isGk ? 0 : OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(p.skill)]), 0);
 
             let target = avgPower;
             if (usePerPlayerRate) {
@@ -4302,11 +4368,6 @@
                 target += size === minSize
                     ? SHORT_HANDED_COMPENSATION * (largerCount / nTeams)
                     : -SHORT_HANDED_COMPENSATION * (smallerCount / nTeams);
-            }
-            if (hasPartialGks) {
-                target += gkCount === 0
-                    ? GK_MISSING_COMPENSATION * (totalGks / nTeams)
-                    : -GK_MISSING_COMPENSATION * (noGkCount / nTeams);
             }
 
             const rawResidual = power - target;
@@ -4317,7 +4378,7 @@
             return {
                 idx,
                 name: teamNames[idx] || `الفريق ${idx + 1}`,
-                power,
+                power: outfieldPower,
                 size,
                 gkCount,
                 outGamed,
@@ -4354,10 +4415,10 @@
 
     // Ultra-strict, fast & fair team-generation solver:
     // Priority hierarchy:
-    // 1) Hard constraints (Captains, Avoids, Links, Goalkeepers, Team Sizes)
-    // 2) Outfield Star ("جامد") evenness (GK skill never steals an outfield star slot)
-    // 3) True total team strength balance (realistic 3-tier outfield weights + independent GK strength + uneven/partial-GK compensation)
-    // 4) Outfield strength balance + smooth "لعيب" and "عادي" distribution
+    // 1) Hard constraints (Captains, Avoids, Links, Even Goalkeeper distribution, Team Sizes)
+    // 2) Outfield Star ("جامد") evenness
+    // 3) True outfield strength balance (neutral goalkeeper weighting, uneven count intelligence)
+    // 4) Smooth "لعيب" and "عادي" distribution
     function computeBalancedTeams(usedSignatures = null, options = {}) {
         const { strictnessBoost = 0, pairHistory = null } = options;
         const solverStartMs = performance.now();
@@ -4366,11 +4427,12 @@
         const avoids = constraints.filter(c => c.type === 'avoid');
         const totalPlayers = players.length;
         const totalGks = players.filter(p => p.isGk).length;
+        const neutralGkW = getNeutralGkWeight(players);
         const totalOutGamed = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
         const totalOutLa3eeb = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 2).length;
         const totalOutNormal = players.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 1).length;
-        const totalPower = players.reduce((s, p) => s + getPlayerEffectiveWeight(p), 0);
-        const totalOutfieldPower = players.reduce((s, p) => s + (p.isGk ? 0 : getPlayerEffectiveWeight(p)), 0);
+        const totalPower = players.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0);
+        const totalOutfieldPower = players.reduce((s, p) => s + (p.isGk ? 0 : OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(p.skill)]), 0);
 
         const minTeamSize = Math.floor(totalPlayers / teamCount);
         const maxTeamSize = Math.ceil(totalPlayers / teamCount);
@@ -4385,11 +4447,6 @@
             minTeamSize >= 5 || (minTeamSize >= 4 && largerTeamsCount < smallerTeamsCount)
         );
         const useShortHandedMode = remainder > 0 && !usePerPlayerRateMode;
-
-        // Partial goalkeeper compensation (e.g., 2 GKs for 3 teams):
-        // Teams without a specialist GK receive stronger outfield quality to balance overall match strength.
-        const hasPartialGks = totalGks > 0 && totalGks < teamCount;
-        const noGkTeamsCount = hasPartialGks ? (teamCount - totalGks) : 0;
 
         const minGkPerTeam = Math.floor(totalGks / teamCount);
         const maxGkPerTeam = Math.ceil(totalGks / teamCount);
@@ -4407,8 +4464,8 @@
         const avgOutGamed = totalOutGamed / teamCount;
         const avgOutLa3eeb = totalOutLa3eeb / teamCount;
 
-        // Compute ideal zero-sum target total strength for a team given its size and GK status
-        function getTeamTargetPower(size, gkCount) {
+        // Compute ideal zero-sum target strength for a team given its size (GKs are neutral)
+        function getTeamTargetPower(size) {
             let target = avgPowerPerTeam;
             if (usePerPlayerRateMode) {
                 target = size * avgPowerPerPlayer;
@@ -4417,14 +4474,6 @@
                     target += SHORT_HANDED_COMPENSATION * (largerTeamsCount / teamCount);
                 } else {
                     target -= SHORT_HANDED_COMPENSATION * (smallerTeamsCount / teamCount);
-                }
-            }
-
-            if (hasPartialGks) {
-                if (gkCount === 0) {
-                    target += GK_MISSING_COMPENSATION * (totalGks / teamCount);
-                } else {
-                    target -= GK_MISSING_COMPENSATION * (noGkTeamsCount / teamCount);
                 }
             }
             return target;
@@ -4466,8 +4515,8 @@
                 outGamedCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 3).length,
                 outLa3eebCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 2).length,
                 outNormalCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 1).length,
-                powerSum: groupPlayers.reduce((s, x) => s + getPlayerEffectiveWeight(x), 0),
-                outfieldPowerSum: groupPlayers.reduce((s, x) => s + (x.isGk ? 0 : getPlayerEffectiveWeight(x)), 0),
+                powerSum: groupPlayers.reduce((s, x) => s + getPlayerEffectiveWeight(x, neutralGkW), 0),
+                outfieldPowerSum: groupPlayers.reduce((s, x) => s + (x.isGk ? 0 : OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(x.skill)]), 0),
                 size: groupPlayers.length,
                 avoidDegree: externalAvoids.size
             });
@@ -4538,14 +4587,14 @@
                     fairnessScore += 10000000 * (minTeamSize - size);
                 }
 
-                // Tier 2: Outfield star ("جامد") evenness — a star GK never steals an outfield star
+                // Tier 2: Outfield star ("جامد") evenness
                 if (outGamedCount > maxOutGamedPerTeam) {
                     fairnessScore += 750000 * (outGamedCount - maxOutGamedPerTeam);
                 } else if (outGamedCount < minOutGamedPerTeam) {
                     fairnessScore += 750000 * (minOutGamedPerTeam - outGamedCount);
                 }
 
-                // Tier 4: Gentle tie-breaker for outfield "لعيب" and "عادي" counts (never breaks total strength equality)
+                // Tier 4: Gentle tie-breaker for outfield "لعيب" and "عادي" counts
                 if (outLa3eebCount > maxOutLa3eebPerTeam) {
                     fairnessScore += 10000 * (outLa3eebCount - maxOutLa3eebPerTeam);
                 } else if (outLa3eebCount < minOutLa3eebPerTeam) {
@@ -4557,8 +4606,8 @@
                     fairnessScore += 6000 * (minOutNormalPerTeam - outNormalCount);
                 }
 
-                // Tier 3: True effective team power (Outfield + GK) against smart target
-                const targetPower = getTeamTargetPower(size, gkCount);
+                // Tier 3: Effective team strength residual against target (GKs neutral)
+                const targetPower = getTeamTargetPower(size);
                 const rawResidual = powerSum - targetPower;
                 const effectiveResidual = usePerPlayerRateMode
                     ? (rawResidual / Math.max(1, size)) * avgTeamSize
@@ -4621,7 +4670,7 @@
             fairnessScore += outGamedSpread * 35000;
             fairnessScore += outGamedVariance * 18000;
 
-            // Tier 3: Primary total strength balance (Outfield + GK combined)
+            // Tier 3: Primary outfield strength balance
             fairnessScore += residualSpread * 360000;
             fairnessScore += residualVariance * 140000;
 
@@ -4703,7 +4752,7 @@
                     }
                 }
 
-                // 1b. Generalized multi-unit swaps (k vs matching subset of >=2 units, for linked groups of size 2, 3, 4+)
+                // 1b. Generalized multi-unit swaps (for linked groups of size 2, 3, 4+)
                 if (performance.now() <= deadlineMs && baseUnits.some(u => u.size >= 2)) {
                     const teamTotalSize = (arr) => {
                         let s = 0;
@@ -4856,7 +4905,7 @@
             return bestE;
         }
 
-        // Phase 1: Multi-start constrained greedy generation aligned with Outfield/GK separated fairness
+        // Phase 1: Multi-start constrained greedy generation (neutral GK weighting)
         const totalAttempts = Math.min(1800, 750 + strictnessBoost * 250);
         const topCandidates = [];
         const seenCandidateSigs = new Set();
@@ -4923,14 +4972,12 @@
                     if (newOutGamed > maxOutGamedPerTeam) cost += 750000 * (newOutGamed - maxOutGamedPerTeam);
                     cost += newOutGamed * 2400;
 
-                    // Tier 3: Projected effective team power (with partial GK compensation)
+                    // Tier 3: Projected effective team power (GKs neutral)
                     const projectedPower = t.powerSum + unit.powerSum;
-                    const projectedGk = t.gkCount + unit.gkCount;
-                    const gkBias = hasPartialGks ? (projectedGk === 0 ? -0.9 : 0.45) : 0;
                     if (usePerPlayerRateMode) {
-                        cost += ((projectedPower / Math.max(1, newSize)) + (gkBias / Math.max(1, newSize))) * 9000;
+                        cost += (projectedPower / Math.max(1, newSize)) * 9000;
                     } else {
-                        cost += (projectedPower + gkBias) * 3200;
+                        cost += projectedPower * 3200;
                     }
 
                     // Tier 4: Gentle outfield "لعيب" and "عادي" tie-breaker
@@ -5420,13 +5467,17 @@
         updateSwapHintBar();
         renderAllResults(false, -2);
 
-        const skillDiff = Math.abs(normalizeSkillLevel(firstPlayer.skill) - normalizeSkillLevel(clickedPlayer.skill));
-        if (skillDiff >= 2) {
-            showToast(`تم التبديل • فرق مستوى كبير (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, 'warn', 2500);
-        } else if (skillDiff === 1) {
-            showToast(`تم التبديل • فرق مستوى بسيط (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, '⇄', 2100);
-        } else {
+        if (firstPlayer.isGk || clickedPlayer.isGk) {
             showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
+        } else {
+            const skillDiff = Math.abs(normalizeSkillLevel(firstPlayer.skill) - normalizeSkillLevel(clickedPlayer.skill));
+            if (skillDiff >= 2) {
+                showToast(`تم التبديل • فرق مستوى كبير (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, 'warn', 2500);
+            } else if (skillDiff === 1) {
+                showToast(`تم التبديل • فرق مستوى بسيط (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, '⇄', 2100);
+            } else {
+                showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
+            }
         }
         if (swapFlashTimer) {
             clearTimeout(swapFlashTimer);
@@ -5549,21 +5600,20 @@
 
         const buildBalancePillAndDetails = (drawTeams, dIdx) => {
             const bal = evaluateDrawBalanceSummary(drawTeams);
-            const pillTone = bal.tone === 'emerald'
-                ? 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]'
+            const textTone = bal.tone === 'emerald'
+                ? 'text-emerald-300/45 hover:text-emerald-300/80'
                 : bal.tone === 'sky'
-                    ? 'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]'
-                    : 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+                    ? 'text-sky-300/45 hover:text-sky-300/80'
+                    : 'text-amber-300/50 hover:text-amber-300/85';
             const pillHtml = `
-                <button type="button" onclick="toggleDrawBalanceDetails(${dIdx})" title="اضغط لعرض تفاصيل توازن الفرق (داخل التطبيق فقط)" class="badge-stable h-6 px-2 rounded-md border text-[10px] font-extrabold flex items-center gap-1 active:scale-95 ${pillTone}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span>
-                    <span>توازن ${bal.pct}%</span>
+                <button type="button" onclick="toggleDrawBalanceDetails(${dIdx})" title="توازن الفرق (اضغط للتفاصيل — داخل التطبيق فقط)" class="px-1 py-0.5 text-[10px] font-bold tabular-nums leading-none transition active:opacity-80 select-none ${textTone}">
+                    ${bal.pct}%
                 </button>
             `;
             const detailsHtml = `
                 <div id="drawBalanceDetails-${dIdx}" class="hidden rounded-lg bg-slate-950/85 border border-slate-800 px-2 py-1.5 space-y-1">
                     <div class="flex items-center justify-between gap-2 text-[9.5px] font-bold text-slate-400">
-                        <span>تقييم القوة (داخل التطبيق فقط — لا يظهر في الصورة أو الفيديو)</span>
+                        <span>تقييم قوة الملعب (داخل التطبيق فقط — لا يظهر في الصورة أو الفيديو)</span>
                         <span class="text-emerald-300 font-black shrink-0">${bal.label}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -5625,7 +5675,7 @@
         });
     }
 
-    // Export crisp high-DPI PNG directly via native Canvas (NO icons next to names)
+    // Export crisp high-DPI PNG directly via native Canvas (NO icons next to names; large, legible typography matching in-app display)
     async function downloadResultImage() {
         const draws = allGeneratedDraws;
         const btn = document.getElementById('saveImgBtn');
@@ -5642,29 +5692,28 @@
             const activeRules = getMatchRulesLines();
             const isMultiDraw = draws.length > 1;
             const W = 720;
-            const outerPad = 18;
-            const cardPad = 20;
+            const outerPad = 10;
+            const cardPad = 12;
             const contentX = outerPad + cardPad;
             const contentW = W - contentX * 2;
-            const headerH = 56;
-            const colGap = 12;
-            const rowGap = 12;
-            const drawGap = 16;
-            const teamHeaderH = 40;
-            const playerRowH = 36;
+            const headerH = 54;
+            const rowGap = 10;
+            const drawGap = 13;
+            const teamHeaderH = 44;
+            const playerRowH = 44;
 
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('Canvas context unavailable');
-            ctx.font = '700 16px Cairo, sans-serif';
-            const maxRuleTextW = contentW - 48;
-            const ruleLineStep = 26;
+            ctx.font = '700 17.5px Cairo, sans-serif';
+            const maxRuleTextW = contentW - 44;
+            const ruleLineStep = 28;
             const ruleItemGap = 6;
             const wrappedRuleGroups = activeRules.map(r => wrapCanvasLines(ctx, r, maxRuleTextW)).filter(g => g.length > 0);
             const totalRuleLines = wrappedRuleGroups.reduce((sum, g) => sum + g.length, 0);
             const rulesH = wrappedRuleGroups.length
-                ? Math.max(82, 52 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
-                : 78;
+                ? Math.max(86, 54 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
+                : 80;
 
             const teamHeaderColors = [
                 ['#059669', '#10b981'],
@@ -5673,12 +5722,13 @@
                 ['#7c3aed', '#8b5cf6']
             ];
 
-            let cursorY = outerPad + cardPad + headerH + 14;
+            let cursorY = outerPad + cardPad + headerH + 10;
             const drawLayouts = draws.map((drawTeams, dIdx) => {
                 const isThreeCol = drawTeams.length === 3 || drawTeams.length === 6;
                 const cols = isThreeCol ? 3 : 2;
-                const boxPad = isMultiDraw ? 14 : 0;
-                const boxHeaderH = isMultiDraw ? 42 : 0;
+                const colGap = isThreeCol ? 7 : 12;
+                const boxPad = isMultiDraw ? 8 : 0;
+                const boxHeaderH = isMultiDraw ? 38 : 0;
                 const innerX = contentX + boxPad;
                 const innerW = contentW - boxPad * 2;
                 const cardW = (innerW - (cols - 1) * colGap) / cols;
@@ -5691,7 +5741,7 @@
                 for (let r = 0; r < gridRows; r++) {
                     const rowTeams = drawTeams.slice(r * cols, (r + 1) * cols);
                     const maxPlayers = Math.max(...rowTeams.map(t => t.length), 1);
-                    const cardH = teamHeaderH + 16 + maxPlayers * playerRowH;
+                    const cardH = teamHeaderH + 10 + maxPlayers * playerRowH;
 
                     rowTeams.forEach((team, cIdx) => {
                         const teamIdx = r * cols + cIdx;
@@ -5722,7 +5772,7 @@
             ctx.fillStyle = '#0b1120';
             ctx.fillRect(0, 0, W, H);
 
-            drawRoundedRect(ctx, outerPad, outerPad, W - outerPad * 2, proCardH, 22);
+            drawRoundedRect(ctx, outerPad, outerPad, W - outerPad * 2, proCardH, 20);
             const cardGrad = ctx.createLinearGradient(outerPad, outerPad, W - outerPad, outerPad + proCardH);
             cardGrad.addColorStop(0, '#0f172a');
             cardGrad.addColorStop(0.5, '#1e293b');
@@ -5733,16 +5783,16 @@
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            const headerMidY = outerPad + cardPad + headerH / 2 - 4;
-            drawCanvasSoccerBall(ctx, W - contentX - 13, headerMidY, 11);
+            const headerMidY = outerPad + cardPad + headerH / 2 - 3;
+            drawCanvasSoccerBall(ctx, W - contentX - 13, headerMidY, 12);
             ctx.textAlign = 'right';
             ctx.fillStyle = '#ffffff';
-            ctx.font = '900 24px Cairo, sans-serif';
-            ctx.fillText('تقسيمة المجموعات', W - contentX - 30, headerMidY);
+            ctx.font = '900 26px Cairo, sans-serif';
+            ctx.fillText('تقسيمة المجموعات', W - contentX - 32, headerMidY);
             if (isMultiDraw) {
                 const badgeText = `${draws.length} تقسيمات`;
-                ctx.font = '800 14px Cairo, sans-serif';
-                const badgeW = Math.max(88, ctx.measureText(badgeText).width + 26);
+                ctx.font = '800 14.5px Cairo, sans-serif';
+                const badgeW = Math.max(92, ctx.measureText(badgeText).width + 26);
                 const badgeH = 28;
                 drawRoundedRect(ctx, contentX, headerMidY - badgeH / 2, badgeW, badgeH, 14);
                 ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
@@ -5765,17 +5815,17 @@
 
             for (const dl of drawLayouts) {
                 if (isMultiDraw) {
-                    drawRoundedRect(ctx, contentX, dl.boxTop, contentW, dl.boxH, 16);
+                    drawRoundedRect(ctx, contentX, dl.boxTop, contentW, dl.boxH, 15);
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
                     ctx.fill();
                     ctx.strokeStyle = 'rgba(99, 102, 241, 0.32)';
                     ctx.lineWidth = 1.2;
                     ctx.stroke();
 
-                    const numSize = 24;
-                    const divMidY = dl.boxTop + 26;
-                    const badgeX = W - contentX - 14 - numSize;
-                    drawRoundedRect(ctx, badgeX, divMidY - numSize / 2, numSize, numSize, 7);
+                    const numSize = 23;
+                    const divMidY = dl.boxTop + 23;
+                    const badgeX = W - contentX - 10 - numSize;
+                    drawRoundedRect(ctx, badgeX, divMidY - numSize / 2, numSize, numSize, 6);
                     ctx.fillStyle = 'rgba(99, 102, 241, 0.25)';
                     ctx.fill();
                     ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
@@ -5784,27 +5834,27 @@
 
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#c7d2fe';
-                    ctx.font = '900 13px Cairo, sans-serif';
+                    ctx.font = '900 13.5px Cairo, sans-serif';
                     ctx.fillText(String(dl.drawIdx + 1), badgeX + numSize / 2, divMidY);
 
                     ctx.textAlign = 'right';
                     ctx.fillStyle = '#c7d2fe';
-                    ctx.font = '900 16px Cairo, sans-serif';
-                    ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 10, divMidY);
+                    ctx.font = '900 17px Cairo, sans-serif';
+                    ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 8, divMidY);
 
                     ctx.strokeStyle = 'rgba(99, 102, 241, 0.22)';
                     ctx.lineWidth = 1;
                     ctx.beginPath();
-                    ctx.moveTo(contentX + 14, dl.boxTop + 44);
-                    ctx.lineTo(W - contentX - 14, dl.boxTop + 44);
+                    ctx.moveTo(contentX + 10, dl.boxTop + 40);
+                    ctx.lineTo(W - contentX - 10, dl.boxTop + 40);
                     ctx.stroke();
                 }
 
                 for (const card of dl.cards) {
-                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 14);
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 13);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                     ctx.fill();
-                    ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
+                    ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)';
                     ctx.lineWidth = 1.2;
                     ctx.stroke();
 
@@ -5813,7 +5863,7 @@
                     hGrad.addColorStop(0, c1);
                     hGrad.addColorStop(1, c2);
                     ctx.save();
-                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 14);
+                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 13);
                     ctx.clip();
                     ctx.fillStyle = hGrad;
                     ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
@@ -5821,32 +5871,32 @@
 
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = card.isThreeCol ? '900 16px Cairo, sans-serif' : '900 18px Cairo, sans-serif';
-                    ctx.fillText(teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2);
+                    ctx.font = card.isThreeCol ? '900 19px Cairo, sans-serif' : '900 21px Cairo, sans-serif';
+                    ctx.fillText(teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2 + 1);
 
                     card.team.forEach((p, idx) => {
-                        const rowTop = card.y + teamHeaderH + 8 + idx * playerRowH;
-                        const rowH = playerRowH - 6;
+                        const rowTop = card.y + teamHeaderH + 5 + idx * playerRowH;
+                        const rowH = playerRowH - 5;
                         const rowMidY = rowTop + rowH / 2;
 
-                        drawRoundedRect(ctx, card.x + 8, rowTop, card.w - 16, rowH, 8);
-                        ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.72)' : 'rgba(30, 41, 59, 0.36)';
+                        drawRoundedRect(ctx, card.x + 4, rowTop, card.w - 8, rowH, 8);
+                        ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.78)' : 'rgba(30, 41, 59, 0.42)';
                         ctx.fill();
 
                         const numStr = `${idx + 1}.`;
                         ctx.textAlign = 'right';
-                        ctx.font = card.isThreeCol ? '900 13px Cairo, sans-serif' : '900 14px Cairo, sans-serif';
+                        ctx.font = card.isThreeCol ? '900 15.5px Cairo, sans-serif' : '900 17px Cairo, sans-serif';
                         ctx.fillStyle = '#34d399';
-                        const rightAnchor = card.x + card.w - 15;
+                        const rightAnchor = card.x + card.w - 9;
                         ctx.fillText(numStr, rightAnchor, rowMidY);
                         const numW = ctx.measureText(numStr).width;
 
-                        const baseFontPx = card.isThreeCol ? 14 : 16;
-                        const maxNameW = Math.max(40, card.w - 30 - numW - 6);
-                        const fittedPx = fitCanvasFontSize(ctx, p.name, maxNameW, baseFontPx, 10, '700');
-                        ctx.font = `700 ${fittedPx}px Cairo, sans-serif`;
-                        ctx.fillStyle = '#f1f5f9';
-                        ctx.fillText(truncateCanvasText(ctx, p.name, maxNameW), rightAnchor - numW - 6, rowMidY);
+                        const baseFontPx = card.isThreeCol ? 19.5 : 22;
+                        const maxNameW = Math.max(46, card.w - 17 - numW - 4);
+                        const fittedPx = fitCanvasFontSize(ctx, p.name, maxNameW, baseFontPx, 12, '800');
+                        ctx.font = `800 ${fittedPx}px Cairo, sans-serif`;
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.fillText(truncateCanvasText(ctx, p.name, maxNameW), rightAnchor - numW - 4, rowMidY);
                     });
                 }
             }
@@ -5859,30 +5909,30 @@
             ctx.stroke();
 
             const rulesRight = W - contentX;
-            drawRoundedRect(ctx, rulesRight - 20, rulesTop + 14, 5, 18, 3);
+            drawRoundedRect(ctx, rulesRight - 20, rulesTop + 14, 5, 19, 3);
             ctx.fillStyle = '#34d399';
             ctx.fill();
 
             ctx.textAlign = 'right';
             ctx.fillStyle = '#6ee7b7';
-            ctx.font = '900 16px Cairo, sans-serif';
+            ctx.font = '900 18px Cairo, sans-serif';
             ctx.fillText('نظام اللعب', rulesRight - 30, rulesTop + 23);
 
             ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(contentX + 16, rulesTop + 42);
-            ctx.lineTo(rulesRight - 16, rulesTop + 42);
+            ctx.moveTo(contentX + 16, rulesTop + 44);
+            ctx.lineTo(rulesRight - 16, rulesTop + 44);
             ctx.stroke();
 
             ctx.fillStyle = '#e2e8f0';
-            ctx.font = '700 16px Cairo, sans-serif';
-            let ruleCursorY = rulesTop + 64;
+            ctx.font = '700 17.5px Cairo, sans-serif';
+            let ruleCursorY = rulesTop + 67;
             wrappedRuleGroups.forEach((linesGroup, gIdx) => {
                 linesGroup.forEach((lineStr, lIdx) => {
                     if (lIdx === 0) {
                         ctx.beginPath();
-                        ctx.arc(rulesRight - 22, ruleCursorY, 3.2, 0, Math.PI * 2);
+                        ctx.arc(rulesRight - 22, ruleCursorY, 3.3, 0, Math.PI * 2);
                         ctx.fillStyle = '#34d399';
                         ctx.fill();
                     }
@@ -5897,7 +5947,7 @@
 
             ctx.textAlign = 'center';
             ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
-            ctx.font = '300 14px Cairo, sans-serif';
+            ctx.font = '300 14.5px Cairo, sans-serif';
             ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 22);
 
             const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
@@ -6522,29 +6572,30 @@
         if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
         dlBtn?.classList.add('hidden');
 
-        // Larger, clearer typography and tighter margins so multi-draw videos read effortlessly on WhatsApp
+        // Compact 720x1280 layout so 3 divisions + rules appear together in ONE single screen; 4+ divisions smoothly zoom out at the end
         const activeRules = getMatchRulesLines();
         const W = 720;
         const isMultiDraw = draws.length > 1;
-        const padX = 18;
-        const rowGap = 14;
-        const headerH = 88;
-        const teamHeaderH = 46;
-        const playerRowH = 42;
-        const drawGap = 22;
-        const bottomPad = 24;
+        const isCompactThree = draws.length >= 3;
+        const padX = isCompactThree ? 12 : 16;
+        const rowGap = isCompactThree ? 8 : 12;
+        const headerH = isCompactThree ? 62 : 82;
+        const teamHeaderH = isCompactThree ? 38 : 44;
+        const playerRowH = isCompactThree ? 35 : 42;
+        const drawGap = isCompactThree ? 10 : 18;
+        const bottomPad = isCompactThree ? 14 : 22;
 
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
-        ctx.font = '700 17.5px Cairo, sans-serif';
-        const maxRuleW = W - padX * 2 - 52;
-        const vidRuleLineStep = 28;
-        const vidRuleItemGap = 6;
+        ctx.font = isCompactThree ? '700 16px Cairo, sans-serif' : '700 17.5px Cairo, sans-serif';
+        const maxRuleW = W - padX * 2 - 48;
+        const vidRuleLineStep = isCompactThree ? 24 : 28;
+        const vidRuleItemGap = 5;
         const wrappedVideoRules = activeRules.map(r => wrapCanvasLines(ctx, r, maxRuleW)).filter(g => g.length > 0);
         const totalVidRuleLines = wrappedVideoRules.reduce((sum, g) => sum + g.length, 0);
         const rulesH = wrappedVideoRules.length
-            ? Math.max(88, 54 + totalVidRuleLines * vidRuleLineStep + Math.max(0, wrappedVideoRules.length - 1) * vidRuleItemGap + 14)
-            : 82;
+            ? Math.max(76, 46 + totalVidRuleLines * vidRuleLineStep + Math.max(0, wrappedVideoRules.length - 1) * vidRuleItemGap + 12)
+            : 74;
         const teamHeaderColors = [
             ['#059669', '#10b981'],
             ['#2563eb', '#3b82f6'],
@@ -6552,14 +6603,14 @@
             ['#7c3aed', '#8b5cf6']
         ];
 
-        let cursorY = headerH + 8;
+        let cursorY = headerH + 4;
         let currentStartMs = 340;
         const drawLayouts = draws.map((drawTeams, dIdx) => {
             const isThreeCol = drawTeams.length === 3 || drawTeams.length === 6;
             const cols = isThreeCol ? 3 : 2;
-            const colGap = isThreeCol ? 10 : 14;
-            const boxPad = isMultiDraw ? 12 : 0;
-            const boxHeaderH = isMultiDraw ? 46 : 0;
+            const colGap = isThreeCol ? 7 : 12;
+            const boxPad = isMultiDraw ? (isCompactThree ? 8 : 10) : 0;
+            const boxHeaderH = isMultiDraw ? (isCompactThree ? 34 : 42) : 0;
             const innerX = padX + boxPad;
             const innerW = W - padX * 2 - boxPad * 2;
             const cardW = (innerW - (cols - 1) * colGap) / cols;
@@ -6570,21 +6621,21 @@
             const cards = [];
 
             const gridRows = Math.ceil(drawTeams.length / cols);
-            let maxRowEndMs = drawStartMs + (isMultiDraw ? 220 : 80);
+            let maxRowEndMs = drawStartMs + (isMultiDraw ? 200 : 80);
 
             for (let r = 0; r < gridRows; r++) {
                 const rowTeams = drawTeams.slice(r * cols, (r + 1) * cols);
                 const maxPlayersInRow = Math.max(...rowTeams.map(t => t.length), 1);
-                const cardH = teamHeaderH + 16 + maxPlayersInRow * playerRowH;
+                const cardH = teamHeaderH + 10 + maxPlayersInRow * playerRowH;
                 const rowStartMs = maxRowEndMs;
 
                 rowTeams.forEach((team, cIdx) => {
                     const teamIdx = r * cols + cIdx;
                     const cardX = innerX + (cols - 1 - cIdx) * (cardW + colGap);
-                    const cardStartMs = rowStartMs + cIdx * 90;
+                    const cardStartMs = rowStartMs + cIdx * 85;
                     const playersTiming = team.map((player, pIdx) => {
-                        const pStart = cardStartMs + 130 + pIdx * 70;
-                        if (pStart + 220 > maxRowEndMs) maxRowEndMs = pStart + 220;
+                        const pStart = cardStartMs + 120 + pIdx * 65;
+                        if (pStart + 210 > maxRowEndMs) maxRowEndMs = pStart + 210;
                         return { player, idx: pIdx, startMs: pStart };
                     });
                     cards.push({
@@ -6604,7 +6655,7 @@
 
             const boxH = (rowY - boxTop) + boxPad;
             cursorY = boxTop + boxH + drawGap;
-            currentStartMs = maxRowEndMs + 220;
+            currentStartMs = maxRowEndMs + 190;
 
             return {
                 drawIdx: dIdx,
@@ -6616,19 +6667,18 @@
         });
 
         const rulesTop = cursorY;
-        const rulesStartMs = currentStartMs + 80;
-        const sigH = 40;
+        const rulesStartMs = currentStartMs + 70;
+        const sigH = 30;
         const totalContentH = Math.ceil(rulesTop + rulesH + sigH + bottomPad);
 
-        // Multiples of 16 for universal Android/iOS H.264 hardware encoder compatibility;
-        // multi-draw caps viewport height at 928px and pans smoothly so every name stays large and sharp
-        const rawH = isMultiDraw
-            ? Math.min(928, Math.max(560, totalContentH))
-            : Math.min(1120, Math.max(464, totalContentH));
+        // Multiples of 16 up to 720x1280 (9:16 portrait) so 3 divisions fit completely in a single screen
+        const rawH = Math.min(1280, Math.max(560, totalContentH));
         const H = Math.ceil(rawH / 16) * 16;
         const verticalOffset = H > totalContentH ? Math.floor((H - totalContentH) / 2) : 0;
         const maxScroll = Math.max(0, totalContentH - H);
-        const totalDurationMs = rulesStartMs + (maxScroll > 0 ? 2200 : 1900);
+        const zoomOutStartMs = rulesStartMs + 850;
+        const zoomOutDurMs = maxScroll > 0 ? 750 : 0;
+        const totalDurationMs = rulesStartMs + (maxScroll > 0 ? 2900 : 2000);
 
         canvas.width = W;
         canvas.height = H;
@@ -6638,18 +6688,34 @@
 
         function drawVideoFrameAt(elapsed) {
             let targetScroll = 0;
+            let viewScale = 1;
+            let offsetX = 0;
+            let offsetY = verticalOffset;
+
             if (maxScroll > 0) {
                 let focusBottomY = headerH;
                 for (const dl of drawLayouts) {
                     if (elapsed >= dl.startMs) {
-                        focusBottomY = Math.max(focusBottomY, dl.boxTop + dl.boxH + 22);
+                        focusBottomY = Math.max(focusBottomY, dl.boxTop + dl.boxH + 18);
                     }
                 }
-                if (elapsed >= rulesStartMs - 140) {
+                if (elapsed >= rulesStartMs - 120) {
                     focusBottomY = totalContentH;
                 }
-                targetScroll = Math.min(maxScroll, Math.max(0, focusBottomY - H + 18));
-                currentScrollY += (targetScroll - currentScrollY) * 0.11;
+                targetScroll = Math.min(maxScroll, Math.max(0, focusBottomY - H + 16));
+                currentScrollY += (targetScroll - currentScrollY) * 0.12;
+
+                if (elapsed >= zoomOutStartMs) {
+                    const zT = Math.min(1, (elapsed - zoomOutStartMs) / zoomOutDurMs);
+                    const zEase = 1 - Math.pow(1 - zT, 3);
+                    const fitScale = Math.min(1, (H - 16) / totalContentH);
+                    viewScale = 1 - (1 - fitScale) * zEase;
+                    const scrollNow = currentScrollY * (1 - zEase);
+                    offsetX = (W - W * viewScale) / 2;
+                    offsetY = ((H - totalContentH * viewScale) / 2) * zEase - scrollNow * viewScale;
+                } else {
+                    offsetY = -currentScrollY;
+                }
             }
 
             const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -6666,7 +6732,8 @@
             ctx.fillRect(0, 0, W, H);
 
             ctx.save();
-            ctx.translate(0, verticalOffset - currentScrollY);
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(viewScale, viewScale);
 
             const titleT = Math.min(1, elapsed / 420);
             const titleEase = 1 - Math.pow(1 - titleT, 3);
@@ -6675,32 +6742,32 @@
             ctx.translate(0, (1 - titleEase) * 14);
             ctx.textAlign = 'center';
             ctx.fillStyle = '#ffffff';
-            ctx.font = '900 36px Cairo, sans-serif';
+            ctx.font = isCompactThree ? '900 31px Cairo, sans-serif' : '900 36px Cairo, sans-serif';
             const vidTitleText = 'تقسيمة المجموعات';
             const vidTitleW = ctx.measureText(vidTitleText).width;
-            ctx.fillText(vidTitleText, W / 2 - 19, 62);
-            drawCanvasSoccerBall(ctx, W / 2 + vidTitleW / 2 + 5, 52, 14);
+            ctx.fillText(vidTitleText, W / 2 - 17, isCompactThree ? 43 : 58);
+            drawCanvasSoccerBall(ctx, W / 2 + vidTitleW / 2 + 5, isCompactThree ? 35 : 48, isCompactThree ? 12 : 14);
             ctx.restore();
 
             for (const dl of drawLayouts) {
                 if (elapsed < dl.startMs) continue;
-                const dT = Math.min(1, (elapsed - dl.startMs) / 300);
+                const dT = Math.min(1, (elapsed - dl.startMs) / 280);
                 const dEase = 1 - Math.pow(1 - dT, 3);
 
                 if (isMultiDraw) {
                     ctx.save();
                     ctx.globalAlpha = dEase;
-                    drawRoundedRect(ctx, padX, dl.boxTop, W - padX * 2, dl.boxH, 16);
+                    drawRoundedRect(ctx, padX, dl.boxTop, W - padX * 2, dl.boxH, 14);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                     ctx.fill();
                     ctx.strokeStyle = 'rgba(99, 102, 241, 0.38)';
-                    ctx.lineWidth = 1.5;
+                    ctx.lineWidth = 1.4;
                     ctx.stroke();
 
-                    const numBox = 26;
-                    const divMidY = dl.boxTop + 28;
-                    const badgeX = W - padX - 14 - numBox;
-                    drawRoundedRect(ctx, badgeX, divMidY - numBox / 2, numBox, numBox, 7);
+                    const numBox = isCompactThree ? 21 : 25;
+                    const divMidY = dl.boxTop + (isCompactThree ? 20 : 25);
+                    const badgeX = W - padX - 10 - numBox;
+                    drawRoundedRect(ctx, badgeX, divMidY - numBox / 2, numBox, numBox, 6);
                     ctx.fillStyle = 'rgba(99, 102, 241, 0.28)';
                     ctx.fill();
                     ctx.strokeStyle = 'rgba(129, 140, 248, 0.5)';
@@ -6710,34 +6777,34 @@
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillStyle = '#c7d2fe';
-                    ctx.font = '900 15px Cairo, sans-serif';
+                    ctx.font = isCompactThree ? '900 13px Cairo, sans-serif' : '900 15px Cairo, sans-serif';
                     ctx.fillText(String(dl.drawIdx + 1), badgeX + numBox / 2, divMidY + 1);
 
                     ctx.textAlign = 'right';
                     ctx.fillStyle = '#c7d2fe';
-                    ctx.font = '900 20px Cairo, sans-serif';
-                    ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 10, divMidY + 1);
+                    ctx.font = isCompactThree ? '900 16.5px Cairo, sans-serif' : '900 19.5px Cairo, sans-serif';
+                    ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 8, divMidY + 1);
                     ctx.textBaseline = 'alphabetic';
 
                     ctx.strokeStyle = 'rgba(99, 102, 241, 0.24)';
                     ctx.lineWidth = 1;
                     ctx.beginPath();
-                    ctx.moveTo(padX + 14, dl.boxTop + 48);
-                    ctx.lineTo(W - padX - 14, dl.boxTop + 48);
+                    ctx.moveTo(padX + 10, dl.boxTop + (isCompactThree ? 36 : 44));
+                    ctx.lineTo(W - padX - 10, dl.boxTop + (isCompactThree ? 36 : 44));
                     ctx.stroke();
                     ctx.restore();
                 }
 
                 for (const card of dl.cards) {
                     if (elapsed < card.startMs) continue;
-                    const cT = Math.min(1, (elapsed - card.startMs) / 260);
+                    const cT = Math.min(1, (elapsed - card.startMs) / 240);
                     const cEase = 1 - Math.pow(1 - cT, 3);
 
                     ctx.save();
                     ctx.globalAlpha = cEase;
-                    ctx.translate(0, (1 - cEase) * 14);
+                    ctx.translate(0, (1 - cEase) * 12);
 
-                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 14);
+                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 12);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                     ctx.fill();
                     ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
@@ -6749,7 +6816,7 @@
                     hGrad.addColorStop(0, c1);
                     hGrad.addColorStop(1, c2);
                     ctx.save();
-                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 14);
+                    drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 12);
                     ctx.clip();
                     ctx.fillStyle = hGrad;
                     ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
@@ -6758,40 +6825,42 @@
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = card.isThreeCol ? '900 19px Cairo, sans-serif' : '900 21px Cairo, sans-serif';
+                    ctx.font = card.isThreeCol
+                        ? (isCompactThree ? '900 18px Cairo, sans-serif' : '900 19.5px Cairo, sans-serif')
+                        : '900 21px Cairo, sans-serif';
                     ctx.fillText(teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2 + 1);
                     ctx.textBaseline = 'alphabetic';
 
                     for (const pt of card.playersTiming) {
                         if (elapsed < pt.startMs) continue;
-                        const pT = Math.min(1, (elapsed - pt.startMs) / 220);
+                        const pT = Math.min(1, (elapsed - pt.startMs) / 200);
                         const pEase = 1 - Math.pow(1 - pT, 3);
-                        const py = card.y + teamHeaderH + 8 + pt.idx * playerRowH;
+                        const py = card.y + teamHeaderH + 5 + pt.idx * playerRowH;
 
                         ctx.save();
                         ctx.globalAlpha = cEase * pEase;
-                        ctx.translate((1 - pEase) * 10, 0);
+                        ctx.translate((1 - pEase) * 9, 0);
 
-                        drawRoundedRect(ctx, card.x + 8, py, card.w - 16, playerRowH - 6, 8);
+                        drawRoundedRect(ctx, card.x + 5, py, card.w - 10, playerRowH - 5, 7);
                         ctx.fillStyle = pt.idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.44)';
                         ctx.fill();
 
-                        const rowMidY = py + (playerRowH - 6) / 2;
+                        const rowMidY = py + (playerRowH - 5) / 2;
                         const numStr = `${pt.idx + 1}.`;
                         ctx.textAlign = 'right';
                         ctx.textBaseline = 'middle';
-                        ctx.font = card.isThreeCol ? '900 15px Cairo, sans-serif' : '900 16px Cairo, sans-serif';
+                        ctx.font = card.isThreeCol ? '900 14.5px Cairo, sans-serif' : '900 16px Cairo, sans-serif';
                         ctx.fillStyle = '#34d399';
-                        const rightAnchor = card.x + card.w - 14;
+                        const rightAnchor = card.x + card.w - 9;
                         ctx.fillText(numStr, rightAnchor, rowMidY);
                         const numW = ctx.measureText(numStr).width;
 
-                        const baseFontPx = card.isThreeCol ? 17.5 : 19.5;
-                        const nameMaxW = Math.max(40, card.w - 28 - numW - 6);
-                        const fittedPx = fitCanvasFontSize(ctx, pt.player.name, nameMaxW, baseFontPx, 11, '700');
-                        ctx.font = `700 ${fittedPx}px Cairo, sans-serif`;
+                        const baseFontPx = card.isThreeCol ? (isCompactThree ? 18 : 19) : 20.5;
+                        const nameMaxW = Math.max(44, card.w - 18 - numW - 4);
+                        const fittedPx = fitCanvasFontSize(ctx, pt.player.name, nameMaxW, baseFontPx, 11.5, '800');
+                        ctx.font = `800 ${fittedPx}px Cairo, sans-serif`;
                         ctx.fillStyle = '#f8fafc';
-                        ctx.fillText(truncateCanvasText(ctx, pt.player.name, nameMaxW), rightAnchor - numW - 6, rowMidY);
+                        ctx.fillText(truncateCanvasText(ctx, pt.player.name, nameMaxW), rightAnchor - numW - 4, rowMidY);
                         ctx.textBaseline = 'alphabetic';
 
                         ctx.restore();
@@ -6802,50 +6871,50 @@
             }
 
             if (elapsed >= rulesStartMs) {
-                const rT = Math.min(1, (elapsed - rulesStartMs) / 420);
+                const rT = Math.min(1, (elapsed - rulesStartMs) / 380);
                 const rEase = 1 - Math.pow(1 - rT, 3);
 
                 ctx.save();
                 ctx.globalAlpha = rEase;
-                ctx.translate(0, (1 - rEase) * 14);
+                ctx.translate(0, (1 - rEase) * 12);
 
-                drawRoundedRect(ctx, padX, rulesTop, W - padX * 2, rulesH, 14);
+                drawRoundedRect(ctx, padX, rulesTop, W - padX * 2, rulesH, 13);
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
                 ctx.fill();
                 ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)';
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
 
-                drawRoundedRect(ctx, W - padX - 20, rulesTop + 14, 5, 19, 3);
+                drawRoundedRect(ctx, W - padX - 18, rulesTop + 12, 5, 17, 3);
                 ctx.fillStyle = '#34d399';
                 ctx.fill();
 
                 ctx.textAlign = 'right';
                 ctx.fillStyle = '#6ee7b7';
-                ctx.font = '900 18.5px Cairo, sans-serif';
-                ctx.fillText('نظام اللعب', W - padX - 30, rulesTop + 30);
+                ctx.font = isCompactThree ? '900 16.5px Cairo, sans-serif' : '900 18.5px Cairo, sans-serif';
+                ctx.fillText('نظام اللعب', W - padX - 28, rulesTop + 26);
 
                 ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(padX + 16, rulesTop + 44);
-                ctx.lineTo(W - padX - 16, rulesTop + 44);
+                ctx.moveTo(padX + 14, rulesTop + 38);
+                ctx.lineTo(W - padX - 14, rulesTop + 38);
                 ctx.stroke();
 
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#e2e8f0';
-                ctx.font = '700 17.5px Cairo, sans-serif';
-                let vidRuleY = rulesTop + 68;
+                ctx.font = isCompactThree ? '700 16px Cairo, sans-serif' : '700 17.5px Cairo, sans-serif';
+                let vidRuleY = rulesTop + (isCompactThree ? 58 : 65);
                 wrappedVideoRules.forEach((linesGroup, gIdx) => {
                     linesGroup.forEach((lineStr, lIdx) => {
                         if (lIdx === 0) {
                             ctx.beginPath();
-                            ctx.arc(W - padX - 24, vidRuleY, 3.4, 0, Math.PI * 2);
+                            ctx.arc(W - padX - 22, vidRuleY, 3.2, 0, Math.PI * 2);
                             ctx.fillStyle = '#34d399';
                             ctx.fill();
                         }
                         ctx.fillStyle = '#e2e8f0';
-                        ctx.fillText(lineStr, W - padX - 34, vidRuleY);
+                        ctx.fillText(lineStr, W - padX - 32, vidRuleY);
                         vidRuleY += vidRuleLineStep;
                     });
                     if (gIdx < wrappedVideoRules.length - 1) {
@@ -6857,16 +6926,16 @@
                 ctx.restore();
             }
 
-            const sigStartMs = rulesStartMs + 220;
+            const sigStartMs = rulesStartMs + 200;
             if (elapsed >= sigStartMs) {
-                const sT = Math.min(1, (elapsed - sigStartMs) / 450);
+                const sT = Math.min(1, (elapsed - sigStartMs) / 400);
                 const sEase = 1 - Math.pow(1 - sT, 3);
                 ctx.save();
                 ctx.globalAlpha = sEase;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-                ctx.font = '300 15.5px Cairo, sans-serif';
-                ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 26);
+                ctx.font = '300 14.5px Cairo, sans-serif';
+                ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 20);
                 ctx.restore();
             }
 
@@ -7548,8 +7617,8 @@
         if (clockEl) {
             if (clockEl.textContent !== formatted) clockEl.textContent = formatted;
             clockEl.className = isRed
-                ? 'ps-clock-red text-[clamp(5.5rem,27vw,8rem)] font-black text-[#cf7a7a] tracking-tight tabular-nums leading-[0.95]'
-                : 'text-[clamp(5.5rem,27vw,8rem)] font-black text-[#8fa69c] tracking-tight tabular-nums leading-[0.95]';
+                ? 'ps-clock-red text-[clamp(6.25rem,30vw,8.75rem)] font-black text-[#cf7a7a] tracking-tight tabular-nums leading-[0.95]'
+                : 'text-[clamp(6.25rem,30vw,8.75rem)] font-black text-[#8fa69c] tracking-tight tabular-nums leading-[0.95]';
         }
         if (clockOnly) return;
 
@@ -9294,8 +9363,8 @@
             if (displayEl) {
                 displayEl.textContent = formatted;
                 displayEl.className = isRed
-                    ? 'text-[42px] sm:text-5xl font-black text-rose-400 tracking-wider tabular-nums leading-none flex-1 text-center'
-                    : 'text-[42px] sm:text-5xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center';
+                    ? 'text-[54px] sm:text-6xl font-black text-rose-400 tracking-wider tabular-nums leading-none flex-1 text-center'
+                    : 'text-[54px] sm:text-6xl font-black text-white tracking-wider tabular-nums leading-none flex-1 text-center';
             }
             const headerLabel = document.getElementById('headerTimerLabel');
             if (headerLabel) {
