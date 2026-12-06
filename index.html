@@ -422,7 +422,7 @@ opacity: 0.78;
 </section>
 <section id="panel-single" class="glass-card p-2.5 space-y-2 border border-emerald-500/25">
 <div class="flex items-center gap-1.5">
-<input type="text" id="playerNameInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم اللاعب..." onkeypress="if(event.key==='Enter') addSinglePlayer()" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+<input type="text" id="playerNameInput" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم اللاعب..." onkeypress="if(event.key==='Enter') addSinglePlayer()" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
 <button type="button" onclick="addSinglePlayer()" class="badge-stable px-3.5 py-2 rounded-lg font-extrabold text-xs btn-active transition active:scale-[0.97] shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="12" y1="5" x2="12" y2="19"/>
@@ -803,6 +803,16 @@ opacity: 0.78;
 </svg>
 <span>حفظ كصورة</span>
 </button>
+<button type="button" id="shareImgBtn" onclick="shareResultImage()" class="py-2 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-200 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-md disabled:opacity-50">
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="18" cy="5" r="3"/>
+<circle cx="6" cy="12" r="3"/>
+<circle cx="18" cy="19" r="3"/>
+<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+<line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+</svg>
+<span>مشاركة صورة</span>
+</button>
 <button type="button" onclick="recordDrawVideo()" class="py-2 px-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/50 text-indigo-100 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-md disabled:opacity-50">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polygon points="23 7 16 12 23 17 23 7"/>
@@ -818,7 +828,7 @@ opacity: 0.78;
 </svg>
 <span>إعادة التقسيم</span>
 </button>
-<button type="button" onclick="clearGeneratedTeams()" class="py-2 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+<button type="button" onclick="clearGeneratedTeams()" class="col-span-2 py-2 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
 <path d="M22 21H7"/>
@@ -937,7 +947,7 @@ opacity: 0.78;
 </div>
 <div>
 <label class="block text-[11px] font-extrabold text-slate-300 mb-1">اسم اللاعب</label>
-<input type="text" id="editPlayerNameInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" onkeypress="if(event.key==='Enter') saveEditedPlayer()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+<input type="text" id="editPlayerNameInput" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" onkeypress="if(event.key==='Enter') saveEditedPlayer()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
 </div>
 <div class="grid grid-cols-2 gap-1.5">
 <button type="button" onclick="toggleEditRole('isGk')" id="editGkBtn" class="badge-stable py-1.5 px-2 rounded-lg border border-slate-700 bg-[#020617] flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]">
@@ -1099,7 +1109,7 @@ opacity: 0.78;
 </div>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<input type="text" id="savedSquadNewName" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم لاعب لحفظه..." onkeypress="if(event.key==='Enter') addPlayerToSavedSquad()" class="flex-1 min-w-0 bg-slate-950 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+<input type="text" id="savedSquadNewName" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم لاعب لحفظه..." onkeypress="if(event.key==='Enter') addPlayerToSavedSquad()" class="flex-1 min-w-0 bg-slate-950 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
 <button type="button" onclick="addPlayerToSavedSquad()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-300/60 text-slate-950 font-black text-xs flex items-center gap-1 transition active:scale-95 shrink-0">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="12" y1="5" x2="12" y2="19"/>
@@ -2013,14 +2023,13 @@ console.error('Copy error:', err);
 return false;
 }
 }
+const WHATSAPP_LIST_PREFIX_RE = /^\s*(?:[\d\u0660-\u0669\u06F0-\u06F9]+\uFE0F?\u20E3\s*|(?:[\d\u0660-\u0669\u06F0-\u06F9]+)\s*[.\-–—)\]:]+\s*|(?:[\d\u0660-\u0669\u06F0-\u06F9]+)\s+(?=[^\d\u0660-\u0669\u06F0-\u06F9\s])|[-–—•*▪▫●◦►▸]+\s*|[\u{2600}-\u{27BF}\u{1F300}-\u{1FAFF}]\uFE0F?\s*)+/u;
 function parseCleanPlayerNames(rawText, splitCommas = false) {
 const splitter = splitCommas ? /[\r\n,،;؛]+/ : /\r?\n/;
 return String(rawText || '')
 .replace(INVISIBLE_UNICODE_RE, '')
 .split(splitter)
-.map(part => cleanPlayerName(
-part.replace(/^\s*(?:[\d\u0660-\u0669\u06F0-\u06F9]+\uFE0F?\u20E3\s*|(?:[\d\u0660-\u0669\u06F0-\u06F9]+)\s*[.\-–—)\]:]+\s*|[-–—•*▪▫●◦►▸]+\s*)+/, '')
-))
+.map(part => cleanPlayerName(part.replace(WHATSAPP_LIST_PREFIX_RE, '')))
 .filter(Boolean);
 }
 async function copyRosterNames() {
@@ -2190,6 +2199,7 @@ showToast(`تم نسخ نسخة احتياطية (${savedSquad.length} لاعب)
 showToast('تعذر النسخ', '⚠️', 1800);
 }
 }
+const MAX_SAVED_SQUAD_COUNT = 200;
 function importSavedSquadBackupText(rawText) {
 const text = String(rawText || '').trim();
 if (!text) {
@@ -2211,14 +2221,17 @@ showToast('النسخة الاحتياطية فارغة أو غير صالحة',
 return false;
 }
 const existingIds = new Set(savedSquad.map(s => s.id));
+const seenInImport = new Set();
 let added = 0;
 let updated = 0;
 let validFound = 0;
+let skippedByLimit = 0;
 list.forEach((rawItem, idx) => {
 if (!rawItem || typeof rawItem !== 'object') return;
-const name = cleanPlayerName(rawItem.name);
+const name = cleanPlayerName(rawItem.name).slice(0, 30).trim();
 const normName = normalizeName(name);
-if (!name || !normName) return;
+if (!name || !normName || seenInImport.has(normName)) return;
+seenInImport.add(normName);
 validFound++;
 const isGk = Boolean(rawItem.isGk);
 const skill = isGk ? 1 : normalizeSkillLevel(rawItem.skill);
@@ -2228,6 +2241,10 @@ const prevSkill = (!isGk && isCap && rawItem.prevSkillBeforeCap != null && skill
 : null;
 const existing = savedSquad.find(s => normalizeName(s.name) === normName);
 if (!existing) {
+if (savedSquad.length >= MAX_SAVED_SQUAD_COUNT) {
+skippedByLimit++;
+return;
+}
 const id = sanitizeSafeEntityId(rawItem.id, 'sq_imp', idx, existingIds);
 const newItem = { id, name, skill, isGk, isCap };
 if (prevSkill !== null) newItem.prevSkillBeforeCap = prevSkill;
@@ -2261,7 +2278,11 @@ return false;
 persistSavedSquad();
 renderSavedSquadList();
 setSavedSquadBackupPanelVisible(false);
-if (added > 0 && updated > 0) {
+if (skippedByLimit > 0 && added === 0 && updated === 0) {
+showToast(`الحد الأقصى ${MAX_SAVED_SQUAD_COUNT} لاعب محفوظ`, '⚠️', 2200);
+} else if (skippedByLimit > 0) {
+showToast(`تمت الاستعادة (الحد الأقصى ${MAX_SAVED_SQUAD_COUNT} لاعب)`, '⚠️', 2400);
+} else if (added > 0 && updated > 0) {
 showToast(`استُعيد ${added} وحُدّث ${updated} لاعب`, '⭐', 2200);
 } else if (added > 0) {
 showToast(`تم استعادة ${added} لاعب ببياناتهم`, '⭐', 2000);
@@ -2528,7 +2549,7 @@ const skillMeta = getSkillMeta(p.skill);
 if (editingSavedSquadId === p.id) {
 return `
 <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-xl border border-amber-400/60 bg-slate-950/95">
-<input type="text" id="savedEditInput-${p.id}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(p.name)}" onkeydown="if(event.key==='Enter'){saveEditSavedSquadPlayer('${p.id}')}else if(event.key==='Escape'){cancelEditSavedSquadPlayer()}" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+<input type="text" id="savedEditInput-${p.id}" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(p.name)}" onkeydown="if(event.key==='Enter'){saveEditSavedSquadPlayer('${p.id}')}else if(event.key==='Escape'){cancelEditSavedSquadPlayer()}" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
 <button type="button" onclick="saveEditSavedSquadPlayer('${p.id}')" title="حفظ التعديل" class="w-6 h-6 rounded-md bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 flex items-center justify-center shrink-0 transition active:scale-95">
 ${CHECK_ICON_SVG}
 </button>
@@ -5263,17 +5284,11 @@ wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 });
 }
-async function downloadResultImage() {
-const draws = allGeneratedDraws;
-const btn = document.getElementById('saveImgBtn');
-if (!draws.length) {
-showToast('قسّم الفرق أولاً', '⚠️', 1800);
-return;
-}
-try {
-if (btn) btn.disabled = true;
+async function renderResultImageCanvas(draws) {
 if (document.fonts && document.fonts.ready) {
+try {
 await document.fonts.ready;
+} catch (err) {}
 }
 const activeRules = getMatchRulesLines();
 const isMultiDraw = draws.length > 1;
@@ -5342,9 +5357,11 @@ const rulesTop = cursorY;
 const sigH = 38;
 const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPadY - 4) - outerPadTop);
 const H = outerPadTop + proCardH + outerPadBottom;
-const scale = 2;
-canvas.width = W * scale;
-canvas.height = H * scale;
+const MAX_SAFE_CANVAS_PIXELS = 15500000;
+const rawScale = Math.sqrt(MAX_SAFE_CANVAS_PIXELS / Math.max(1, W * H));
+const scale = Math.max(1, Math.min(2, Math.floor(rawScale * 100) / 100));
+canvas.width = Math.round(W * scale);
+canvas.height = Math.round(H * scale);
 ctx.scale(scale, scale);
 ctx.direction = 'rtl';
 ctx.textBaseline = 'middle';
@@ -5512,7 +5529,19 @@ ctx.textAlign = 'center';
 ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
 ctx.font = '300 15px Cairo, sans-serif';
 ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 24);
-const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
+return canvas;
+}
+function canvasToPngBlob(canvas) {
+if (!canvas || typeof canvas.toBlob !== 'function') return Promise.resolve(null);
+return new Promise((resolve) => {
+try {
+canvas.toBlob((blob) => resolve(blob || null), 'image/png');
+} catch (err) {
+resolve(null);
+}
+});
+}
+function triggerCanvasPngDownload(blob, canvas, fileName) {
 const saveFromUrl = (url, shouldRevoke = false) => {
 const link = document.createElement('a');
 link.download = fileName;
@@ -5525,26 +5554,81 @@ if (shouldRevoke) {
 setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 };
-if (typeof canvas.toBlob === 'function') {
-await new Promise((resolve) => {
-canvas.toBlob((blob) => {
 if (blob) {
 saveFromUrl(URL.createObjectURL(blob), true);
 } else {
 saveFromUrl(canvas.toDataURL('image/png'));
 }
-resolve();
-}, 'image/png');
-});
-} else {
-saveFromUrl(canvas.toDataURL('image/png'));
 }
+function setResultImageButtonsDisabled(disabled) {
+const saveBtn = document.getElementById('saveImgBtn');
+const shareBtn = document.getElementById('shareImgBtn');
+if (saveBtn) saveBtn.disabled = disabled;
+if (shareBtn) shareBtn.disabled = disabled;
+}
+async function downloadResultImage() {
+const draws = allGeneratedDraws;
+if (!draws.length) {
+showToast('قسّم الفرق أولاً', '⚠️', 1800);
+return;
+}
+try {
+setResultImageButtonsDisabled(true);
+const canvas = await renderResultImageCanvas(draws);
+const blob = await canvasToPngBlob(canvas);
+const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
+triggerCanvasPngDownload(blob, canvas, fileName);
 showToast('تم حفظ الصورة', '📸', 1800);
 } catch (err) {
 console.error(err);
 showAlert('تعذر حفظ الصورة، حاول مجدداً', '⚠️');
 } finally {
-if (btn) btn.disabled = false;
+setResultImageButtonsDisabled(false);
+}
+}
+async function shareResultImage() {
+const draws = allGeneratedDraws;
+if (!draws.length) {
+showToast('قسّم الفرق أولاً', '⚠️', 1800);
+return;
+}
+try {
+setResultImageButtonsDisabled(true);
+const canvas = await renderResultImageCanvas(draws);
+const blob = await canvasToPngBlob(canvas);
+const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
+let shareFile = null;
+if (blob && typeof File === 'function') {
+try {
+shareFile = new File([blob], fileName, { type: 'image/png' });
+} catch (e) {
+shareFile = null;
+}
+}
+const canNativeShareFile = Boolean(
+shareFile
+&& navigator.share
+&& (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [shareFile] }))
+);
+if (canNativeShareFile) {
+try {
+await navigator.share({
+title: 'قسّم والعب ⚽',
+files: [shareFile]
+});
+return;
+} catch (shareErr) {
+if (shareErr && shareErr.name === 'AbortError') return;
+console.warn('Direct image share fallback:', shareErr);
+}
+}
+triggerCanvasPngDownload(blob, canvas, fileName);
+showToast('تم حفظ الصورة للمشاركة', '📸', 2000);
+} catch (err) {
+console.error(err);
+showAlert('تعذر مشاركة الصورة، حاول مجدداً', '⚠️');
+} finally {
+setResultImageButtonsDisabled(false);
 }
 }
 let videoRecorder = null;
@@ -6076,8 +6160,16 @@ const progressEl = document.getElementById('videoProgressBar');
 const dotEl = document.getElementById('videoRecDot');
 const dlBtn = document.getElementById('videoDownloadAgainBtn');
 if (!canvas || !modal) return;
+isRecordingVideo = true;
+videoCancelled = false;
 if (document.fonts && document.fonts.ready) {
+try {
 await document.fonts.ready;
+} catch (err) {}
+}
+if (videoCancelled) {
+isRecordingVideo = false;
+return;
 }
 if (recordedVideoUrl) {
 URL.revokeObjectURL(recordedVideoUrl);
@@ -6106,7 +6198,10 @@ const playerRowH = isCompactThree ? 39 : 46;
 const drawGap = isCompactThree ? 14 : 20;
 const bottomPad = isCompactThree ? 44 : 52;
 const ctx = canvas.getContext('2d');
-if (!ctx) return;
+if (!ctx) {
+isRecordingVideo = false;
+return;
+}
 ctx.font = isCompactThree ? '700 16px Cairo, sans-serif' : '700 17.5px Cairo, sans-serif';
 const maxRuleW = W - padX * 2 - 48;
 const vidRuleLineStep = isCompactThree ? 24 : 28;
@@ -6198,7 +6293,7 @@ let viewScale = 1;
 let offsetX = 0;
 let offsetY = verticalOffset;
 if (maxScroll > 0) {
-let focusBottomY = headerH;
+let focusBottomY = topSafePad + headerH;
 for (const dl of drawLayouts) {
 if (elapsed >= dl.startMs) {
 focusBottomY = Math.max(focusBottomY, dl.boxTop + dl.boxH + 18);
@@ -6229,7 +6324,7 @@ bgGrad.addColorStop(0.5, '#131c31');
 bgGrad.addColorStop(1, '#0b1120');
 ctx.fillStyle = bgGrad;
 ctx.fillRect(0, 0, W, H);
-const glowGrad = ctx.createRadialGradient(W / 2, 80, 20, W / 2, 80, 380);
+const glowGrad = ctx.createRadialGradient(W / 2, topSafePad + 80, 20, W / 2, topSafePad + 80, 380);
 glowGrad.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
 glowGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
 ctx.fillStyle = glowGrad;
@@ -6427,8 +6522,6 @@ statusEl.textContent = `الفيديو جاهز بصيغة ${ext.toUpperCase()}$
 }
 if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
 }
-videoCancelled = false;
-isRecordingVideo = true;
 const fps = 30;
 const wcConfig = await selectSupportedWebCodecsH264Config(W, H, fps);
 if (wcConfig && !videoCancelled) {
@@ -7468,7 +7561,7 @@ function renderMatchTeamsInputs() {
 const container = document.getElementById('matchTeamsInputsContainer');
 const autofillBtn = document.getElementById('matchTeamsAutofillBtn');
 if (autofillBtn) {
-const hasRosterCaps = Boolean(getTeamCaptainName(0));
+const hasRosterCaps = players.some(p => p.isCap);
 autofillBtn.classList.toggle('hidden', !hasRosterCaps);
 autofillBtn.classList.toggle('flex', hasRosterCaps);
 }
@@ -7676,12 +7769,21 @@ saveActiveMatchState();
 showToast('تم جلب أسماء الكباتن', '✅', 1600);
 }
 function autofillMatchTeamsFromRoster() {
+const hasDraw = allGeneratedDraws.length > 0 && Array.isArray(allGeneratedDraws[0]) && allGeneratedDraws[0].length > 0;
+const slotCount = hasDraw ? Math.min(8, allGeneratedDraws[0].length) : 8;
 const rosterCaps = [];
-for (let i = 0; i < 8; i++) {
+const seenCaps = new Set();
+for (let i = 0; i < slotCount; i++) {
 const cap = getTeamCaptainName(i);
-if (cap) rosterCaps.push(cap);
+const norm = normalizeName(cap);
+if (cap && norm && !seenCaps.has(norm)) {
+seenCaps.add(norm);
+rosterCaps.push(cap);
+} else if (hasDraw) {
+rosterCaps.push('');
 }
-if (!rosterCaps.length) {
+}
+if (!seenCaps.size) {
 showToast('لا يوجد كباتن في القائمة', '⚠️', 1700);
 return;
 }
@@ -8129,13 +8231,17 @@ showToast(`تم التجهيز: ${scoreTeamAText} × ${scoreTeamBText}`, 'succes
 }
 function getTeamCaptainName(idx) {
 const liveCaps = players.filter(p => p.isCap);
+if (!liveCaps.length) return '';
 const liveCapIds = new Set(liveCaps.map(p => p.id));
-if (allGeneratedDraws.length > 0 && allGeneratedDraws[0] && allGeneratedDraws[0][idx]) {
-const drawCap = allGeneratedDraws[0][idx].find(p => p.isCap && liveCapIds.has(p.id));
+if (allGeneratedDraws.length > 0 && Array.isArray(allGeneratedDraws[0]) && allGeneratedDraws[0].length > 0) {
+const team = allGeneratedDraws[0][idx];
+if (!Array.isArray(team)) return '';
+const drawCap = team.find(p => p.isCap && liveCapIds.has(p.id));
 if (drawCap) {
 const livePlayer = players.find(p => p.id === drawCap.id);
 if (livePlayer && livePlayer.name) return livePlayer.name;
 }
+return '';
 }
 if (liveCaps[idx] && liveCaps[idx].name) return liveCaps[idx].name;
 return '';
@@ -8165,17 +8271,7 @@ syncMatchLockControls();
 }
 function changeTargetGoals(delta) {
 if (timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || matchEnded) return;
-const next = Math.min(15, Math.max(0, matchTargetGoals + delta));
-matchTargetGoals = next;
-if (matchTargetGoals === 0) {
-matchWinnerSide = null;
-} else if (!matchWinnerSide) {
-if (matchScoreA >= matchTargetGoals && matchScoreA > matchScoreB) {
-handleMatchGoalVictory('A');
-} else if (matchScoreB >= matchTargetGoals && matchScoreB > matchScoreA) {
-handleMatchGoalVictory('B');
-}
-}
+matchTargetGoals = Math.min(15, Math.max(0, matchTargetGoals + delta));
 updateTargetGoalsUI();
 updateScoreboardUI();
 }
@@ -8754,14 +8850,6 @@ displayEl.className = isRed
 : 'font-black text-white tabular-nums whitespace-nowrap flex-1 text-center';
 }
 }
-if (textChanged) {
-const headerLabel = document.getElementById('headerTimerLabel');
-if (headerLabel) {
-headerLabel.textContent = (timerRunning || (timerHasStarted && timerRemainingSec < timerDurationSec))
-? formatted
-: 'الماتش';
-}
-}
 }
 const pctChanged = forceFull || timerUiCache.pct !== pct;
 if (pctChanged || redChanged) {
@@ -8774,10 +8862,6 @@ bar.className = isRed
 : 'h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300';
 }
 }
-}
-const headerDot = document.getElementById('headerTimerDot');
-if (headerDot && (forceFull || timerUiCache.running !== timerRunning)) {
-headerDot.classList.toggle('hidden', !timerRunning);
 }
 if (forceFull || timerUiCache.soundEnabled !== timerSoundEnabled) {
 const soundBtn = document.getElementById('timerSoundBtn');
@@ -8794,6 +8878,27 @@ const controlsChanged = forceFull
 || timerUiCache.remainingPositive !== remainingPositive
 || timerUiCache.matchEnded !== matchEnded
 || timerUiCache.winnerSide !== matchWinnerSide;
+if (textChanged || controlsChanged) {
+const headerBtn = document.getElementById('headerTimerBtn');
+const headerDot = document.getElementById('headerTimerDot');
+const headerLabel = document.getElementById('headerTimerLabel');
+if (headerLabel) {
+headerLabel.textContent = matchEnded
+? 'انتهى'
+: ((timerRunning || (timerHasStarted && timerRemainingSec < timerDurationSec)) ? formatted : 'الماتش');
+}
+if (headerBtn && controlsChanged) {
+headerBtn.title = matchEnded ? 'انتهى الماتش • اضغط لاختيار الماتش القادم' : 'تايمر الماتش وعداد الأهداف';
+headerBtn.className = matchEnded
+? 'badge-stable min-w-[94px] px-3.5 py-1.5 rounded-xl bg-[#362812] border border-[#855c1c] text-[#fde68a] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5'
+: 'badge-stable min-w-[94px] px-3.5 py-1.5 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5';
+}
+if (headerDot && controlsChanged) {
+headerDot.className = matchEnded
+? 'w-1.5 h-1.5 rounded-full bg-amber-400'
+: (timerRunning ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'hidden w-1.5 h-1.5 rounded-full bg-emerald-400');
+}
+}
 if (controlsChanged) {
 const startPauseBtn = document.getElementById('timerStartPauseBtn');
 const startPauseIcon = document.getElementById('timerStartPauseIcon');
@@ -9139,7 +9244,19 @@ resizeVisibleMatchNameFields();
 });
 });
 const SW_READY_STORAGE_KEY = 'qasem_w_el3ab_sw_ready_v1';
+const SW_UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
+let swRegistrationRef = null;
+let lastSwUpdateCheckAt = 0;
 let wasOfflineInSession = !navigator.onLine;
+function triggerSafeSwUpdateCheck(force = false) {
+if (!swRegistrationRef || navigator.onLine === false) return;
+const now = Date.now();
+if (!force && (now - lastSwUpdateCheckAt) < SW_UPDATE_CHECK_INTERVAL_MS) return;
+lastSwUpdateCheckAt = now;
+try {
+swRegistrationRef.update().catch(() => {});
+} catch (err) {}
+}
 function showUpdateAvailableToast() {
 const container = document.getElementById('updateBannerContainer');
 if (!container) return;
@@ -9152,6 +9269,11 @@ btn.className = 'inline-flex items-center gap-1.5 px-1.5 py-0.5 active:scale-95 
 btn.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg('refresh', 'w-3.5 h-3.5')}</span><span>تحديث جديد جاهز • اضغط للتحديث</span>`;
 btn.onclick = () => {
 saveActiveMatchState();
+if (swRegistrationRef && swRegistrationRef.waiting) {
+try {
+swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
+} catch (err) {}
+}
 window.location.reload();
 };
 const dismissBtn = document.createElement('button');
@@ -9175,6 +9297,12 @@ window.addEventListener('online', () => {
 if (wasOfflineInSession) {
 wasOfflineInSession = false;
 showToast('عاد الاتصال بالإنترنت', 'success', 1600);
+}
+triggerSafeSwUpdateCheck(false);
+});
+document.addEventListener('visibilitychange', () => {
+if (document.visibilityState === 'visible') {
+triggerSafeSwUpdateCheck(false);
 }
 });
 if (!('serviceWorker' in navigator)) return;
@@ -9208,6 +9336,8 @@ handleNewVersionReady();
 window.addEventListener('load', () => {
 navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
 .then((registration) => {
+swRegistrationRef = registration;
+lastSwUpdateCheckAt = Date.now();
 const markOfflineReady = () => {
 try {
 if (localStorage.getItem(SW_READY_STORAGE_KEY) !== '1') {
@@ -9216,6 +9346,9 @@ showToast('التطبيق جاهز للعمل بدون إنترنت', 'success',
 }
 } catch (err) {}
 };
+if (registration.waiting && navigator.serviceWorker.controller) {
+handleNewVersionReady();
+}
 if (registration.active && !navigator.serviceWorker.controller) {
 markOfflineReady();
 }
@@ -9280,6 +9413,13 @@ showToast('تم استعادة حالة الماتش', 'clock', 2000);
 ['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'constraintsList', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
 attachScrollIsolation(document.getElementById(id));
 });
+if (document.fonts && document.fonts.ready) {
+document.fonts.ready.then(() => {
+fitTeamCardNames();
+fitConstraintCards();
+resizeVisibleMatchNameFields();
+}).catch(() => {});
+}
 registerOfflineServiceWorker();
 }
 initApp();
