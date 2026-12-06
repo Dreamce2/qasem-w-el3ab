@@ -742,7 +742,7 @@ opacity: 0.78;
 </div>
 </div>
 </section>
-<section id="resultWrapper" class="hidden space-y-2.5 pt-1">
+<section id="resultWrapper" class="hidden space-y-2.5 pt-2 pb-2">
 <div id="captureArea" class="pro-card-bg rounded-2xl overflow-hidden shadow-2xl">
 <div onclick="toggleResultsPanel()" id="resultsHeaderBar" class="relative p-3 flex items-center justify-between cursor-pointer hover:bg-emerald-950/35 transition active:scale-[0.99] border-b border-emerald-500/20 select-none">
 <div class="flex items-center gap-1.5">
@@ -3940,10 +3940,10 @@ const ARABIC_CONNECTING_LETTERS = new Set([
 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'ي', 'ئ'
 ]);
 const ARABIC_ALEF_FORMS = new Set(['ا', 'أ', 'إ', 'آ']);
-const PURE_ARABIC_WORD_RE = /^[\u0621-\u064A]+$/;
+const PURE_ARABIC_WORD_RE = /^[\u0621-\u063F\u0641-\u064A]+$/;
 function applyArabicKashida(name, minLen, maxLen, doubleUpToLen) {
 const clean = String(name ?? '').trim();
-if (!clean || clean.includes(' ') || clean.length < minLen || clean.length > maxLen) {
+if (!clean || clean.includes(' ') || clean.includes('\u0640') || clean.length < minLen || clean.length > maxLen) {
 return clean;
 }
 if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
@@ -3962,6 +3962,9 @@ return clean.slice(0, targetIdx + 1) + kashida + clean.slice(targetIdx + 1);
 }
 function formatRosterDisplayName(name) {
 return applyArabicKashida(name, 3, 4, 3);
+}
+function formatDrawPlayerName(name) {
+return applyArabicKashida(name, 2, 5, 4);
 }
 function renderPlayers() {
 resetDrawHistory();
@@ -5080,12 +5083,25 @@ const container = document.getElementById('teamsOutputGrid');
 if (!container || container.offsetParent === null) return;
 const nameEls = container.querySelectorAll('.team-player-name');
 nameEls.forEach((el) => {
-const basePx = parseFloat(el.dataset.baseSize || '11');
+const basePx = parseFloat(el.dataset.baseSize || '13');
+const rawName = el.dataset.rawName || el.textContent || '';
+const kashidaFull = formatDrawPlayerName(rawName);
+el.textContent = kashidaFull;
 el.style.fontSize = `${basePx}px`;
 const availW = el.clientWidth;
+if (availW <= 0) return;
+if (el.scrollWidth > availW && kashidaFull !== rawName) {
+const kashidaOne = applyArabicKashida(rawName, 2, 5, 0);
+if (kashidaOne !== kashidaFull) {
+el.textContent = kashidaOne;
+}
+if (el.scrollWidth > availW) {
+el.textContent = rawName;
+}
+}
 const textW = el.scrollWidth;
-if (availW > 0 && textW > availW) {
-const fitted = Math.max(7.5, (basePx * (availW / textW)) - 0.25);
+if (textW > availW) {
+const fitted = Math.max(8.5, (basePx * (availW / textW)) - 0.25);
 el.style.fontSize = `${fitted.toFixed(2)}px`;
 }
 });
@@ -5094,7 +5110,7 @@ function buildSingleDrawGridHTML(teams, animate = true, drawIdx = 0) {
 const isThreeCol = teams.length === 3 || teams.length === 6;
 const gridClass = isThreeCol ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-2 gap-2';
 const isSwapActive = swapModeDrawIdx === drawIdx;
-const baseNamePx = isThreeCol ? 11.5 : 13;
+const baseNamePx = isThreeCol ? 13 : 14.5;
 return `
 <div class="${gridClass} items-stretch">
 ${teams.map((team, idx) => {
@@ -5124,7 +5140,7 @@ const clickAttr = isSwapActive ? `onclick="handlePlayerSwapClick(${drawIdx}, ${i
 return `
 <div ${clickAttr} title="${escapeHtml(p.name)}" class="${pAnimClass} ${flashClass} flex items-center ${rowPadClass} rounded-lg select-none transition min-w-0 ${rowStateClass}" ${pAnimStyle}>
 <span class="${isThreeCol ? 'text-[9.5px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
-<span data-base-size="${baseNamePx}" style="font-size:${baseNamePx}px" class="team-player-name font-bold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right">${escapeHtml(p.name)}</span>
+<span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right">${escapeHtml(formatDrawPlayerName(p.name))}</span>
 </div>
 `;
 }).join('')}
@@ -5262,51 +5278,55 @@ await document.fonts.ready;
 const activeRules = getMatchRulesLines();
 const isMultiDraw = draws.length > 1;
 const W = 720;
-const outerPad = 10;
-const cardPad = 12;
-const contentX = outerPad + cardPad;
+const outerPadX = 12;
+const outerPadTop = isMultiDraw ? 66 : 80;
+const outerPadBottom = isMultiDraw ? 70 : 84;
+const cardPadX = 10;
+const cardPadY = 14;
+const contentX = outerPadX + cardPadX;
 const contentW = W - contentX * 2;
-const headerH = 54;
-const rowGap = 10;
-const drawGap = 13;
-const teamHeaderH = 44;
-const playerRowH = 44;
+const headerH = 58;
+const rowGap = 11;
+const drawGap = 18;
+const teamHeaderH = 48;
+const playerRowH = 50;
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d');
 if (!ctx) throw new Error('Canvas context unavailable');
-ctx.font = '700 17.5px Cairo, sans-serif';
+ctx.font = '700 18.5px Cairo, sans-serif';
 const maxRuleTextW = contentW - 44;
-const ruleLineStep = 28;
+const ruleLineStep = 30;
 const ruleItemGap = 6;
 const wrappedRuleGroups = activeRules.map(r => wrapCanvasLines(ctx, r, maxRuleTextW)).filter(g => g.length > 0);
 const totalRuleLines = wrappedRuleGroups.reduce((sum, g) => sum + g.length, 0);
 const rulesH = wrappedRuleGroups.length
-? Math.max(86, 54 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
-: 80;
+? Math.max(92, 56 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
+: 84;
 const teamHeaderColors = [
 ['#059669', '#10b981'],
 ['#2563eb', '#3b82f6'],
 ['#d97706', '#f59e0b'],
 ['#7c3aed', '#8b5cf6']
 ];
-let cursorY = outerPad + cardPad + headerH + 10;
+let cursorY = outerPadTop + cardPadY + headerH + 14;
 const drawLayouts = draws.map((drawTeams, dIdx) => {
 const isThreeCol = drawTeams.length === 3 || drawTeams.length === 6;
 const cols = isThreeCol ? 3 : 2;
-const colGap = isThreeCol ? 7 : 12;
-const boxPad = isMultiDraw ? 8 : 0;
-const boxHeaderH = isMultiDraw ? 38 : 0;
-const innerX = contentX + boxPad;
-const innerW = contentW - boxPad * 2;
+const colGap = isThreeCol ? 6 : 12;
+const boxPadX = isMultiDraw ? 7 : 0;
+const boxPadY = isMultiDraw ? 9 : 0;
+const boxHeaderH = isMultiDraw ? 42 : 0;
+const innerX = contentX + boxPadX;
+const innerW = contentW - boxPadX * 2;
 const cardW = (innerW - (cols - 1) * colGap) / cols;
 const boxTop = cursorY;
-let rowY = boxTop + boxPad + boxHeaderH;
+let rowY = boxTop + boxPadY + boxHeaderH;
 const cards = [];
 const gridRows = Math.ceil(drawTeams.length / cols);
 for (let r = 0; r < gridRows; r++) {
 const rowTeams = drawTeams.slice(r * cols, (r + 1) * cols);
 const maxPlayers = Math.max(...rowTeams.map(t => t.length), 1);
-const cardH = teamHeaderH + 10 + maxPlayers * playerRowH;
+const cardH = teamHeaderH + 12 + maxPlayers * playerRowH;
 rowTeams.forEach((team, cIdx) => {
 const teamIdx = r * cols + cIdx;
 const cardX = innerX + (cols - 1 - cIdx) * (cardW + colGap);
@@ -5314,14 +5334,14 @@ cards.push({ teamIdx, team, x: cardX, y: rowY, w: cardW, h: cardH, isThreeCol })
 });
 rowY += cardH + (r < gridRows - 1 ? rowGap : 0);
 }
-const boxH = (rowY - boxTop) + boxPad;
+const boxH = (rowY - boxTop) + boxPadY;
 cursorY = boxTop + boxH + drawGap;
 return { drawIdx: dIdx, boxTop, boxH, cards };
 });
 const rulesTop = cursorY;
-const sigH = 34;
-const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPad - 6) - outerPad);
-const H = proCardH + outerPad * 2;
+const sigH = 38;
+const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPadY - 4) - outerPadTop);
+const H = outerPadTop + proCardH + outerPadBottom;
 const scale = 2;
 canvas.width = W * scale;
 canvas.height = H * scale;
@@ -5330,28 +5350,33 @@ ctx.direction = 'rtl';
 ctx.textBaseline = 'middle';
 ctx.fillStyle = '#0b1120';
 ctx.fillRect(0, 0, W, H);
-drawRoundedRect(ctx, outerPad, outerPad, W - outerPad * 2, proCardH, 20);
-const cardGrad = ctx.createLinearGradient(outerPad, outerPad, W - outerPad, outerPad + proCardH);
+const topAmbient = ctx.createRadialGradient(W / 2, outerPadTop, 10, W / 2, outerPadTop, 360);
+topAmbient.addColorStop(0, 'rgba(16, 185, 129, 0.10)');
+topAmbient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+ctx.fillStyle = topAmbient;
+ctx.fillRect(0, 0, W, H);
+drawRoundedRect(ctx, outerPadX, outerPadTop, W - outerPadX * 2, proCardH, 20);
+const cardGrad = ctx.createLinearGradient(outerPadX, outerPadTop, W - outerPadX, outerPadTop + proCardH);
 cardGrad.addColorStop(0, '#0f172a');
 cardGrad.addColorStop(0.5, '#1e293b');
 cardGrad.addColorStop(1, '#0f172a');
 ctx.fillStyle = cardGrad;
 ctx.fill();
-ctx.strokeStyle = 'rgba(52, 211, 153, 0.32)';
+ctx.strokeStyle = 'rgba(52, 211, 153, 0.34)';
 ctx.lineWidth = 1.5;
 ctx.stroke();
-const headerMidY = outerPad + cardPad + headerH / 2 - 3;
-drawCanvasSoccerBall(ctx, W - contentX - 13, headerMidY, 12);
+const headerMidY = outerPadTop + cardPadY + headerH / 2 - 2;
+drawCanvasSoccerBall(ctx, W - contentX - 14, headerMidY, 13);
 ctx.textAlign = 'right';
 ctx.fillStyle = '#ffffff';
-ctx.font = '900 26px Cairo, sans-serif';
-ctx.fillText('تقسيمة المجموعات', W - contentX - 32, headerMidY);
+ctx.font = '900 27px Cairo, sans-serif';
+ctx.fillText('تقسيمة المجموعات', W - contentX - 34, headerMidY);
 if (isMultiDraw) {
 const badgeText = `${draws.length} تقسيمات`;
-ctx.font = '800 14.5px Cairo, sans-serif';
-const badgeW = Math.max(92, ctx.measureText(badgeText).width + 26);
-const badgeH = 28;
-drawRoundedRect(ctx, contentX, headerMidY - badgeH / 2, badgeW, badgeH, 14);
+ctx.font = '800 15px Cairo, sans-serif';
+const badgeW = Math.max(96, ctx.measureText(badgeText).width + 26);
+const badgeH = 30;
+drawRoundedRect(ctx, contentX, headerMidY - badgeH / 2, badgeW, badgeH, 15);
 ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
 ctx.fill();
 ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
@@ -5361,7 +5386,7 @@ ctx.textAlign = 'center';
 ctx.fillStyle = '#6ee7b7';
 ctx.fillText(badgeText, contentX + badgeW / 2, headerMidY);
 }
-const headerLineY = outerPad + cardPad + headerH;
+const headerLineY = outerPadTop + cardPadY + headerH;
 ctx.strokeStyle = 'rgba(16, 185, 129, 0.22)';
 ctx.lineWidth = 1.2;
 ctx.beginPath();
@@ -5373,11 +5398,11 @@ if (isMultiDraw) {
 drawRoundedRect(ctx, contentX, dl.boxTop, contentW, dl.boxH, 15);
 ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
 ctx.fill();
-ctx.strokeStyle = 'rgba(99, 102, 241, 0.32)';
+ctx.strokeStyle = 'rgba(99, 102, 241, 0.34)';
 ctx.lineWidth = 1.2;
 ctx.stroke();
-const numSize = 23;
-const divMidY = dl.boxTop + 23;
+const numSize = 24;
+const divMidY = dl.boxTop + 25;
 const badgeX = W - contentX - 10 - numSize;
 drawRoundedRect(ctx, badgeX, divMidY - numSize / 2, numSize, numSize, 6);
 ctx.fillStyle = 'rgba(99, 102, 241, 0.25)';
@@ -5387,17 +5412,17 @@ ctx.lineWidth = 1;
 ctx.stroke();
 ctx.textAlign = 'center';
 ctx.fillStyle = '#c7d2fe';
-ctx.font = '900 13.5px Cairo, sans-serif';
+ctx.font = '900 14px Cairo, sans-serif';
 ctx.fillText(String(dl.drawIdx + 1), badgeX + numSize / 2, divMidY);
 ctx.textAlign = 'right';
 ctx.fillStyle = '#c7d2fe';
-ctx.font = '900 17px Cairo, sans-serif';
+ctx.font = '900 18px Cairo, sans-serif';
 ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 8, divMidY);
 ctx.strokeStyle = 'rgba(99, 102, 241, 0.22)';
 ctx.lineWidth = 1;
 ctx.beginPath();
-ctx.moveTo(contentX + 10, dl.boxTop + 40);
-ctx.lineTo(W - contentX - 10, dl.boxTop + 40);
+ctx.moveTo(contentX + 10, dl.boxTop + 44);
+ctx.lineTo(W - contentX - 10, dl.boxTop + 44);
 ctx.stroke();
 }
 for (const card of dl.cards) {
@@ -5419,28 +5444,28 @@ ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
 ctx.restore();
 ctx.textAlign = 'center';
 ctx.fillStyle = '#ffffff';
-ctx.font = card.isThreeCol ? '900 19px Cairo, sans-serif' : '900 21px Cairo, sans-serif';
+ctx.font = card.isThreeCol ? '900 21px Cairo, sans-serif' : '900 23px Cairo, sans-serif';
 ctx.fillText(teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2 + 1);
 card.team.forEach((p, idx) => {
-const rowTop = card.y + teamHeaderH + 5 + idx * playerRowH;
-const rowH = playerRowH - 5;
+const rowTop = card.y + teamHeaderH + 6 + idx * playerRowH;
+const rowH = playerRowH - 6;
 const rowMidY = rowTop + rowH / 2;
 drawRoundedRect(ctx, card.x + 4, rowTop, card.w - 8, rowH, 8);
-ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.78)' : 'rgba(30, 41, 59, 0.42)';
+ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.44)';
 ctx.fill();
 const numStr = `${idx + 1}.`;
 ctx.textAlign = 'right';
-ctx.font = card.isThreeCol ? '900 15.5px Cairo, sans-serif' : '900 17px Cairo, sans-serif';
+ctx.font = card.isThreeCol ? '900 16px Cairo, sans-serif' : '900 18px Cairo, sans-serif';
 ctx.fillStyle = '#34d399';
-const rightAnchor = card.x + card.w - 9;
+const rightAnchor = card.x + card.w - 8;
 ctx.fillText(numStr, rightAnchor, rowMidY);
 const numW = ctx.measureText(numStr).width;
-const baseFontPx = card.isThreeCol ? 19.5 : 22;
-const maxNameW = Math.max(46, card.w - 17 - numW - 4);
-const fittedPx = fitCanvasFontSize(ctx, p.name, maxNameW, baseFontPx, 12, '800');
-ctx.font = `800 ${fittedPx}px Cairo, sans-serif`;
+const baseFontPx = card.isThreeCol ? 22.5 : 25.5;
+const maxNameW = Math.max(48, card.w - 15 - numW - 4);
+const fitted = fitCanvasPlayerName(ctx, p.name, maxNameW, baseFontPx, 13.5, '800');
+ctx.font = `800 ${fitted.size}px Cairo, sans-serif`;
 ctx.fillStyle = '#f8fafc';
-ctx.fillText(truncateCanvasText(ctx, p.name, maxNameW), rightAnchor - numW - 4, rowMidY);
+ctx.fillText(fitted.text, rightAnchor - numW - 4, rowMidY);
 });
 }
 }
@@ -5451,27 +5476,27 @@ ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)';
 ctx.lineWidth = 1.2;
 ctx.stroke();
 const rulesRight = W - contentX;
-drawRoundedRect(ctx, rulesRight - 20, rulesTop + 14, 5, 19, 3);
+drawRoundedRect(ctx, rulesRight - 20, rulesTop + 14, 5, 20, 3);
 ctx.fillStyle = '#34d399';
 ctx.fill();
 ctx.textAlign = 'right';
 ctx.fillStyle = '#6ee7b7';
-ctx.font = '900 18px Cairo, sans-serif';
-ctx.fillText('نظام اللعب', rulesRight - 30, rulesTop + 23);
+ctx.font = '900 19px Cairo, sans-serif';
+ctx.fillText('نظام اللعب', rulesRight - 30, rulesTop + 24);
 ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
 ctx.lineWidth = 1;
 ctx.beginPath();
-ctx.moveTo(contentX + 16, rulesTop + 44);
-ctx.lineTo(rulesRight - 16, rulesTop + 44);
+ctx.moveTo(contentX + 16, rulesTop + 46);
+ctx.lineTo(rulesRight - 16, rulesTop + 46);
 ctx.stroke();
 ctx.fillStyle = '#e2e8f0';
-ctx.font = '700 17.5px Cairo, sans-serif';
-let ruleCursorY = rulesTop + 67;
+ctx.font = '700 18.5px Cairo, sans-serif';
+let ruleCursorY = rulesTop + 70;
 wrappedRuleGroups.forEach((linesGroup, gIdx) => {
 linesGroup.forEach((lineStr, lIdx) => {
 if (lIdx === 0) {
 ctx.beginPath();
-ctx.arc(rulesRight - 22, ruleCursorY, 3.3, 0, Math.PI * 2);
+ctx.arc(rulesRight - 22, ruleCursorY, 3.4, 0, Math.PI * 2);
 ctx.fillStyle = '#34d399';
 ctx.fill();
 }
@@ -5485,8 +5510,8 @@ ruleCursorY += ruleItemGap;
 });
 ctx.textAlign = 'center';
 ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
-ctx.font = '300 14.5px Cairo, sans-serif';
-ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 22);
+ctx.font = '300 15px Cairo, sans-serif';
+ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 24);
 const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
 const saveFromUrl = (url, shouldRevoke = false) => {
 const link = document.createElement('a');
@@ -6017,6 +6042,25 @@ ctx.font = `${weight} ${size}px Cairo, sans-serif`;
 }
 return size;
 }
+function fitCanvasPlayerName(ctx, rawName, maxWidth, basePx, minPx = 12, weight = '800') {
+const raw = String(rawName ?? '');
+const kashidaFull = formatDrawPlayerName(raw);
+if (kashidaFull !== raw) {
+const fullSize = fitCanvasFontSize(ctx, kashidaFull, maxWidth, basePx, minPx, weight);
+if (fullSize >= basePx - 1.5) {
+return { text: kashidaFull, size: fullSize };
+}
+const kashidaOne = applyArabicKashida(raw, 2, 5, 0);
+if (kashidaOne !== kashidaFull) {
+const oneSize = fitCanvasFontSize(ctx, kashidaOne, maxWidth, basePx, minPx, weight);
+if (oneSize >= basePx - 1.5) {
+return { text: kashidaOne, size: oneSize };
+}
+}
+}
+const size = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, weight);
+return { text: truncateCanvasText(ctx, raw, maxWidth), size };
+}
 async function recordDrawVideo() {
 const draws = allGeneratedDraws;
 if (!draws.length) {
@@ -6054,12 +6098,13 @@ const W = 720;
 const isMultiDraw = draws.length > 1;
 const isCompactThree = draws.length >= 3;
 const padX = isCompactThree ? 12 : 16;
+const topSafePad = isCompactThree ? 34 : 46;
 const rowGap = isCompactThree ? 8 : 12;
 const headerH = isCompactThree ? 62 : 82;
-const teamHeaderH = isCompactThree ? 38 : 44;
-const playerRowH = isCompactThree ? 35 : 42;
-const drawGap = isCompactThree ? 10 : 18;
-const bottomPad = isCompactThree ? 14 : 22;
+const teamHeaderH = isCompactThree ? 40 : 46;
+const playerRowH = isCompactThree ? 39 : 46;
+const drawGap = isCompactThree ? 14 : 20;
+const bottomPad = isCompactThree ? 44 : 52;
 const ctx = canvas.getContext('2d');
 if (!ctx) return;
 ctx.font = isCompactThree ? '700 16px Cairo, sans-serif' : '700 17.5px Cairo, sans-serif';
@@ -6077,7 +6122,7 @@ const teamHeaderColors = [
 ['#d97706', '#f59e0b'],
 ['#7c3aed', '#8b5cf6']
 ];
-let cursorY = headerH + 4;
+let cursorY = topSafePad + headerH + 6;
 let currentStartMs = 340;
 const drawLayouts = draws.map((drawTeams, dIdx) => {
 const isThreeCol = drawTeams.length === 3 || drawTeams.length === 6;
@@ -6202,8 +6247,8 @@ ctx.fillStyle = '#ffffff';
 ctx.font = isCompactThree ? '900 31px Cairo, sans-serif' : '900 36px Cairo, sans-serif';
 const vidTitleText = 'تقسيمة المجموعات';
 const vidTitleW = ctx.measureText(vidTitleText).width;
-ctx.fillText(vidTitleText, W / 2 - 17, isCompactThree ? 43 : 58);
-drawCanvasSoccerBall(ctx, W / 2 + vidTitleW / 2 + 5, isCompactThree ? 35 : 48, isCompactThree ? 12 : 14);
+ctx.fillText(vidTitleText, W / 2 - 17, topSafePad + (isCompactThree ? 43 : 58));
+drawCanvasSoccerBall(ctx, W / 2 + vidTitleW / 2 + 5, topSafePad + (isCompactThree ? 35 : 48), isCompactThree ? 12 : 14);
 ctx.restore();
 for (const dl of drawLayouts) {
 if (elapsed < dl.startMs) continue;
@@ -6296,12 +6341,12 @@ ctx.fillStyle = '#34d399';
 const rightAnchor = card.x + card.w - 9;
 ctx.fillText(numStr, rightAnchor, rowMidY);
 const numW = ctx.measureText(numStr).width;
-const baseFontPx = card.isThreeCol ? (isCompactThree ? 18 : 19) : 20.5;
-const nameMaxW = Math.max(44, card.w - 18 - numW - 4);
-const fittedPx = fitCanvasFontSize(ctx, pt.player.name, nameMaxW, baseFontPx, 11.5, '800');
-ctx.font = `800 ${fittedPx}px Cairo, sans-serif`;
+const baseFontPx = card.isThreeCol ? (isCompactThree ? 20 : 21) : 23.5;
+const nameMaxW = Math.max(46, card.w - 16 - numW - 4);
+const fitted = fitCanvasPlayerName(ctx, pt.player.name, nameMaxW, baseFontPx, 12.5, '800');
+ctx.font = `800 ${fitted.size}px Cairo, sans-serif`;
 ctx.fillStyle = '#f8fafc';
-ctx.fillText(truncateCanvasText(ctx, pt.player.name, nameMaxW), rightAnchor - numW - 4, rowMidY);
+ctx.fillText(fitted.text, rightAnchor - numW - 4, rowMidY);
 ctx.textBaseline = 'alphabetic';
 ctx.restore();
 }
