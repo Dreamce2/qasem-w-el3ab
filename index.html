@@ -2,10 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#0b1120">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta id="themeColorMeta" name="theme-color" content="#0b1120">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,7 +87,7 @@ height: auto;
 width: 100%;
 display: flex;
 flex-direction: column;
-padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
+padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
 padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
 }
 #toastContainer {
@@ -7307,10 +7305,28 @@ playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/8
 }
 }
 }
-function setDocumentThemeColor(hexColor) {
+function setDocumentThemeColor(hexColor, forceRefresh = false) {
 try {
-document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', hexColor));
+let meta = document.getElementById('themeColorMeta') || document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement('meta');
+meta.id = 'themeColorMeta';
+meta.name = 'theme-color';
+document.head.appendChild(meta);
+}
+if (forceRefresh) {
+const nudgeHex = hexColor.toLowerCase() === '#000000' ? '#010101' : '#0b1121';
+meta.setAttribute('content', nudgeHex);
+requestAnimationFrame(() => {
+meta.setAttribute('content', hexColor);
+});
+} else {
+meta.setAttribute('content', hexColor);
+}
 } catch (err) {}
+}
+function syncSystemStatusBarColor(forceRefresh = true) {
+setDocumentThemeColor(powerSaverActive ? '#000000' : '#0b1120', forceRefresh);
 }
 function enterPowerSaverMode() {
 if (powerSaverActive) return;
@@ -7320,7 +7336,7 @@ psClockLastIsRed = null;
 setPowerSaverLocked(false, true);
 updatePowerSaverBrightnessUI();
 document.body.classList.add('power-saver-active');
-setDocumentThemeColor('#000000');
+setDocumentThemeColor('#000000', true);
 const overlay = document.getElementById('matchPowerSaverOverlay');
 overlay?.classList.remove('hidden');
 overlay?.classList.add('flex');
@@ -7336,7 +7352,7 @@ stopPowerSaverRealClock();
 closePowerSaverNextPicker();
 powerSaverActive = false;
 document.body.classList.remove('power-saver-active');
-setDocumentThemeColor('#0b1120');
+setDocumentThemeColor('#0b1120', true);
 const overlay = document.getElementById('matchPowerSaverOverlay');
 overlay?.classList.add('hidden');
 overlay?.classList.remove('flex');
@@ -7616,6 +7632,7 @@ recordedVideoUrl = null;
 }
 function resumeForegroundActivities() {
 if (document.visibilityState !== 'visible') return;
+syncSystemStatusBarColor(true);
 if (powerSaverActive) {
 startPowerSaverRealClock();
 }
@@ -9535,6 +9552,7 @@ console.warn('Service Worker registration skipped:', err);
 });
 }
 function initApp() {
+syncSystemStatusBarColor(true);
 loadSavedSquadFromStorage();
 loadMatchRulesFromStorage();
 loadPowerSaverPref();
