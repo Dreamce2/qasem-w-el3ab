@@ -2,9 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#0b1120">
-<meta name="color-scheme" content="only dark">
+<meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -87,7 +89,7 @@ height: auto;
 width: 100%;
 display: flex;
 flex-direction: column;
-padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
+padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
 padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
 }
 #toastContainer {
@@ -5130,10 +5132,20 @@ const nameEls = container.querySelectorAll('.team-player-name');
 nameEls.forEach((el) => {
 const basePx = parseFloat(el.dataset.baseSize || '13');
 const rawName = el.dataset.rawName || el.textContent || '';
+const rowEl = el.parentElement;
+const isSwapSelected = el.classList.contains('text-amber-100');
 const kashidaFull = formatDrawPlayerName(rawName);
 el.textContent = kashidaFull;
 el.style.fontSize = `${basePx}px`;
-const availW = el.clientWidth;
+el.style.fontWeight = '';
+el.style.wordSpacing = '';
+el.style.color = '';
+el.style.textShadow = '';
+if (rowEl) {
+rowEl.style.paddingLeft = '';
+rowEl.style.paddingRight = '';
+}
+let availW = el.clientWidth;
 if (availW <= 0) return;
 if (el.scrollWidth > availW && kashidaFull !== rawName) {
 const kashidaOne = applyArabicKashida(rawName, 2, 5, 0);
@@ -5144,10 +5156,37 @@ if (el.scrollWidth > availW) {
 el.textContent = rawName;
 }
 }
-const textW = el.scrollWidth;
-if (textW > availW) {
-const fitted = Math.max(8.5, (basePx * (availW / textW)) - 0.25);
-el.style.fontSize = `${fitted.toFixed(2)}px`;
+if (el.scrollWidth > availW) {
+if (rowEl) {
+rowEl.style.paddingLeft = '2px';
+rowEl.style.paddingRight = '2px';
+}
+if (rawName.includes(' ')) {
+el.style.wordSpacing = '-0.12em';
+}
+el.style.fontWeight = '950';
+if (!isSwapSelected) el.style.color = '#ffffff';
+availW = el.clientWidth;
+if (availW > 0 && el.scrollWidth > availW) {
+let size = Math.max(8.8, Math.min(basePx, Number((basePx * (availW / el.scrollWidth)).toFixed(2))));
+el.style.fontSize = `${size}px`;
+let guard = 0;
+while (el.scrollWidth > el.clientWidth && size > 8.8 && guard < 18) {
+size = Math.max(8.8, Number((size - 0.25).toFixed(2)));
+el.style.fontSize = `${size}px`;
+guard++;
+}
+if (size <= 11.4) {
+el.style.fontWeight = '1000';
+el.style.textShadow = '0 0 0.45px rgba(255, 255, 255, 0.55)';
+guard = 0;
+while (el.scrollWidth > el.clientWidth && size > 8.8 && guard < 8) {
+size = Math.max(8.8, Number((size - 0.25).toFixed(2)));
+el.style.fontSize = `${size}px`;
+guard++;
+}
+}
+}
 }
 });
 }
@@ -5174,7 +5213,7 @@ const pAnimClass = animate ? 'draw-player-anim' : '';
 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
 const isJustSwapped = lastSwappedKeys.has(`${drawIdx}-${idx}-${i}`);
-const rowPadClass = isThreeCol ? 'gap-0.5 px-1 py-1.5' : 'gap-1.5 px-2 py-1.5';
+const rowPadClass = isThreeCol ? 'h-7 gap-0.5 px-1' : 'h-8 gap-1.5 px-2';
 const rowStateClass = isSelected
 ? 'bg-amber-500/25 ring-1 ring-amber-400 text-amber-100 scale-[1.02] cursor-pointer'
 : isSwapActive
@@ -5504,8 +5543,8 @@ const numW = ctx.measureText(numStr).width;
 const baseFontPx = card.isThreeCol ? 22.5 : 25.5;
 const maxNameW = Math.max(48, card.w - 15 - numW - 4);
 const fitted = fitCanvasPlayerName(ctx, p.name, maxNameW, baseFontPx, 13.5, '800');
-ctx.font = `800 ${fitted.size}px Cairo, sans-serif`;
-ctx.fillStyle = '#f8fafc';
+ctx.font = `${fitted.weight} ${fitted.size}px Cairo, sans-serif`;
+ctx.fillStyle = fitted.color || '#f8fafc';
 ctx.fillText(fitted.text, rightAnchor - numW - 4, rowMidY);
 });
 }
@@ -6209,18 +6248,23 @@ const kashidaFull = formatDrawPlayerName(raw);
 if (kashidaFull !== raw) {
 const fullSize = fitCanvasFontSize(ctx, kashidaFull, maxWidth, basePx, minPx, weight);
 if (fullSize >= basePx - 1.5) {
-return { text: kashidaFull, size: fullSize };
+return { text: kashidaFull, size: fullSize, weight, color: '#f8fafc' };
 }
 const kashidaOne = applyArabicKashida(raw, 2, 5, 0);
 if (kashidaOne !== kashidaFull) {
 const oneSize = fitCanvasFontSize(ctx, kashidaOne, maxWidth, basePx, minPx, weight);
 if (oneSize >= basePx - 1.5) {
-return { text: kashidaOne, size: oneSize };
+return { text: kashidaOne, size: oneSize, weight, color: '#f8fafc' };
 }
 }
 }
-const size = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, weight);
-return { text: truncateCanvasText(ctx, raw, maxWidth), size };
+const probeSize = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, weight);
+if (probeSize < basePx - 1.5) {
+const boostedWeight = probeSize <= basePx - 4 ? '1000' : '950';
+const size = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, boostedWeight);
+return { text: truncateCanvasText(ctx, raw, maxWidth), size, weight: boostedWeight, color: '#ffffff' };
+}
+return { text: truncateCanvasText(ctx, raw, maxWidth), size: probeSize, weight, color: '#f8fafc' };
 }
 async function recordDrawVideo() {
 const draws = allGeneratedDraws;
@@ -6519,8 +6563,8 @@ const numW = ctx.measureText(numStr).width;
 const baseFontPx = card.isThreeCol ? (isCompactThree ? 20 : 21) : 23.5;
 const nameMaxW = Math.max(46, card.w - 16 - numW - 4);
 const fitted = fitCanvasPlayerName(ctx, pt.player.name, nameMaxW, baseFontPx, 12.5, '800');
-ctx.font = `800 ${fitted.size}px Cairo, sans-serif`;
-ctx.fillStyle = '#f8fafc';
+ctx.font = `${fitted.weight} ${fitted.size}px Cairo, sans-serif`;
+ctx.fillStyle = fitted.color || '#f8fafc';
 ctx.fillText(fitted.text, rightAnchor - numW - 4, rowMidY);
 ctx.textBaseline = 'alphabetic';
 ctx.restore();
@@ -7263,6 +7307,11 @@ playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/8
 }
 }
 }
+function setDocumentThemeColor(hexColor) {
+try {
+document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', hexColor));
+} catch (err) {}
+}
 function enterPowerSaverMode() {
 if (powerSaverActive) return;
 syncMatchCaptainNames();
@@ -7271,6 +7320,7 @@ psClockLastIsRed = null;
 setPowerSaverLocked(false, true);
 updatePowerSaverBrightnessUI();
 document.body.classList.add('power-saver-active');
+setDocumentThemeColor('#000000');
 const overlay = document.getElementById('matchPowerSaverOverlay');
 overlay?.classList.remove('hidden');
 overlay?.classList.add('flex');
@@ -7286,6 +7336,7 @@ stopPowerSaverRealClock();
 closePowerSaverNextPicker();
 powerSaverActive = false;
 document.body.classList.remove('power-saver-active');
+setDocumentThemeColor('#0b1120');
 const overlay = document.getElementById('matchPowerSaverOverlay');
 overlay?.classList.add('hidden');
 overlay?.classList.remove('flex');
