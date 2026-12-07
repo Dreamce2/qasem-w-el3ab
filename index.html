@@ -661,7 +661,7 @@ opacity: 0.78;
 </button>
 </div>
 </div>
-<div id="constraintsList" class="scroll-isolated hidden grid-cols-2 grid-flow-row-dense gap-1.5 max-h-44 overflow-y-auto pt-0.5 pr-0.5"></div>
+<div id="constraintsList" class="scroll-isolated hidden flex-col gap-1.5 max-h-44 overflow-y-auto pt-0.5 pr-0.5"></div>
 </div>
 </section>
 <section id="drawCard" class="glass-card relative z-10 overflow-hidden border border-sky-500/30">
@@ -760,7 +760,7 @@ opacity: 0.78;
 </span>
 </div>
 </div>
-<div id="resultsBody" class="p-2.5 space-y-2.5">
+<div id="resultsBody" class="px-1.5 py-2.5 space-y-2.5">
 <div id="swapHintBar" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold">
 <div class="flex items-center gap-1.5 min-w-0">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3808,33 +3808,30 @@ badge.classList.add('hidden');
 if (!constraints.length) {
 list.innerHTML = '';
 list.classList.add('hidden');
-list.classList.remove('grid');
+list.classList.remove('flex');
 return;
 }
 list.classList.remove('hidden');
-list.classList.add('grid');
+list.classList.add('flex');
 list.innerHTML = constraints.map(c => {
 const pl1 = players.find(p => p.id === c.p1);
 const pl2 = players.find(p => p.id === c.p2);
 if (!pl1 || !pl2) return '';
 const isLink = c.type === 'link';
-const combinedLen = pl1.name.length + pl2.name.length;
-const maxSingleLen = Math.max(pl1.name.length, pl2.name.length);
-const initFullWidth = combinedLen > 19 || maxSingleLen > 11;
 const cardStyle = isLink
 ? 'bg-[#0d1726] border-[#1c6b57]/55 border-r-2 border-r-[#10b981]'
 : 'bg-[#0d1726] border-[#882d46]/55 border-r-2 border-r-[#f43f5e]';
 const tagStyle = isLink
-? 'bg-[#0d352d] text-[#a7f3d0]'
-: 'bg-[#3b1523] text-[#fecdd3]';
+? 'bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0]'
+: 'bg-[#3b1523] border border-[#882d46] text-[#fecdd3]';
 return `
-<div data-constraint-card="1" title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="${initFullWidth ? 'col-span-2' : 'col-span-1'} flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border min-w-0 ${cardStyle}">
-<div data-constraint-inner="1" class="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
-<span data-constraint-name="1" class="text-[10px] font-bold text-slate-200 whitespace-nowrap leading-tight">${escapeHtml(pl1.name)}</span>
-<span class="badge-stable px-1 py-px rounded text-[8.5px] font-black leading-none shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
-<span data-constraint-name="1" class="text-[10px] font-bold text-slate-200 whitespace-nowrap leading-tight">${escapeHtml(pl2.name)}</span>
+<div data-constraint-card="1" title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg border min-w-0 ${cardStyle}">
+<div data-constraint-inner="1" class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+<span data-constraint-name="1" class="flex-1 min-w-0 text-center text-[11px] font-extrabold text-slate-100 whitespace-nowrap overflow-hidden leading-tight">${escapeHtml(pl1.name)}</span>
+<span class="badge-stable px-1.5 py-0.5 rounded text-[9px] font-black leading-none shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
+<span data-constraint-name="1" class="flex-1 min-w-0 text-center text-[11px] font-extrabold text-slate-100 whitespace-nowrap overflow-hidden leading-tight">${escapeHtml(pl2.name)}</span>
 </div>
-<button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-4 h-4 rounded text-slate-400 active:text-white flex items-center justify-center shrink-0 active:scale-90">
+<button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-5 h-5 rounded-md bg-slate-900/90 border border-slate-700/80 text-slate-400 active:text-white flex items-center justify-center shrink-0 active:scale-90">
 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
@@ -3847,34 +3844,29 @@ const list = document.getElementById('constraintsList');
 if (!list || list.offsetParent === null) return;
 const cards = list.querySelectorAll('[data-constraint-card="1"]');
 cards.forEach((card) => {
-const inner = card.querySelector('[data-constraint-inner="1"]');
 const names = card.querySelectorAll('[data-constraint-name="1"]');
-if (!inner || !names.length) return;
-card.classList.remove('col-span-2');
-card.classList.add('col-span-1');
+if (!names.length) return;
+let size = 11.5;
 names.forEach(n => {
-n.style.fontSize = '10px';
-n.classList.remove('truncate', 'min-w-0');
+n.style.fontSize = `${size}px`;
+n.classList.remove('truncate');
 });
-const availHalf = inner.clientWidth;
-if (availHalf <= 0) return;
-if (inner.scrollWidth > availHalf + 1) {
-names.forEach(n => { n.style.fontSize = '9px'; });
+let guard = 0;
+while (size > 8.5 && guard < 16) {
+let anyOverflow = false;
+names.forEach(n => {
+if (n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1) anyOverflow = true;
+});
+if (!anyOverflow) break;
+size = Math.max(8.5, Number((size - 0.5).toFixed(1)));
+names.forEach(n => { n.style.fontSize = `${size}px`; });
+guard++;
 }
-if (inner.scrollWidth > availHalf + 1) {
-card.classList.remove('col-span-1');
-card.classList.add('col-span-2');
-names.forEach(n => { n.style.fontSize = '10px'; });
-const availFull = inner.clientWidth;
-if (availFull > 0 && inner.scrollWidth > availFull + 1) {
-const ratio = availFull / inner.scrollWidth;
-const fitted = Math.max(8, Number((10 * ratio - 0.15).toFixed(1)));
-names.forEach(n => { n.style.fontSize = `${fitted}px`; });
-if (inner.scrollWidth > availFull + 1) {
-names.forEach(n => { n.classList.add('truncate', 'min-w-0'); });
+names.forEach(n => {
+if (n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1) {
+n.classList.add('truncate');
 }
-}
-}
+});
 });
 }
 function canGenerateTeams() {
@@ -5130,7 +5122,6 @@ const nameEls = container.querySelectorAll('.team-player-name');
 nameEls.forEach((el) => {
 const basePx = parseFloat(el.dataset.baseSize || '13');
 const rawName = el.dataset.rawName || el.textContent || '';
-const rowEl = el.parentElement;
 const isSwapSelected = el.classList.contains('text-amber-100');
 const kashidaFull = formatDrawPlayerName(rawName);
 el.textContent = kashidaFull;
@@ -5139,11 +5130,7 @@ el.style.fontWeight = '';
 el.style.wordSpacing = '';
 el.style.color = '';
 el.style.textShadow = '';
-if (rowEl) {
-rowEl.style.paddingLeft = '';
-rowEl.style.paddingRight = '';
-}
-let availW = el.clientWidth;
+const availW = el.clientWidth;
 if (availW <= 0) return;
 if (el.scrollWidth > availW && kashidaFull !== rawName) {
 const kashidaOne = applyArabicKashida(rawName, 2, 5, 0);
@@ -5155,34 +5142,24 @@ el.textContent = rawName;
 }
 }
 if (el.scrollWidth > availW) {
-if (rowEl) {
-rowEl.style.paddingLeft = '2px';
-rowEl.style.paddingRight = '2px';
-}
 if (rawName.includes(' ')) {
-el.style.wordSpacing = '-0.12em';
+el.style.wordSpacing = '-0.04em';
 }
-el.style.fontWeight = '950';
+if (el.scrollWidth > availW) {
+let size = Math.max(9, Math.min(basePx, Number((basePx * (availW / el.scrollWidth)).toFixed(2))));
+el.style.fontSize = `${size}px`;
+if (size <= 11.5) {
+el.style.fontWeight = '900';
 if (!isSwapSelected) el.style.color = '#ffffff';
-availW = el.clientWidth;
-if (availW > 0 && el.scrollWidth > availW) {
-let size = Math.max(8.8, Math.min(basePx, Number((basePx * (availW / el.scrollWidth)).toFixed(2))));
-el.style.fontSize = `${size}px`;
+} else {
+el.style.fontWeight = '850';
+if (!isSwapSelected) el.style.color = '#f8fafc';
+}
 let guard = 0;
-while (el.scrollWidth > el.clientWidth && size > 8.8 && guard < 18) {
-size = Math.max(8.8, Number((size - 0.25).toFixed(2)));
+while (el.scrollWidth > el.clientWidth && size > 9 && guard < 18) {
+size = Math.max(9, Number((size - 0.25).toFixed(2)));
 el.style.fontSize = `${size}px`;
 guard++;
-}
-if (size <= 11.4) {
-el.style.fontWeight = '1000';
-el.style.textShadow = '0 0 0.45px rgba(255, 255, 255, 0.55)';
-guard = 0;
-while (el.scrollWidth > el.clientWidth && size > 8.8 && guard < 8) {
-size = Math.max(8.8, Number((size - 0.25).toFixed(2)));
-el.style.fontSize = `${size}px`;
-guard++;
-}
 }
 }
 }
@@ -5204,7 +5181,7 @@ return `
 <div class="team-header-${idx % 4} py-1.5 px-1 text-center">
 <h3 class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white leading-tight whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
 </div>
-<div class="${isThreeCol ? 'p-1 space-y-1' : 'p-1.5 space-y-1'} flex-1">
+<div class="${isThreeCol ? 'p-0.5 space-y-1' : 'p-1.5 space-y-1'} flex-1">
 ${team.map((p, i) => {
 const playerDelay = cardDelay + 110 + i * 55;
 const pAnimClass = animate ? 'draw-player-anim' : '';
@@ -5221,7 +5198,7 @@ const flashClass = isJustSwapped ? 'swap-flash-anim' : '';
 const clickAttr = isSwapActive ? `onclick="handlePlayerSwapClick(${drawIdx}, ${idx}, ${i})"` : '';
 return `
 <div ${clickAttr} title="${escapeHtml(p.name)}" class="${pAnimClass} ${flashClass} flex items-center ${rowPadClass} rounded-lg select-none transition min-w-0 ${rowStateClass}" ${pAnimStyle}>
-<span class="${isThreeCol ? 'text-[9.5px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
+<span class="${isThreeCol ? 'text-[9px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
 <span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right">${escapeHtml(formatDrawPlayerName(p.name))}</span>
 </div>
 `;
@@ -5321,7 +5298,7 @@ ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
 }
 const boxAnimClass = shouldAnimate ? 'draw-box-anim' : '';
 return `
-<div class="${boxAnimClass} rounded-2xl bg-slate-950/55 border border-indigo-500/35 p-1.5 space-y-2 shadow-inner">
+<div class="${boxAnimClass} rounded-2xl bg-slate-950/55 border border-indigo-500/35 p-1 space-y-2 shadow-inner">
 <div class="flex items-center justify-between gap-1.5 px-1 pb-1 border-b border-indigo-500/20">
 <div class="flex items-center gap-1.5 min-w-0">
 <span class="w-5 h-5 rounded-md bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black flex items-center justify-center tabular-nums shrink-0">${dIdx + 1}</span>
@@ -6258,7 +6235,7 @@ return { text: kashidaOne, size: oneSize, weight, color: '#f8fafc' };
 }
 const probeSize = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, weight);
 if (probeSize < basePx - 1.5) {
-const boostedWeight = probeSize <= basePx - 4 ? '1000' : '950';
+const boostedWeight = probeSize <= basePx - 4 ? '900' : '850';
 const size = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, boostedWeight);
 return { text: truncateCanvasText(ctx, raw, maxWidth), size, weight: boostedWeight, color: '#ffffff' };
 }
