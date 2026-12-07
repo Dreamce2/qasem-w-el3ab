@@ -439,6 +439,11 @@ height: 1px;
 min-width: 8px;
 background: linear-gradient(to left, rgba(129, 140, 248, 0.34), rgba(99, 102, 241, 0.04));
 }
+.team-player-name-inner {
+display: inline-block;
+white-space: nowrap;
+transform-origin: right center;
+}
 </style>
 </head>
 <body>
@@ -4245,7 +4250,7 @@ function formatRosterDisplayName(name) {
 return applyArabicKashida(name, 3, 4, 3);
 }
 function formatDrawPlayerName(name) {
-return applyArabicKashida(name, 2, 4, 0);
+return applyArabicKashida(name, 2, 5, 4);
 }
 function renderPlayers() {
 resetDrawHistory();
@@ -5366,30 +5371,34 @@ const grids = container.querySelectorAll('[data-draw-grid="1"]');
 if (!grids.length) return;
 const measureRange = typeof document.createRange === 'function' ? document.createRange() : null;
 const SAFE_MARGIN_PX = 1.5;
-const measureEl = (el) => {
-const rectW = el.getBoundingClientRect().width;
-const availW = rectW > 0 ? rectW : el.clientWidth;
-let rangeW = 0;
-if (measureRange && el.firstChild) {
+const MIN_CONDENSE_SCALE = 0.74;
+const HARD_MIN_SCALE = 0.70;
+const getInner = (el) => el.querySelector('.team-player-name-inner') || el;
+const measureEl = (el, inner) => {
+const availW = el.getBoundingClientRect().width || el.clientWidth;
+let innerW = inner.getBoundingClientRect().width || inner.scrollWidth;
+if (measureRange && inner.firstChild) {
 try {
-measureRange.selectNodeContents(el);
-rangeW = measureRange.getBoundingClientRect().width;
+measureRange.selectNodeContents(inner);
+const rW = measureRange.getBoundingClientRect().width;
+if (rW > innerW) innerW = rW;
 } catch (err) {}
 }
-const scaleX = (el.offsetWidth > 0 && rectW > 0) ? (rectW / el.offsetWidth) : 1;
-const scrollW = el.scrollWidth * scaleX;
-return { availW, textW: Math.max(rangeW, scrollW) };
+return { availW, textW: innerW };
 };
 grids.forEach((grid) => {
 const nameEls = Array.from(grid.querySelectorAll('.team-player-name'));
 if (!nameEls.length) return;
 const basePx = parseFloat(nameEls[0].dataset.baseSize || '12.5');
 const isCompactGrid = basePx <= 13;
-const floorPx = isCompactGrid ? 10.75 : 12.25;
-const minOutlierPx = isCompactGrid ? 8 : 9.25;
+const floorPx = isCompactGrid ? 11.25 : 12.5;
+const minOutlierPx = isCompactGrid ? 9 : 10.5;
 nameEls.forEach((el) => {
-const raw = el.dataset.rawName || el.textContent || '';
-el.textContent = raw;
+const inner = getInner(el);
+const raw = el.dataset.rawName || inner.textContent || '';
+inner.textContent = raw;
+inner.style.transform = '';
+inner.style.wordSpacing = '';
 el.style.fontSize = `${basePx}px`;
 el.style.fontWeight = '';
 el.style.wordSpacing = '';
@@ -5401,7 +5410,8 @@ let sharedSize = basePx;
 const regularEls = nameEls.filter(el => (el.dataset.rawName || '').trim().length <= 11);
 const sizingPool = regularEls.length ? regularEls : nameEls;
 sizingPool.forEach((el) => {
-const { availW, textW } = measureEl(el);
+const inner = getInner(el);
+const { availW, textW } = measureEl(el, inner);
 if (availW <= 0) return;
 const safeW = Math.max(20, availW - SAFE_MARGIN_PX);
 if (textW > safeW) {
@@ -5414,7 +5424,8 @@ let guard = 0;
 while (guard < 16) {
 nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
 const anyOverflow = sizingPool.some(el => {
-const { availW, textW } = measureEl(el);
+const inner = getInner(el);
+const { availW, textW } = measureEl(el, inner);
 return availW > 0 && textW > availW - SAFE_MARGIN_PX;
 });
 if (!anyOverflow || sharedSize <= floorPx) break;
@@ -5426,49 +5437,75 @@ const isSwapSelected = el.classList.contains('text-amber-100');
 el.style.fontSize = `${sharedSize}px`;
 if (!isSwapSelected && sharedSize <= 11.5) el.style.color = '#f8fafc';
 });
-const shortWidths = nameEls
-.filter(el => (el.dataset.rawName || '').trim().length <= 10)
-.map(el => measureEl(el).textW)
+const normalFittedWidths = nameEls
+.map(el => {
+const m = measureEl(el, getInner(el));
+return (m.availW > 0 && m.textW > 0 && m.textW <= m.availW) ? m.textW : 0;
+})
 .filter(w => w > 0)
 .sort((a, b) => a - b);
-const medianShortW = shortWidths.length ? shortWidths[Math.floor((shortWidths.length - 1) * 0.5)] : 0;
+const p50 = normalFittedWidths.length
+? normalFittedWidths[Math.floor((normalFittedWidths.length - 1) * 0.5)]
+: 0;
 nameEls.forEach((el) => {
+const inner = getInner(el);
 const raw = (el.dataset.rawName || '').trim();
-let m = measureEl(el);
+const isSwapSelected = el.classList.contains('text-amber-100');
+let m = measureEl(el, inner);
 if (m.availW <= 0) return;
-if (m.textW > m.availW - SAFE_MARGIN_PX) {
+const safeW = Math.max(20, m.availW - SAFE_MARGIN_PX);
+if (m.textW > safeW) {
 if (raw.includes(' ')) {
-el.style.wordSpacing = '-0.05em';
-m = measureEl(el);
+inner.style.wordSpacing = '-0.05em';
+m = measureEl(el, inner);
 }
+if (m.textW > safeW) {
+let rawScale = safeW / m.textW;
+if (rawScale >= MIN_CONDENSE_SCALE) {
+inner.style.transform = `scaleX(${rawScale.toFixed(3)})`;
+if (!isSwapSelected) el.style.color = '#ffffff';
+} else {
 let outlierSize = sharedSize;
 let g = 0;
-while (m.textW > m.availW - SAFE_MARGIN_PX && outlierSize > minOutlierPx && g < 22) {
+while ((safeW / m.textW) < MIN_CONDENSE_SCALE && outlierSize > minOutlierPx && g < 16) {
 outlierSize = Math.max(minOutlierPx, Number((outlierSize - 0.25).toFixed(2)));
 el.style.fontSize = `${outlierSize}px`;
-m = measureEl(el);
+m = measureEl(el, inner);
 g++;
 }
-if (outlierSize < sharedSize) {
-el.style.fontWeight = '900';
-if (!el.classList.contains('text-amber-100')) {
-el.style.color = '#ffffff';
+const finalScale = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / m.textW));
+if (finalScale < 0.995) {
+inner.style.transform = `scaleX(${finalScale.toFixed(3)})`;
 }
-}
-el.style.textOverflow = m.textW > m.availW - 0.25 ? 'ellipsis' : 'clip';
+if (!isSwapSelected) el.style.color = '#ffffff';
+el.style.textOverflow = (m.textW * finalScale > m.availW - 0.25) ? 'ellipsis' : 'clip';
 return;
 }
-if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 4 && PURE_ARABIC_WORD_RE.test(raw) && medianShortW > 0) {
-const maxNaturalTarget = Math.min(m.availW * 0.45, medianShortW * 0.88);
-if (m.textW < maxNaturalTarget) {
-const cand = applyArabicKashidaCount(raw, 1);
-if (cand !== raw) {
-el.textContent = cand;
-const cm = measureEl(el);
-if (cm.textW > maxNaturalTarget || cm.textW > m.availW - 3) {
-el.textContent = raw;
 }
+el.style.textOverflow = 'clip';
+return;
 }
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
+const targetW = Math.min(m.availW * 0.62, Math.max(p50 * 0.88, m.availW * 0.48));
+const maxKashidaW = Math.min(m.availW * 0.68, Math.max(p50 * 0.96, m.availW * 0.54));
+const maxK = raw.length <= 4 ? 3 : 1;
+let bestText = raw;
+let bestW = m.textW;
+if (bestW < targetW) {
+for (let k = 1; k <= maxK; k++) {
+const cand = applyArabicKashidaCount(raw, k);
+if (cand === bestText) break;
+inner.textContent = cand;
+const cm = measureEl(el, inner);
+if (cm.textW > maxKashidaW || cm.textW > m.availW - 3) {
+inner.textContent = bestText;
+break;
+}
+bestText = cand;
+bestW = cm.textW;
+if (bestW >= targetW) break;
+}
+inner.textContent = bestText;
 }
 }
 el.style.textOverflow = 'clip';
@@ -5513,7 +5550,7 @@ const clickAttr = isSwapActive ? `onclick="handlePlayerSwapClick(${drawIdx}, ${i
 return `
 <div ${clickAttr} title="${escapeHtml(p.name)}" class="${pAnimClass} ${flashClass} flex items-center ${rowPadClass} rounded-lg select-none transition min-w-0 ${rowStateClass}" ${pAnimStyle}>
 <span class="${numWidthClass} ${isThreeCol ? 'text-[9px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
-<span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden text-ellipsis min-w-0 flex-1 text-right">${escapeHtml(formatDrawPlayerName(p.name))}</span>
+<span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right"><span class="team-player-name-inner">${escapeHtml(formatDrawPlayerName(p.name))}</span></span>
 </div>
 `;
 }).join('')}
@@ -5639,22 +5676,34 @@ wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 });
 }
-function drawCanvasOpticalText(ctx, text, x, centerY, fontStr, fillStyle, align = 'right', sampleText = 'أبجدي') {
+function drawCanvasOpticalText(ctx, text, x, centerY, fontStr, fillStyle, align = 'right', sampleText = 'أبجدي', scaleX = 1) {
 ctx.font = fontStr;
 ctx.fillStyle = fillStyle;
 ctx.textAlign = align;
 const metrics = ctx.measureText(sampleText);
 const ascent = metrics && Number.isFinite(metrics.actualBoundingBoxAscent) ? metrics.actualBoundingBoxAscent : 0;
 const descent = metrics && Number.isFinite(metrics.actualBoundingBoxDescent) ? metrics.actualBoundingBoxDescent : 0;
+let drawY;
 if (ascent > 0) {
 ctx.textBaseline = 'alphabetic';
-ctx.fillText(text, x, centerY + (ascent - descent) / 2);
+drawY = centerY + (ascent - descent) / 2;
 } else {
 ctx.textBaseline = 'middle';
-ctx.fillText(text, x, centerY + 1.5);
+drawY = centerY + 1.5;
+}
+if (scaleX && scaleX < 0.999) {
+ctx.save();
+ctx.translate(x, drawY);
+ctx.scale(scaleX, 1);
+ctx.fillText(text, 0, 0);
+ctx.restore();
+} else {
+ctx.fillText(text, x, drawY);
 }
 }
 function buildUnifiedDrawTypography(ctx, draws, maxNameW, basePx, floorPx, minOutlierPx = 12.5, weight = '800') {
+const MIN_CONDENSE_SCALE = 0.74;
+const HARD_MIN_SCALE = 0.70;
 const rawNames = [];
 const seen = new Set();
 draws.forEach(drawTeams => {
@@ -5668,7 +5717,7 @@ rawNames.push(raw);
 });
 });
 });
-const normalNames = rawNames.filter(n => n.length <= 18);
+const normalNames = rawNames.filter(n => n.length <= 11);
 const sizingPool = normalNames.length ? normalNames : rawNames;
 let sharedSize = basePx;
 while (sharedSize > floorPx) {
@@ -5678,41 +5727,65 @@ if (!anyTooWide) break;
 sharedSize = Math.max(floorPx, Number((sharedSize - 0.5).toFixed(1)));
 }
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
-const shortSortedWidths = sizingPool
-.filter(n => n.length <= 10)
+const fittedWidths = rawNames
 .map(n => ctx.measureText(n).width)
+.filter(w => w > 0 && w <= maxNameW)
 .sort((a, b) => a - b);
-const medianShortW = shortSortedWidths.length
-? shortSortedWidths[Math.floor((shortSortedWidths.length - 1) * 0.5)]
-: maxNameW * 0.44;
-const maxNaturalTarget = Math.min(maxNameW * 0.46, medianShortW * 0.88);
+const p50 = fittedWidths.length
+? fittedWidths[Math.floor((fittedWidths.length - 1) * 0.5)]
+: maxNameW * 0.54;
+const targetBalancedW = Math.min(maxNameW * 0.62, Math.max(p50 * 0.88, maxNameW * 0.48));
+const maxKashidaW = Math.min(maxNameW * 0.68, Math.max(p50 * 0.96, maxNameW * 0.54));
 const cache = new Map();
 rawNames.forEach(raw => {
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
 const rawW = ctx.measureText(raw).width;
 if (rawW <= maxNameW) {
 let finalText = raw;
-if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 4 && PURE_ARABIC_WORD_RE.test(raw) && rawW < maxNaturalTarget) {
-const cand = applyArabicKashidaCount(raw, 1);
-if (cand !== raw) {
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw) && rawW < targetBalancedW) {
+const maxK = raw.length <= 4 ? 3 : 1;
+for (let k = 1; k <= maxK; k++) {
+const cand = applyArabicKashidaCount(raw, k);
+if (cand === finalText) break;
 const cw = ctx.measureText(cand).width;
-if (cw <= maxNaturalTarget && cw <= maxNameW - 4) {
+if (cw > maxKashidaW || cw > maxNameW - 3) break;
 finalText = cand;
+if (cw >= targetBalancedW) break;
 }
 }
-}
-cache.set(raw, { text: finalText, size: sharedSize, weight, color: '#f8fafc' });
+cache.set(raw, { text: finalText, size: sharedSize, weight, color: '#f8fafc', scaleX: 1 });
 } else {
-const size = fitCanvasFontSize(ctx, raw, maxNameW, sharedSize, minOutlierPx, weight);
+const safeW = Math.max(40, maxNameW - 2);
+const rawScale = safeW / rawW;
+if (rawScale >= MIN_CONDENSE_SCALE) {
+cache.set(raw, {
+text: raw,
+size: sharedSize,
+weight,
+color: '#ffffff',
+scaleX: Number(rawScale.toFixed(3))
+});
+} else {
+const size = fitCanvasFontSize(ctx, raw, safeW / MIN_CONDENSE_SCALE, sharedSize, minOutlierPx, weight);
 ctx.font = `${weight} ${size}px Cairo, sans-serif`;
-cache.set(raw, { text: truncateCanvasText(ctx, raw, maxNameW), size, weight, color: '#ffffff' });
+const curW = ctx.measureText(raw).width;
+const scaleX = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / Math.max(1, curW)));
+const finalText = (curW * scaleX > maxNameW) ? truncateCanvasText(ctx, raw, maxNameW / scaleX) : raw;
+cache.set(raw, {
+text: finalText,
+size,
+weight,
+color: '#ffffff',
+scaleX: Number(scaleX.toFixed(3))
+});
+}
 }
 });
 return {
 sharedSize,
 resolve(rawName) {
 const key = String(rawName ?? '').trim();
-return cache.get(key) || { text: key, size: sharedSize, weight, color: '#f8fafc' };
+return cache.get(key) || { text: key, size: sharedSize, weight, color: '#f8fafc', scaleX: 1 };
 }
 };
 }
@@ -5943,7 +6016,8 @@ rowMidY,
 `${fitted.weight} ${fitted.size}px Cairo, sans-serif`,
 fitted.color || '#f8fafc',
 'right',
-'أبجدي'
+'أبجدي',
+fitted.scaleX || 1
 );
 });
 drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 13);
@@ -6968,7 +7042,8 @@ rowMidY,
 `${fitted.weight} ${fitted.size}px Cairo, sans-serif`,
 fitted.color || '#f8fafc',
 'right',
-'أبجدي'
+'أبجدي',
+fitted.scaleX || 1
 );
 ctx.restore();
 }
