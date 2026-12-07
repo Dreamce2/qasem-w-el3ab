@@ -2636,7 +2636,7 @@ function saveEditSavedSquadPlayer(id) {
 const item = savedSquad.find(p => p.id === id);
 if (!item) return;
 const input = document.getElementById(`savedEditInput-${id}`);
-const newName = cleanPlayerName(input?.value);
+const newName = cleanPlayerName(input?.value).slice(0, MAX_PLAYER_NAME_LEN).trim();
 if (!newName) {
 showToast('اكتب اسم اللاعب', '⚠️', 1800);
 input?.focus();
@@ -2802,7 +2802,11 @@ if (seenSet) seenSet.add(id);
 return id;
 }
 function normalizeName(name) {
-return cleanPlayerName(name).toLowerCase();
+return cleanPlayerName(name)
+.replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+.replace(/[أإآٱ]/g, 'ا')
+.replace(/ى/g, 'ي')
+.toLowerCase();
 }
 function isDuplicatePlayerName(name, excludeId = null) {
 const norm = normalizeName(name);
@@ -3146,7 +3150,7 @@ applySkillBtnsStyle('skill-btn-1', 'skill-btn-2', 'skill-btn-3', selectedSkill, 
 function addSinglePlayer() {
 if (isDrawingBusy(true)) return;
 const nameInput = document.getElementById('playerNameInput');
-const name = cleanPlayerName(nameInput?.value);
+const name = cleanPlayerName(nameInput?.value).slice(0, MAX_PLAYER_NAME_LEN).trim();
 if (!name) {
 showToast('اكتب اسم اللاعب أولاً', '⚠️', 1800);
 nameInput?.focus();
@@ -3396,7 +3400,7 @@ function saveEditedPlayer() {
 if (isDrawingBusy(true)) return;
 const player = players.find(p => p.id === editingPlayerId);
 if (!player) return;
-const newName = cleanPlayerName(document.getElementById('editPlayerNameInput')?.value);
+const newName = cleanPlayerName(document.getElementById('editPlayerNameInput')?.value).slice(0, MAX_PLAYER_NAME_LEN).trim();
 if (!newName) {
 showToast('اكتب اسم اللاعب', '⚠️', 1800);
 return;
@@ -5360,13 +5364,29 @@ const container = document.getElementById('teamsOutputGrid');
 if (!container || container.offsetParent === null) return;
 const grids = container.querySelectorAll('[data-draw-grid="1"]');
 if (!grids.length) return;
+const measureRange = typeof document.createRange === 'function' ? document.createRange() : null;
+const SAFE_MARGIN_PX = 1.5;
+const measureEl = (el) => {
+const rectW = el.getBoundingClientRect().width;
+const availW = rectW > 0 ? rectW : el.clientWidth;
+let rangeW = 0;
+if (measureRange && el.firstChild) {
+try {
+measureRange.selectNodeContents(el);
+rangeW = measureRange.getBoundingClientRect().width;
+} catch (err) {}
+}
+const scaleX = (el.offsetWidth > 0 && rectW > 0) ? (rectW / el.offsetWidth) : 1;
+const scrollW = el.scrollWidth * scaleX;
+return { availW, textW: Math.max(rangeW, scrollW) };
+};
 grids.forEach((grid) => {
 const nameEls = Array.from(grid.querySelectorAll('.team-player-name'));
 if (!nameEls.length) return;
 const basePx = parseFloat(nameEls[0].dataset.baseSize || '12.5');
 const isCompactGrid = basePx <= 13;
-const floorPx = isCompactGrid ? 9.25 : 11;
-const minOutlierPx = isCompactGrid ? 7.75 : 9;
+const floorPx = isCompactGrid ? 8.75 : 10.5;
+const minOutlierPx = isCompactGrid ? 7.5 : 8.75;
 nameEls.forEach((el) => {
 const raw = el.dataset.rawName || el.textContent || '';
 el.textContent = raw;
@@ -5375,23 +5395,28 @@ el.style.fontWeight = '';
 el.style.wordSpacing = '';
 el.style.color = '';
 el.style.textShadow = '';
+el.style.textOverflow = 'clip';
 });
 let sharedSize = basePx;
 const regularEls = nameEls.filter(el => (el.dataset.rawName || '').length <= 18);
 const sizingPool = regularEls.length ? regularEls : nameEls;
 sizingPool.forEach((el) => {
-const availW = el.clientWidth;
+const { availW, textW } = measureEl(el);
 if (availW <= 0) return;
-if (el.scrollWidth > availW) {
-const ratio = availW / el.scrollWidth;
+const safeW = Math.max(20, availW - SAFE_MARGIN_PX);
+if (textW > safeW) {
+const ratio = safeW / textW;
 const needed = Math.max(floorPx, Math.floor(basePx * ratio * 4) / 4);
 if (needed < sharedSize) sharedSize = needed;
 }
 });
 let guard = 0;
-while (guard < 20) {
+while (guard < 24) {
 nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
-const anyOverflow = sizingPool.some(el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 0.5);
+const anyOverflow = sizingPool.some(el => {
+const { availW, textW } = measureEl(el);
+return availW > 0 && textW > availW - SAFE_MARGIN_PX;
+});
 if (!anyOverflow || sharedSize <= floorPx) break;
 sharedSize = Math.max(floorPx, Number((sharedSize - 0.25).toFixed(2)));
 guard++;
@@ -5401,43 +5426,50 @@ const isSwapSelected = el.classList.contains('text-amber-100');
 el.style.fontSize = `${sharedSize}px`;
 if (!isSwapSelected && sharedSize <= 11) el.style.color = '#f8fafc';
 });
-const rawWidths = nameEls.map(el => el.scrollWidth).filter(w => w > 0).sort((a, b) => a - b);
+const rawWidths = nameEls.map(el => measureEl(el).textW).filter(w => w > 0).sort((a, b) => a - b);
 const p60 = rawWidths.length ? rawWidths[Math.floor((rawWidths.length - 1) * 0.6)] : 0;
 nameEls.forEach((el) => {
 const raw = (el.dataset.rawName || '').trim();
-const availW = el.clientWidth;
-if (availW <= 0) return;
-if (el.scrollWidth > availW + 0.5) {
-if (raw.includes(' ')) el.style.wordSpacing = '-0.06em';
+let m = measureEl(el);
+if (m.availW <= 0) return;
+if (m.textW > m.availW - SAFE_MARGIN_PX) {
+if (raw.includes(' ')) {
+el.style.wordSpacing = '-0.06em';
+m = measureEl(el);
+}
 let outlierSize = sharedSize;
 let g = 0;
-while (el.scrollWidth > availW + 0.5 && outlierSize > minOutlierPx && g < 20) {
+while (m.textW > m.availW - SAFE_MARGIN_PX && outlierSize > minOutlierPx && g < 20) {
 outlierSize = Math.max(minOutlierPx, Number((outlierSize - 0.25).toFixed(2)));
 el.style.fontSize = `${outlierSize}px`;
+m = measureEl(el);
 g++;
 }
 if (outlierSize < sharedSize && !el.classList.contains('text-amber-100')) {
 el.style.color = '#ffffff';
 }
+el.style.textOverflow = m.textW > m.availW - 0.25 ? 'ellipsis' : 'clip';
 return;
 }
 if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
-const targetW = Math.min(availW * 0.62, Math.max(p60 * 0.80, availW * 0.44));
+const targetW = Math.min(m.availW * 0.62, Math.max(p60 * 0.80, m.availW * 0.44));
 const maxK = raw.length <= 4 ? 2 : 1;
 let bestText = raw;
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(raw, k);
 if (cand === bestText) break;
 el.textContent = cand;
-if (el.scrollWidth > availW - 2) {
+const cm = measureEl(el);
+if (cm.textW > m.availW - 2.5) {
 el.textContent = bestText;
 break;
 }
 bestText = cand;
-if (el.scrollWidth >= targetW) break;
+if (cm.textW >= targetW) break;
 }
 el.textContent = bestText;
 }
+el.style.textOverflow = 'clip';
 });
 });
 }
@@ -5753,8 +5785,10 @@ const sigH = 34;
 const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPadY - 6) - outerPadTop);
 const H = outerPadTop + proCardH + outerPadBottom;
 const MAX_SAFE_CANVAS_PIXELS = 15500000;
-const rawScale = Math.sqrt(MAX_SAFE_CANVAS_PIXELS / Math.max(1, W * H));
-const scale = Math.max(1, Math.min(2, Math.floor(rawScale * 100) / 100));
+const MAX_SAFE_CANVAS_DIM = 15800;
+const rawPixelScale = Math.sqrt(MAX_SAFE_CANVAS_PIXELS / Math.max(1, W * H));
+const rawDimScale = Math.min(MAX_SAFE_CANVAS_DIM / W, MAX_SAFE_CANVAS_DIM / Math.max(1, H));
+const scale = Math.max(0.5, Math.min(2, Math.floor(Math.min(rawPixelScale, rawDimScale) * 100) / 100));
 canvas.width = Math.round(W * scale);
 canvas.height = Math.round(H * scale);
 ctx.scale(scale, scale);
@@ -6700,10 +6734,12 @@ const rowStartMs = maxRowEndMs;
 rowTeams.forEach((team, cIdx) => {
 const teamIdx = r * cols + cIdx;
 const cardX = padX + (cols - 1 - cIdx) * (cardW + colGap);
-const cardStartMs = rowStartMs + cIdx * 85;
+const isLargeMulti = draws.length > 5;
+const cardStartMs = rowStartMs + cIdx * (isLargeMulti ? 50 : 85);
 const playersTiming = team.map((player, pIdx) => {
-const pStart = cardStartMs + 120 + pIdx * 65;
-if (pStart + 210 > maxRowEndMs) maxRowEndMs = pStart + 210;
+const pStart = cardStartMs + (isLargeMulti ? 75 : 120) + pIdx * (isLargeMulti ? 40 : 65);
+const pReveal = isLargeMulti ? 150 : 210;
+if (pStart + pReveal > maxRowEndMs) maxRowEndMs = pStart + pReveal;
 return { player, idx: pIdx, startMs: pStart };
 });
 cards.push({
@@ -6740,9 +6776,11 @@ const rawH = Math.min(1280, Math.max(560, totalContentH));
 const H = Math.ceil(rawH / 16) * 16;
 const verticalOffset = H > totalContentH ? Math.floor((H - totalContentH) / 2) : 0;
 const maxScroll = Math.max(0, totalContentH - H);
+const fitScaleAll = Math.min(1, (H - 16) / Math.max(1, totalContentH));
+const shouldZoomOut = maxScroll > 0 && fitScaleAll >= 0.55;
 const zoomOutStartMs = rulesStartMs + 850;
-const zoomOutDurMs = maxScroll > 0 ? 750 : 0;
-const totalDurationMs = rulesStartMs + (maxScroll > 0 ? 2900 : 2000);
+const zoomOutDurMs = shouldZoomOut ? 750 : 0;
+const totalDurationMs = rulesStartMs + (shouldZoomOut ? 2900 : 2100);
 canvas.width = W;
 canvas.height = H;
 ctx.direction = 'rtl';
@@ -6787,10 +6825,10 @@ targetScroll = Math.min(maxScroll, Math.max(0, focusBottomY - H + 16));
 const safeDt = Math.min(100, Math.max(1, Number(dtMs) || (1000 / 30)));
 const scrollAlpha = 1 - Math.pow(1 - 0.12, safeDt / (1000 / 30));
 currentScrollY += (targetScroll - currentScrollY) * scrollAlpha;
-if (elapsed >= zoomOutStartMs) {
+if (shouldZoomOut && elapsed >= zoomOutStartMs) {
 const zT = Math.min(1, (elapsed - zoomOutStartMs) / zoomOutDurMs);
 const zEase = 1 - Math.pow(1 - zT, 3);
-const fitScale = Math.min(1, (H - 16) / totalContentH);
+const fitScale = fitScaleAll;
 viewScale = 1 - (1 - fitScale) * zEase;
 const scrollNow = currentScrollY * (1 - zEase);
 offsetX = (W - W * viewScale) / 2;
@@ -9783,7 +9821,7 @@ try {
 swRegistrationRef.update().catch(() => {});
 } catch (err) {}
 }
-function showUpdateAvailableToast() {
+function showUpdateAvailableToast(onDismiss) {
 const container = document.getElementById('updateBannerContainer');
 if (!container) return;
 container.innerHTML = '';
@@ -9821,6 +9859,7 @@ dismissBtn.className = 'w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-200 
 dismissBtn.innerHTML = CLOSE_ICON_SVG;
 dismissBtn.onclick = () => {
 container.innerHTML = '';
+if (typeof onDismiss === 'function') onDismiss();
 };
 wrap.appendChild(btn);
 wrap.appendChild(dismissBtn);
@@ -9861,10 +9900,13 @@ const isIdle = players.length === 0
 if (isIdle) {
 swReloadTriggered = true;
 showToast('تم تحميل تحديث جديد • جاري التحديث...', 'refresh', 1200);
+if (swRegistrationRef && swRegistrationRef.waiting) {
+try { swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (err) {}
+}
 setTimeout(() => window.location.reload(), 650);
 } else if (!swUpdateToastShown) {
 swUpdateToastShown = true;
-showUpdateAvailableToast();
+showUpdateAvailableToast(() => { swUpdateToastShown = false; });
 }
 };
 navigator.serviceWorker.addEventListener('controllerchange', () => {

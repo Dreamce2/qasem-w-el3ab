@@ -1,5 +1,5 @@
-/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v43) */
-const CORE_CACHE = 'qasem-w-el3ab-core-v43';
+/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v44) */
+const CORE_CACHE = 'qasem-w-el3ab-core-v44';
 
 const CORE_ASSETS = [
     './',
@@ -21,7 +21,7 @@ async function toCleanResponse(res) {
     });
 }
 
-// Cache each file individually so a single transient fetch error NEVER breaks offline install
+// Fetch from network first during install; if offline/flaky, salvage from any existing cache so offline never breaks
 async function precacheOne(cache, url) {
     try {
         const res = await fetch(new Request(url, { cache: 'reload' }));
@@ -31,26 +31,47 @@ async function precacheOne(cache, url) {
             if (url === './index.html') {
                 await cache.put('./', clean.clone());
             }
+            return true;
         }
     } catch (e) {}
+
+    try {
+        const fallback = await caches.match(url, { ignoreSearch: true });
+        if (fallback && fallback.ok) {
+            const clean = await toCleanResponse(fallback);
+            await cache.put(url, clean.clone());
+            if (url === './index.html') {
+                await cache.put('./', clean.clone());
+            }
+            return true;
+        }
+    } catch (e) {}
+    return false;
 }
 
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
         const coreCache = await caches.open(CORE_CACHE);
         await Promise.allSettled(CORE_ASSETS.map((url) => precacheOne(coreCache, url)));
-        await self.skipWaiting();
+        const hasIndex = Boolean(await coreCache.match('./index.html', { ignoreSearch: true }));
+        if (hasIndex) {
+            await self.skipWaiting();
+        }
     })());
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
-        const keys = await caches.keys();
-        await Promise.all(
-            keys
-                .filter((key) => key !== CORE_CACHE)
-                .map((key) => caches.delete(key))
-        );
+        const coreCache = await caches.open(CORE_CACHE);
+        const hasIndex = Boolean(await coreCache.match('./index.html', { ignoreSearch: true }));
+        if (hasIndex) {
+            const keys = await caches.keys();
+            await Promise.all(
+                keys
+                    .filter((key) => key !== CORE_CACHE)
+                    .map((key) => caches.delete(key))
+            );
+        }
         await self.clients.claim();
     })());
 });
@@ -72,6 +93,11 @@ async function cacheFirstNavigation(request) {
     if (cachedRoot) return toCleanResponse(cachedRoot);
 
     try {
+        const anyCached = await caches.match('./index.html', { ignoreSearch: true });
+        if (anyCached) return toCleanResponse(anyCached);
+    } catch (e) {}
+
+    try {
         const networkRes = await fetch(request);
         if (networkRes && networkRes.ok) {
             const clean = await toCleanResponse(networkRes);
@@ -91,6 +117,11 @@ async function cacheFirstStatic(request) {
     const cached = await cache.match(request, { ignoreSearch: true })
         || await cache.match(request.url, { ignoreSearch: true });
     if (cached) return cached;
+
+    try {
+        const anyCached = await caches.match(request, { ignoreSearch: true });
+        if (anyCached) return anyCached;
+    } catch (e) {}
 
     try {
         const networkRes = await fetch(request);
