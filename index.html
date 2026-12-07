@@ -335,6 +335,81 @@ opacity: 0.78;
 opacity: 0.78;
 }
 }
+/* Unified Matte Constraints List (v40 — Design #2) */
+.constraint-sheet {
+background-color: #0b1324;
+border: 1px solid rgba(51, 65, 85, 0.58);
+border-radius: 12px;
+overflow: hidden;
+}
+.constraint-sheet-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 6px 10px;
+background-color: rgba(15, 23, 42, 0.72);
+border-bottom: 1px solid rgba(51, 65, 85, 0.48);
+}
+.constraint-row {
+display: flex;
+align-items: center;
+gap: 5px;
+padding: 7px 9px 7px 6px;
+min-width: 0;
+}
+.constraint-row + .constraint-row {
+border-top: 1px solid rgba(30, 41, 59, 0.85);
+}
+.constraint-accent {
+width: 3px;
+height: 16px;
+border-radius: 9999px;
+flex-shrink: 0;
+}
+.constraint-center {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+flex-shrink: 0;
+}
+.constraint-wing {
+width: 10px;
+height: 1px;
+border-radius: 9999px;
+flex-shrink: 0;
+opacity: 0.55;
+}
+.constraint-pill {
+min-width: 34px;
+padding: 2px 7px;
+border-radius: 9999px;
+font-size: 9.5px;
+font-weight: 900;
+line-height: 1.15;
+text-align: center;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.constraint-clear-btn {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+padding: 2px 7px;
+border-radius: 7px;
+font-size: 10px;
+font-weight: 800;
+line-height: 1.25;
+border: 1px solid transparent;
+color: #94a3b8;
+background-color: transparent;
+}
+.constraint-clear-btn.is-confirming {
+color: #fecdd3;
+background-color: #3b1523;
+border-color: #882d46;
+}
 </style>
 </head>
 <body>
@@ -661,7 +736,7 @@ opacity: 0.78;
 </button>
 </div>
 </div>
-<div id="constraintsList" class="scroll-isolated hidden flex-col gap-1.5 max-h-44 overflow-y-auto pt-0.5 pr-0.5"></div>
+<div id="constraintsList" class="hidden pt-0.5"></div>
 </div>
 </section>
 <section id="drawCard" class="glass-card relative z-10 overflow-hidden border border-sky-500/30">
@@ -3783,11 +3858,51 @@ document.getElementById('ruleP1').value = '';
 document.getElementById('ruleP2').value = '';
 setPickerLabel('ruleP1', '');
 setPickerLabel('ruleP2', '');
+resetClearConstraintsConfirm();
 resetDrawHistory();
 saveData();
 renderConstraints();
 }
+let clearConstraintsConfirming = false;
+let clearConstraintsTimer = null;
+function resetClearConstraintsConfirm() {
+clearConstraintsConfirming = false;
+if (clearConstraintsTimer) {
+clearTimeout(clearConstraintsTimer);
+clearConstraintsTimer = null;
+}
+}
+function handleClearAllConstraintsClick() {
+if (!constraints.length) return;
+if (!clearConstraintsConfirming) {
+clearConstraintsConfirming = true;
+updateClearConstraintsBtnUI();
+if (clearConstraintsTimer) clearTimeout(clearConstraintsTimer);
+clearConstraintsTimer = setTimeout(() => {
+clearConstraintsConfirming = false;
+clearConstraintsTimer = null;
+updateClearConstraintsBtnUI();
+}, 3000);
+return;
+}
+resetClearConstraintsConfirm();
+constraints = [];
+resetDrawHistory();
+saveData();
+renderConstraints();
+showToast('تم مسح كل الشروط', '🗑️', 1600);
+}
+function updateClearConstraintsBtnUI() {
+const btn = document.getElementById('btnClearAllConstraints');
+if (!btn) return;
+btn.classList.toggle('is-confirming', clearConstraintsConfirming);
+const label = btn.querySelector('[data-clear-label="1"]');
+if (label) {
+label.textContent = clearConstraintsConfirming ? 'تأكيد المسح؟' : 'مسح الكل';
+}
+}
 function removeConstraint(id) {
+resetClearConstraintsConfirm();
 constraints = constraints.filter(c => c.id !== id);
 resetDrawHistory();
 saveData();
@@ -3805,38 +3920,77 @@ badge.classList.remove('hidden');
 badge.classList.add('hidden');
 }
 }
-if (!constraints.length) {
-list.innerHTML = '';
-list.classList.add('hidden');
-list.classList.remove('flex');
-return;
-}
-list.classList.remove('hidden');
-list.classList.add('flex');
-list.innerHTML = constraints.map(c => {
+const validEntries = constraints
+.map(c => {
 const pl1 = players.find(p => p.id === c.p1);
 const pl2 = players.find(p => p.id === c.p2);
-if (!pl1 || !pl2) return '';
+return (pl1 && pl2) ? { c, pl1, pl2 } : null;
+})
+.filter(Boolean);
+if (!validEntries.length) {
+resetClearConstraintsConfirm();
+list.innerHTML = '';
+list.classList.add('hidden');
+return;
+}
+if (validEntries.length < 2 && clearConstraintsConfirming) {
+resetClearConstraintsConfirm();
+}
+const linkEntries = validEntries.filter(e => e.c.type === 'link');
+const avoidEntries = validEntries.filter(e => e.c.type !== 'link');
+const orderedEntries = [...linkEntries, ...avoidEntries];
+const summaryParts = [];
+if (linkEntries.length > 0) {
+summaryParts.push(`<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-300 tabular-nums"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span>${linkEntries.length} معاً</span></span>`);
+}
+if (avoidEntries.length > 0) {
+summaryParts.push(`<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-rose-300 tabular-nums"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span><span>${avoidEntries.length} ضد</span></span>`);
+}
+const clearBtnHtml = validEntries.length >= 2
+? `<button type="button" id="btnClearAllConstraints" onclick="handleClearAllConstraintsClick()" title="مسح جميع الشروط" class="badge-stable constraint-clear-btn active:scale-95 ${clearConstraintsConfirming ? 'is-confirming' : ''}">
+<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+<span data-clear-label="1">${clearConstraintsConfirming ? 'تأكيد المسح؟' : 'مسح الكل'}</span>
+</button>`
+: '';
+const rowsHtml = orderedEntries.map(({ c, pl1, pl2 }) => {
 const isLink = c.type === 'link';
-const cardStyle = isLink
-? 'bg-[#0d1726] border-[#1c6b57]/55 border-r-2 border-r-[#10b981]'
-: 'bg-[#0d1726] border-[#882d46]/55 border-r-2 border-r-[#f43f5e]';
-const tagStyle = isLink
+const accentBg = isLink ? 'bg-emerald-400' : 'bg-rose-500';
+const wingBg = isLink ? 'bg-emerald-400' : 'bg-rose-500';
+const pillStyle = isLink
 ? 'bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0]'
 : 'bg-[#3b1523] border border-[#882d46] text-[#fecdd3]';
+const dName1 = formatDrawPlayerName(pl1.name);
+const dName2 = formatDrawPlayerName(pl2.name);
 return `
-<div data-constraint-card="1" title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg border min-w-0 ${cardStyle}">
-<div data-constraint-inner="1" class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-<span data-constraint-name="1" class="flex-1 min-w-0 text-center text-[11px] font-extrabold text-slate-100 whitespace-nowrap overflow-hidden leading-tight">${escapeHtml(pl1.name)}</span>
-<span class="badge-stable px-1.5 py-0.5 rounded text-[9px] font-black leading-none shrink-0 ${tagStyle}">${isLink ? 'معاً' : 'ضد'}</span>
-<span data-constraint-name="1" class="flex-1 min-w-0 text-center text-[11px] font-extrabold text-slate-100 whitespace-nowrap overflow-hidden leading-tight">${escapeHtml(pl2.name)}</span>
-</div>
-<button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-5 h-5 rounded-md bg-slate-900/90 border border-slate-700/80 text-slate-400 active:text-white flex items-center justify-center shrink-0 active:scale-90">
+<div data-constraint-card="1" title="${escapeHtml(pl1.name)} ${isLink ? 'معاً' : 'ضد'} ${escapeHtml(pl2.name)}" class="constraint-row">
+<span class="constraint-accent ${accentBg}" aria-hidden="true"></span>
+<span data-constraint-name="1" data-raw-name="${escapeHtml(pl1.name)}" class="flex-1 min-w-0 text-center text-[11px] font-extrabold text-slate-100 whitespace-nowrap overflow-hidden leading-tight">${escapeHtml(dName1)}</span>
+<span class="constraint-center" aria-hidden="true">
+<span data-constraint-wing="1" class="constraint-wing ${wingBg}"></span>
+<span class="badge-stable constraint-pill ${pillStyle}">${isLink ? 'معاً' : 'ضد'}</span>
+<span data-constraint-wing="1" class="constraint-wing ${wingBg}"></span>
+</span>
+<span data-constraint-name="1" data-raw-name="${escapeHtml(pl2.name)}" class="flex-1 min-w-0 text-center text-[11px] font-extrabold text-slate-100 whitespace-nowrap overflow-hidden leading-tight">${escapeHtml(dName2)}</span>
+<button type="button" onclick="removeConstraint('${c.id}')" title="حذف الشرط" aria-label="حذف الشرط" class="badge-stable w-5 h-5 rounded-md text-slate-500 active:text-white flex items-center justify-center shrink-0 active:scale-90">
 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
 `;
 }).join('');
+list.classList.remove('hidden');
+list.innerHTML = `
+<div class="constraint-sheet">
+<div class="constraint-sheet-head">
+<div class="flex items-center gap-2 min-w-0">
+${summaryParts.join('<span class="text-slate-500 text-[10px] font-black select-none">·</span>')}
+</div>
+${clearBtnHtml}
+</div>
+<div id="constraintsRowsWrap" class="scroll-isolated max-h-44 overflow-y-auto">
+${rowsHtml}
+</div>
+</div>
+`;
 requestAnimationFrame(fitConstraintCards);
 }
 function fitConstraintCards() {
@@ -3845,20 +3999,43 @@ if (!list || list.offsetParent === null) return;
 const cards = list.querySelectorAll('[data-constraint-card="1"]');
 cards.forEach((card) => {
 const names = card.querySelectorAll('[data-constraint-name="1"]');
+const wings = card.querySelectorAll('[data-constraint-wing="1"]');
 if (!names.length) return;
+wings.forEach(w => {
+w.style.width = '';
+w.style.display = '';
+});
 let size = 11.5;
 names.forEach(n => {
+const raw = n.dataset.rawName || n.textContent || '';
+n.textContent = formatDrawPlayerName(raw);
 n.style.fontSize = `${size}px`;
 n.classList.remove('truncate');
 });
-let guard = 0;
-while (size > 8.5 && guard < 16) {
-let anyOverflow = false;
 names.forEach(n => {
-if (n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1) anyOverflow = true;
+const raw = n.dataset.rawName || '';
+if (n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1 && n.textContent !== raw) {
+const kashidaOne = applyArabicKashida(raw, 2, 5, 0);
+if (kashidaOne !== n.textContent) n.textContent = kashidaOne;
+if (n.scrollWidth > n.clientWidth + 1) n.textContent = raw;
+}
 });
-if (!anyOverflow) break;
-size = Math.max(8.5, Number((size - 0.5).toFixed(1)));
+const hasOverflow = () => {
+let ov = false;
+names.forEach(n => {
+if (n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1) ov = true;
+});
+return ov;
+};
+if (hasOverflow()) {
+wings.forEach(w => { w.style.width = '4px'; });
+if (hasOverflow()) {
+wings.forEach(w => { w.style.display = 'none'; });
+}
+}
+let guard = 0;
+while (size > 9 && guard < 12 && hasOverflow()) {
+size = Math.max(9, Number((size - 0.5).toFixed(1)));
 names.forEach(n => { n.style.fontSize = `${size}px`; });
 guard++;
 }
@@ -3893,8 +4070,9 @@ if (arrow) arrow.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
 }
 function toggleRulesVisibility() {
 isRulesVisible = !isRulesVisible;
-if (!isRulesVisible && openPickerKey) {
-closeRulePickers();
+if (!isRulesVisible) {
+resetClearConstraintsConfirm();
+if (openPickerKey) closeRulePickers();
 }
 if (isRulesVisible && activeTab !== null) {
 activeTab = null;
@@ -3978,9 +4156,10 @@ const ARABIC_CONNECTING_LETTERS = new Set([
 ]);
 const ARABIC_ALEF_FORMS = new Set(['ا', 'أ', 'إ', 'آ']);
 const PURE_ARABIC_WORD_RE = /^[\u0621-\u063F\u0641-\u064A]+$/;
-function applyArabicKashida(name, minLen, maxLen, doubleUpToLen) {
+function applyArabicKashidaCount(name, count) {
 const clean = String(name ?? '').trim();
-if (!clean || clean.includes(' ') || clean.includes('\u0640') || clean.length < minLen || clean.length > maxLen) {
+const repeatCount = Math.max(0, Math.min(4, parseInt(count, 10) || 0));
+if (!repeatCount || !clean || clean.includes(' ') || clean.includes('\u0640')) {
 return clean;
 }
 if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
@@ -3994,8 +4173,13 @@ points.push(i);
 }
 if (!points.length) return clean;
 const targetIdx = points[points.length - 1];
-const kashida = clean.length <= doubleUpToLen ? '\u0640\u0640' : '\u0640';
-return clean.slice(0, targetIdx + 1) + kashida + clean.slice(targetIdx + 1);
+return clean.slice(0, targetIdx + 1) + '\u0640'.repeat(repeatCount) + clean.slice(targetIdx + 1);
+}
+function applyArabicKashida(name, minLen, maxLen, doubleUpToLen) {
+const clean = String(name ?? '').trim();
+if (!clean || clean.length < minLen || clean.length > maxLen) return clean;
+const count = clean.length <= doubleUpToLen ? 2 : 1;
+return applyArabicKashidaCount(clean, count);
 }
 function formatRosterDisplayName(name) {
 return applyArabicKashida(name, 3, 4, 3);
@@ -5118,60 +5302,99 @@ swapFlashTimer = null;
 function fitTeamCardNames() {
 const container = document.getElementById('teamsOutputGrid');
 if (!container || container.offsetParent === null) return;
-const nameEls = container.querySelectorAll('.team-player-name');
+const grids = container.querySelectorAll('[data-draw-grid="1"]');
+if (!grids.length) return;
+grids.forEach((grid) => {
+const nameEls = Array.from(grid.querySelectorAll('.team-player-name'));
+if (!nameEls.length) return;
+const basePx = parseFloat(nameEls[0].dataset.baseSize || '12.5');
+const floorPx = basePx <= 13 ? 10 : 11.5;
+const minOutlierPx = 8.75;
 nameEls.forEach((el) => {
-const basePx = parseFloat(el.dataset.baseSize || '13');
-const rawName = el.dataset.rawName || el.textContent || '';
-const isSwapSelected = el.classList.contains('text-amber-100');
-const kashidaFull = formatDrawPlayerName(rawName);
-el.textContent = kashidaFull;
+const raw = el.dataset.rawName || el.textContent || '';
+el.textContent = raw;
 el.style.fontSize = `${basePx}px`;
 el.style.fontWeight = '';
 el.style.wordSpacing = '';
 el.style.color = '';
 el.style.textShadow = '';
+});
+let sharedSize = basePx;
+const regularEls = nameEls.filter(el => (el.dataset.rawName || '').length <= 18);
+const sizingPool = regularEls.length ? regularEls : nameEls;
+sizingPool.forEach((el) => {
 const availW = el.clientWidth;
 if (availW <= 0) return;
-if (el.scrollWidth > availW && kashidaFull !== rawName) {
-const kashidaOne = applyArabicKashida(rawName, 2, 5, 0);
-if (kashidaOne !== kashidaFull) {
-el.textContent = kashidaOne;
-}
 if (el.scrollWidth > availW) {
-el.textContent = rawName;
+const ratio = availW / el.scrollWidth;
+const needed = Math.max(floorPx, Math.floor(basePx * ratio * 4) / 4);
+if (needed < sharedSize) sharedSize = needed;
 }
-}
-if (el.scrollWidth > availW) {
-if (rawName.includes(' ')) {
-el.style.wordSpacing = '-0.04em';
-}
-if (el.scrollWidth > availW) {
-let size = Math.max(9, Math.min(basePx, Number((basePx * (availW / el.scrollWidth)).toFixed(2))));
-el.style.fontSize = `${size}px`;
-if (size <= 11.5) {
-el.style.fontWeight = '900';
-if (!isSwapSelected) el.style.color = '#ffffff';
-} else {
-el.style.fontWeight = '850';
-if (!isSwapSelected) el.style.color = '#f8fafc';
-}
+});
 let guard = 0;
-while (el.scrollWidth > el.clientWidth && size > 9 && guard < 18) {
-size = Math.max(9, Number((size - 0.25).toFixed(2)));
-el.style.fontSize = `${size}px`;
+while (sharedSize > floorPx && guard < 18) {
+nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
+const anyOverflow = sizingPool.some(el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 0.5);
+if (!anyOverflow) break;
+sharedSize = Math.max(floorPx, Number((sharedSize - 0.25).toFixed(2)));
 guard++;
 }
+const unifiedWeight = sharedSize <= 11.25 ? '850' : '';
+nameEls.forEach((el) => {
+const isSwapSelected = el.classList.contains('text-amber-100');
+el.style.fontSize = `${sharedSize}px`;
+if (unifiedWeight) el.style.fontWeight = unifiedWeight;
+if (!isSwapSelected && sharedSize <= 11.25) el.style.color = '#f8fafc';
+});
+const rawWidths = nameEls.map(el => el.scrollWidth).filter(w => w > 0).sort((a, b) => a - b);
+const p60 = rawWidths.length ? rawWidths[Math.floor((rawWidths.length - 1) * 0.6)] : 0;
+nameEls.forEach((el) => {
+const raw = (el.dataset.rawName || '').trim();
+const availW = el.clientWidth;
+if (availW <= 0) return;
+if (el.scrollWidth > availW + 0.5) {
+if (raw.includes(' ')) el.style.wordSpacing = '-0.04em';
+let outlierSize = sharedSize;
+let g = 0;
+while (el.scrollWidth > availW + 0.5 && outlierSize > minOutlierPx && g < 16) {
+outlierSize = Math.max(minOutlierPx, Number((outlierSize - 0.25).toFixed(2)));
+el.style.fontSize = `${outlierSize}px`;
+g++;
 }
+if (outlierSize < sharedSize) {
+el.style.fontWeight = '900';
+if (!el.classList.contains('text-amber-100')) el.style.color = '#ffffff';
 }
+return;
+}
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
+const targetW = Math.min(availW * 0.72, Math.max(p60 * 0.86, availW * 0.48));
+const maxK = raw.length <= 4 ? 3 : 2;
+let bestText = raw;
+for (let k = 1; k <= maxK; k++) {
+const cand = applyArabicKashidaCount(raw, k);
+if (cand === bestText) break;
+el.textContent = cand;
+if (el.scrollWidth > availW - 2) {
+el.textContent = bestText;
+break;
+}
+bestText = cand;
+if (el.scrollWidth >= targetW) break;
+}
+el.textContent = bestText;
+}
+});
 });
 }
 function buildSingleDrawGridHTML(teams, animate = true, drawIdx = 0) {
 const isThreeCol = teams.length === 3 || teams.length === 6;
 const gridClass = isThreeCol ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-2 gap-2';
 const isSwapActive = swapModeDrawIdx === drawIdx;
-const baseNamePx = isThreeCol ? 13 : 14.5;
+const baseNamePx = isThreeCol ? 12.5 : 14;
+const numWidthClass = isThreeCol ? 'w-3.5 text-center' : 'w-4 text-center';
 return `
-<div class="${gridClass} items-stretch">
+<div data-draw-grid="1" class="${gridClass} items-stretch">
 ${teams.map((team, idx) => {
 const cardDelay = idx * 80;
 const cardAnimClass = animate ? 'draw-card-anim' : '';
@@ -5181,14 +5404,14 @@ return `
 <div class="team-header-${idx % 4} py-1.5 px-1 text-center">
 <h3 class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white leading-tight whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
 </div>
-<div class="${isThreeCol ? 'p-0.5 space-y-1' : 'p-1.5 space-y-1'} flex-1">
+<div class="${isThreeCol ? 'p-1 space-y-1' : 'p-1.5 space-y-1'} flex-1">
 ${team.map((p, i) => {
 const playerDelay = cardDelay + 110 + i * 55;
 const pAnimClass = animate ? 'draw-player-anim' : '';
 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
 const isJustSwapped = lastSwappedKeys.has(`${drawIdx}-${idx}-${i}`);
-const rowPadClass = isThreeCol ? 'h-7 gap-0.5 px-1' : 'h-8 gap-1.5 px-2';
+const rowPadClass = isThreeCol ? 'h-7 gap-1 px-1' : 'h-8 gap-1.5 px-2';
 const rowStateClass = isSelected
 ? 'bg-amber-500/25 ring-1 ring-amber-400 text-amber-100 scale-[1.02] cursor-pointer'
 : isSwapActive
@@ -5198,7 +5421,7 @@ const flashClass = isJustSwapped ? 'swap-flash-anim' : '';
 const clickAttr = isSwapActive ? `onclick="handlePlayerSwapClick(${drawIdx}, ${idx}, ${i})"` : '';
 return `
 <div ${clickAttr} title="${escapeHtml(p.name)}" class="${pAnimClass} ${flashClass} flex items-center ${rowPadClass} rounded-lg select-none transition min-w-0 ${rowStateClass}" ${pAnimStyle}>
-<span class="${isThreeCol ? 'text-[9px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
+<span class="${numWidthClass} ${isThreeCol ? 'text-[9px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
 <span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right">${escapeHtml(formatDrawPlayerName(p.name))}</span>
 </div>
 `;
@@ -5322,6 +5545,81 @@ wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 });
 }
+function drawCanvasOpticalText(ctx, text, x, centerY, fontStr, fillStyle, align = 'right', sampleText = 'أبجدي') {
+ctx.font = fontStr;
+ctx.fillStyle = fillStyle;
+ctx.textAlign = align;
+const metrics = ctx.measureText(sampleText);
+const ascent = metrics && Number.isFinite(metrics.actualBoundingBoxAscent) ? metrics.actualBoundingBoxAscent : 0;
+const descent = metrics && Number.isFinite(metrics.actualBoundingBoxDescent) ? metrics.actualBoundingBoxDescent : 0;
+if (ascent > 0) {
+ctx.textBaseline = 'alphabetic';
+ctx.fillText(text, x, centerY + (ascent - descent) / 2);
+} else {
+ctx.textBaseline = 'middle';
+ctx.fillText(text, x, centerY + 1.5);
+}
+}
+function buildUnifiedDrawTypography(ctx, draws, maxNameW, basePx, floorPx, minOutlierPx = 12.5, weight = '800') {
+const rawNames = [];
+const seen = new Set();
+draws.forEach(drawTeams => {
+drawTeams.forEach(team => {
+team.forEach(p => {
+const raw = String(p?.name ?? '').trim();
+if (raw && !seen.has(raw)) {
+seen.add(raw);
+rawNames.push(raw);
+}
+});
+});
+});
+const normalNames = rawNames.filter(n => n.length <= 18);
+const sizingPool = normalNames.length ? normalNames : rawNames;
+let sharedSize = basePx;
+while (sharedSize > floorPx) {
+ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
+const anyTooWide = sizingPool.some(n => ctx.measureText(n).width > maxNameW);
+if (!anyTooWide) break;
+sharedSize = Math.max(floorPx, Number((sharedSize - 0.5).toFixed(1)));
+}
+ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
+const sortedWidths = sizingPool.map(n => ctx.measureText(n).width).sort((a, b) => a - b);
+const p60 = sortedWidths.length ? sortedWidths[Math.floor((sortedWidths.length - 1) * 0.6)] : maxNameW * 0.55;
+const targetBalancedW = Math.min(maxNameW * 0.68, Math.max(p60 * 0.9, maxNameW * 0.48));
+const cache = new Map();
+rawNames.forEach(raw => {
+ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
+const rawW = ctx.measureText(raw).width;
+if (rawW <= maxNameW) {
+let finalText = raw;
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw) && rawW < targetBalancedW) {
+const maxK = raw.length <= 4 ? 4 : 2;
+for (let k = 1; k <= maxK; k++) {
+const cand = applyArabicKashidaCount(raw, k);
+if (cand === finalText) break;
+const cw = ctx.measureText(cand).width;
+if (cw > maxNameW - 3) break;
+finalText = cand;
+if (cw >= targetBalancedW) break;
+}
+}
+cache.set(raw, { text: finalText, size: sharedSize, weight, color: '#f8fafc' });
+} else {
+const boostedWeight = '900';
+const size = fitCanvasFontSize(ctx, raw, maxNameW, sharedSize, minOutlierPx, boostedWeight);
+ctx.font = `${boostedWeight} ${size}px Cairo, sans-serif`;
+cache.set(raw, { text: truncateCanvasText(ctx, raw, maxNameW), size, weight: boostedWeight, color: '#ffffff' });
+}
+});
+return {
+sharedSize,
+resolve(rawName) {
+const key = String(rawName ?? '').trim();
+return cache.get(key) || { text: key, size: sharedSize, weight, color: '#f8fafc' };
+}
+};
+}
 async function renderResultImageCanvas(draws) {
 if (document.fonts && document.fonts.ready) {
 try {
@@ -5331,69 +5629,69 @@ await document.fonts.ready;
 const activeRules = getMatchRulesLines();
 const isMultiDraw = draws.length > 1;
 const W = 720;
-const outerPadX = 12;
-const outerPadTop = isMultiDraw ? 66 : 80;
-const outerPadBottom = isMultiDraw ? 70 : 84;
-const cardPadX = 10;
-const cardPadY = 14;
+const outerPadX = 24;
+const outerPadTop = isMultiDraw ? 44 : 52;
+const outerPadBottom = isMultiDraw ? 48 : 56;
+const cardPadX = 12;
+const cardPadY = 16;
 const contentX = outerPadX + cardPadX;
 const contentW = W - contentX * 2;
-const headerH = 58;
-const rowGap = 11;
-const drawGap = 18;
-const teamHeaderH = 48;
-const playerRowH = 50;
+const headerH = 54;
+const rowGap = 12;
+const drawGap = 20;
+const divHeaderH = isMultiDraw ? 34 : 0;
+const teamHeaderH = 46;
+const cardPadTop = 8;
+const cardPadBottom = 8;
+const playerRowH = 44;
+const playerRowGap = 5;
+const playerRowStep = playerRowH + playerRowGap;
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d');
 if (!ctx) throw new Error('Canvas context unavailable');
-ctx.font = '700 18.5px Cairo, sans-serif';
-const maxRuleTextW = contentW - 44;
-const ruleLineStep = 30;
+ctx.font = '700 17.5px Cairo, sans-serif';
+const maxRuleTextW = contentW - 48;
+const ruleLineStep = 28;
 const ruleItemGap = 6;
 const wrappedRuleGroups = activeRules.map(r => wrapCanvasLines(ctx, r, maxRuleTextW)).filter(g => g.length > 0);
 const totalRuleLines = wrappedRuleGroups.reduce((sum, g) => sum + g.length, 0);
 const rulesH = wrappedRuleGroups.length
-? Math.max(92, 56 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
-: 84;
+? Math.max(88, 54 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
+: 80;
 const teamHeaderColors = [
 ['#059669', '#10b981'],
 ['#2563eb', '#3b82f6'],
 ['#d97706', '#f59e0b'],
 ['#7c3aed', '#8b5cf6']
 ];
-let cursorY = outerPadTop + cardPadY + headerH + 14;
+let cursorY = outerPadTop + cardPadY + headerH + 16;
 const drawLayouts = draws.map((drawTeams, dIdx) => {
 const isThreeCol = drawTeams.length === 3 || drawTeams.length === 6;
 const cols = isThreeCol ? 3 : 2;
-const colGap = isThreeCol ? 6 : 12;
-const boxPadX = isMultiDraw ? 7 : 0;
-const boxPadY = isMultiDraw ? 9 : 0;
-const boxHeaderH = isMultiDraw ? 42 : 0;
-const innerX = contentX + boxPadX;
-const innerW = contentW - boxPadX * 2;
-const cardW = (innerW - (cols - 1) * colGap) / cols;
-const boxTop = cursorY;
-let rowY = boxTop + boxPadY + boxHeaderH;
+const colGap = isThreeCol ? 8 : 12;
+const cardW = (contentW - (cols - 1) * colGap) / cols;
+const sectionTop = cursorY;
+let rowY = sectionTop + divHeaderH;
 const cards = [];
 const gridRows = Math.ceil(drawTeams.length / cols);
 for (let r = 0; r < gridRows; r++) {
 const rowTeams = drawTeams.slice(r * cols, (r + 1) * cols);
 const maxPlayers = Math.max(...rowTeams.map(t => t.length), 1);
-const cardH = teamHeaderH + 12 + maxPlayers * playerRowH;
+const cardH = teamHeaderH + cardPadTop + cardPadBottom + maxPlayers * playerRowH + Math.max(0, maxPlayers - 1) * playerRowGap;
 rowTeams.forEach((team, cIdx) => {
 const teamIdx = r * cols + cIdx;
-const cardX = innerX + (cols - 1 - cIdx) * (cardW + colGap);
+const cardX = contentX + (cols - 1 - cIdx) * (cardW + colGap);
 cards.push({ teamIdx, team, x: cardX, y: rowY, w: cardW, h: cardH, isThreeCol });
 });
 rowY += cardH + (r < gridRows - 1 ? rowGap : 0);
 }
-const boxH = (rowY - boxTop) + boxPadY;
-cursorY = boxTop + boxH + drawGap;
-return { drawIdx: dIdx, boxTop, boxH, cards };
+const sectionH = rowY - sectionTop;
+cursorY = sectionTop + sectionH + drawGap;
+return { drawIdx: dIdx, sectionTop, sectionH, cards, isThreeCol, cardW };
 });
-const rulesTop = cursorY;
-const sigH = 38;
-const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPadY - 4) - outerPadTop);
+const rulesTop = cursorY - 2;
+const sigH = 34;
+const proCardH = Math.ceil((rulesTop + rulesH + sigH + cardPadY - 6) - outerPadTop);
 const H = outerPadTop + proCardH + outerPadBottom;
 const MAX_SAFE_CANVAS_PIXELS = 15500000;
 const rawScale = Math.sqrt(MAX_SAFE_CANVAS_PIXELS / Math.max(1, W * H));
@@ -5402,91 +5700,119 @@ canvas.width = Math.round(W * scale);
 canvas.height = Math.round(H * scale);
 ctx.scale(scale, scale);
 ctx.direction = 'rtl';
-ctx.textBaseline = 'middle';
 ctx.fillStyle = '#0b1120';
-ctx.fillRect(0, 0, W, H);
-const topAmbient = ctx.createRadialGradient(W / 2, outerPadTop, 10, W / 2, outerPadTop, 360);
-topAmbient.addColorStop(0, 'rgba(16, 185, 129, 0.10)');
-topAmbient.addColorStop(1, 'rgba(16, 185, 129, 0)');
-ctx.fillStyle = topAmbient;
 ctx.fillRect(0, 0, W, H);
 drawRoundedRect(ctx, outerPadX, outerPadTop, W - outerPadX * 2, proCardH, 20);
 const cardGrad = ctx.createLinearGradient(outerPadX, outerPadTop, W - outerPadX, outerPadTop + proCardH);
 cardGrad.addColorStop(0, '#0f172a');
-cardGrad.addColorStop(0.5, '#1e293b');
+cardGrad.addColorStop(0.5, '#152036');
 cardGrad.addColorStop(1, '#0f172a');
 ctx.fillStyle = cardGrad;
 ctx.fill();
-ctx.strokeStyle = 'rgba(52, 211, 153, 0.34)';
+ctx.save();
+drawRoundedRect(ctx, outerPadX, outerPadTop, W - outerPadX * 2, proCardH, 20);
+ctx.clip();
+const topAmbient = ctx.createRadialGradient(W / 2, outerPadTop, 10, W / 2, outerPadTop, 320);
+topAmbient.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+topAmbient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+ctx.fillStyle = topAmbient;
+ctx.fillRect(outerPadX, outerPadTop, W - outerPadX * 2, 240);
+ctx.restore();
+drawRoundedRect(ctx, outerPadX, outerPadTop, W - outerPadX * 2, proCardH, 20);
+ctx.strokeStyle = 'rgba(52, 211, 153, 0.32)';
 ctx.lineWidth = 1.5;
 ctx.stroke();
 const headerMidY = outerPadTop + cardPadY + headerH / 2 - 2;
 drawCanvasSoccerBall(ctx, W - contentX - 14, headerMidY, 13);
-ctx.textAlign = 'right';
-ctx.fillStyle = '#ffffff';
-ctx.font = '900 27px Cairo, sans-serif';
-ctx.fillText('تقسيمة المجموعات', W - contentX - 34, headerMidY);
+drawCanvasOpticalText(ctx, 'تقسيمة المجموعات', W - contentX - 35, headerMidY, '900 26px Cairo, sans-serif', '#ffffff', 'right', 'تقسيمة المجموعات');
 if (isMultiDraw) {
 const badgeText = `${draws.length} تقسيمات`;
-ctx.font = '800 15px Cairo, sans-serif';
-const badgeW = Math.max(96, ctx.measureText(badgeText).width + 26);
-const badgeH = 30;
-drawRoundedRect(ctx, contentX, headerMidY - badgeH / 2, badgeW, badgeH, 15);
-ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+ctx.font = '800 14.5px Cairo, sans-serif';
+const badgeW = Math.max(94, ctx.measureText(badgeText).width + 24);
+const badgeH = 29;
+drawRoundedRect(ctx, contentX, headerMidY - badgeH / 2, badgeW, badgeH, 14.5);
+ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
 ctx.fill();
-ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
-ctx.lineWidth = 1.2;
+ctx.strokeStyle = 'rgba(16, 185, 129, 0.36)';
+ctx.lineWidth = 1.1;
 ctx.stroke();
-ctx.textAlign = 'center';
-ctx.fillStyle = '#6ee7b7';
-ctx.fillText(badgeText, contentX + badgeW / 2, headerMidY);
+drawCanvasOpticalText(ctx, badgeText, contentX + badgeW / 2, headerMidY, '800 14.5px Cairo, sans-serif', '#6ee7b7', 'center', 'تقسيمات');
 }
 const headerLineY = outerPadTop + cardPadY + headerH;
 ctx.strokeStyle = 'rgba(16, 185, 129, 0.22)';
-ctx.lineWidth = 1.2;
+ctx.lineWidth = 1.1;
 ctx.beginPath();
 ctx.moveTo(contentX, headerLineY);
 ctx.lineTo(W - contentX, headerLineY);
 ctx.stroke();
+const firstLayout = drawLayouts[0];
+const refIsThreeCol = firstLayout ? firstLayout.isThreeCol : true;
+const refCardW = firstLayout ? firstLayout.cardW : 210;
+const maxPlayersAll = Math.max(...draws.flatMap(d => d.map(t => t.length)), 1);
+const numFontStr = refIsThreeCol ? '900 15px Cairo, sans-serif' : '900 17px Cairo, sans-serif';
+ctx.font = numFontStr;
+const refNumSample = maxPlayersAll >= 10 ? `${maxPlayersAll}.` : '8.';
+const fixedNumColW = Math.ceil(ctx.measureText(refNumSample).width) + 2;
+const rowInsetX = 5;
+const rowInnerPadR = 7;
+const rowInnerPadL = 8;
+const numToNameGap = 5;
+const maxNameW = Math.max(54, refCardW - rowInsetX * 2 - rowInnerPadR - rowInnerPadL - fixedNumColW - numToNameGap);
+const typography = buildUnifiedDrawTypography(
+ctx,
+draws,
+maxNameW,
+refIsThreeCol ? 20.5 : 23.5,
+refIsThreeCol ? 15.5 : 17.5,
+12.5,
+'800'
+);
 for (const dl of drawLayouts) {
 if (isMultiDraw) {
-drawRoundedRect(ctx, contentX, dl.boxTop, contentW, dl.boxH, 15);
-ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-ctx.fill();
-ctx.strokeStyle = 'rgba(99, 102, 241, 0.34)';
-ctx.lineWidth = 1.2;
-ctx.stroke();
-const numSize = 24;
-const divMidY = dl.boxTop + 25;
-const badgeX = W - contentX - 10 - numSize;
-drawRoundedRect(ctx, badgeX, divMidY - numSize / 2, numSize, numSize, 6);
-ctx.fillStyle = 'rgba(99, 102, 241, 0.25)';
-ctx.fill();
-ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
-ctx.lineWidth = 1;
-ctx.stroke();
-ctx.textAlign = 'center';
-ctx.fillStyle = '#c7d2fe';
-ctx.font = '900 14px Cairo, sans-serif';
-ctx.fillText(String(dl.drawIdx + 1), badgeX + numSize / 2, divMidY);
-ctx.textAlign = 'right';
-ctx.fillStyle = '#c7d2fe';
-ctx.font = '900 18px Cairo, sans-serif';
-ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 8, divMidY);
-ctx.strokeStyle = 'rgba(99, 102, 241, 0.22)';
+const divMidY = dl.sectionTop + 13;
+const labelText = `التقسيمة ${dl.drawIdx + 1}`;
+ctx.font = '900 15.5px Cairo, sans-serif';
+const labelW = ctx.measureText(labelText).width;
+const pillPadX = 14;
+const numBoxSize = 20;
+const gapInPill = 7;
+const pillW = pillPadX * 2 + numBoxSize + gapInPill + labelW;
+const pillH = 26;
+const pillX = (W - pillW) / 2;
+const lineGradL = ctx.createLinearGradient(contentX, divMidY, pillX - 10, divMidY);
+lineGradL.addColorStop(0, 'rgba(99, 102, 241, 0.04)');
+lineGradL.addColorStop(1, 'rgba(129, 140, 248, 0.36)');
+ctx.strokeStyle = lineGradL;
 ctx.lineWidth = 1;
 ctx.beginPath();
-ctx.moveTo(contentX + 10, dl.boxTop + 44);
-ctx.lineTo(W - contentX - 10, dl.boxTop + 44);
+ctx.moveTo(contentX, divMidY);
+ctx.lineTo(pillX - 10, divMidY);
 ctx.stroke();
+const lineGradR = ctx.createLinearGradient(pillX + pillW + 10, divMidY, W - contentX, divMidY);
+lineGradR.addColorStop(0, 'rgba(129, 140, 248, 0.36)');
+lineGradR.addColorStop(1, 'rgba(99, 102, 241, 0.04)');
+ctx.strokeStyle = lineGradR;
+ctx.beginPath();
+ctx.moveTo(pillX + pillW + 10, divMidY);
+ctx.lineTo(W - contentX, divMidY);
+ctx.stroke();
+drawRoundedRect(ctx, pillX, divMidY - pillH / 2, pillW, pillH, 13);
+ctx.fillStyle = 'rgba(30, 34, 74, 0.72)';
+ctx.fill();
+ctx.strokeStyle = 'rgba(129, 140, 248, 0.38)';
+ctx.lineWidth = 1;
+ctx.stroke();
+const numBoxX = pillX + pillW - pillPadX - numBoxSize;
+drawRoundedRect(ctx, numBoxX, divMidY - numBoxSize / 2, numBoxSize, numBoxSize, 6);
+ctx.fillStyle = 'rgba(99, 102, 241, 0.32)';
+ctx.fill();
+drawCanvasOpticalText(ctx, String(dl.drawIdx + 1), numBoxX + numBoxSize / 2, divMidY, '900 12.5px Cairo, sans-serif', '#e0e7ff', 'center', '8');
+drawCanvasOpticalText(ctx, labelText, numBoxX - gapInPill, divMidY, '900 15.5px Cairo, sans-serif', '#c7d2fe', 'right', 'التقسيمة');
 }
 for (const card of dl.cards) {
 drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 13);
-ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
 ctx.fill();
-ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)';
-ctx.lineWidth = 1.2;
-ctx.stroke();
 const [c1, c2] = teamHeaderColors[card.teamIdx % teamHeaderColors.length];
 const hGrad = ctx.createLinearGradient(card.x, card.y, card.x + card.w, card.y);
 hGrad.addColorStop(0, c1);
@@ -5496,77 +5822,72 @@ drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 13);
 ctx.clip();
 ctx.fillStyle = hGrad;
 ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
+ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+ctx.fillRect(card.x, card.y + teamHeaderH - 1, card.w, 1);
 ctx.restore();
-ctx.textAlign = 'center';
-ctx.fillStyle = '#ffffff';
-ctx.font = card.isThreeCol ? '900 21px Cairo, sans-serif' : '900 23px Cairo, sans-serif';
-ctx.fillText(teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2 + 1);
+const teamTitleFont = card.isThreeCol ? '900 20px Cairo, sans-serif' : '900 22px Cairo, sans-serif';
+drawCanvasOpticalText(ctx, teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2, teamTitleFont, '#ffffff', 'center', 'الفريق الأول');
 card.team.forEach((p, idx) => {
-const rowTop = card.y + teamHeaderH + 6 + idx * playerRowH;
-const rowH = playerRowH - 6;
-const rowMidY = rowTop + rowH / 2;
-drawRoundedRect(ctx, card.x + 4, rowTop, card.w - 8, rowH, 8);
-ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.44)';
+const rowTop = card.y + teamHeaderH + cardPadTop + idx * playerRowStep;
+const rowMidY = rowTop + playerRowH / 2;
+drawRoundedRect(ctx, card.x + rowInsetX, rowTop, card.w - rowInsetX * 2, playerRowH, 8);
+ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.42)';
 ctx.fill();
-const numStr = `${idx + 1}.`;
-ctx.textAlign = 'right';
-ctx.font = card.isThreeCol ? '900 16px Cairo, sans-serif' : '900 18px Cairo, sans-serif';
-ctx.fillStyle = '#34d399';
-const rightAnchor = card.x + card.w - 8;
-ctx.fillText(numStr, rightAnchor, rowMidY);
-const numW = ctx.measureText(numStr).width;
-const baseFontPx = card.isThreeCol ? 22.5 : 25.5;
-const maxNameW = Math.max(48, card.w - 15 - numW - 4);
-const fitted = fitCanvasPlayerName(ctx, p.name, maxNameW, baseFontPx, 13.5, '800');
-ctx.font = `${fitted.weight} ${fitted.size}px Cairo, sans-serif`;
-ctx.fillStyle = fitted.color || '#f8fafc';
-ctx.fillText(fitted.text, rightAnchor - numW - 4, rowMidY);
+const numCenterX = card.x + card.w - rowInsetX - rowInnerPadR - fixedNumColW / 2;
+drawCanvasOpticalText(ctx, `${idx + 1}.`, numCenterX, rowMidY, numFontStr, '#34d399', 'center', '8.');
+const nameRightX = card.x + card.w - rowInsetX - rowInnerPadR - fixedNumColW - numToNameGap;
+const fitted = typography.resolve(p.name);
+drawCanvasOpticalText(
+ctx,
+fitted.text,
+nameRightX,
+rowMidY,
+`${fitted.weight} ${fitted.size}px Cairo, sans-serif`,
+fitted.color || '#f8fafc',
+'right',
+'أبجدي'
+);
 });
+drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 13);
+ctx.strokeStyle = 'rgba(71, 85, 105, 0.72)';
+ctx.lineWidth = 1.15;
+ctx.stroke();
 }
 }
-drawRoundedRect(ctx, contentX, rulesTop, contentW, rulesH, 14);
-ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+drawRoundedRect(ctx, contentX, rulesTop, contentW, rulesH, 13);
+ctx.fillStyle = 'rgba(2, 6, 23, 0.76)';
 ctx.fill();
 ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)';
-ctx.lineWidth = 1.2;
+ctx.lineWidth = 1.15;
 ctx.stroke();
 const rulesRight = W - contentX;
-drawRoundedRect(ctx, rulesRight - 20, rulesTop + 14, 5, 20, 3);
+drawRoundedRect(ctx, rulesRight - 19, rulesTop + 13, 4.5, 19, 2.25);
 ctx.fillStyle = '#34d399';
 ctx.fill();
-ctx.textAlign = 'right';
-ctx.fillStyle = '#6ee7b7';
-ctx.font = '900 19px Cairo, sans-serif';
-ctx.fillText('نظام اللعب', rulesRight - 30, rulesTop + 24);
+drawCanvasOpticalText(ctx, 'نظام اللعب', rulesRight - 29, rulesTop + 23, '900 18px Cairo, sans-serif', '#6ee7b7', 'right', 'نظام اللعب');
 ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
 ctx.lineWidth = 1;
 ctx.beginPath();
-ctx.moveTo(contentX + 16, rulesTop + 46);
-ctx.lineTo(rulesRight - 16, rulesTop + 46);
+ctx.moveTo(contentX + 16, rulesTop + 44);
+ctx.lineTo(rulesRight - 16, rulesTop + 44);
 ctx.stroke();
-ctx.fillStyle = '#e2e8f0';
-ctx.font = '700 18.5px Cairo, sans-serif';
-let ruleCursorY = rulesTop + 70;
+let ruleCursorY = rulesTop + 66;
 wrappedRuleGroups.forEach((linesGroup, gIdx) => {
 linesGroup.forEach((lineStr, lIdx) => {
 if (lIdx === 0) {
 ctx.beginPath();
-ctx.arc(rulesRight - 22, ruleCursorY, 3.4, 0, Math.PI * 2);
+ctx.arc(rulesRight - 21, ruleCursorY, 3.2, 0, Math.PI * 2);
 ctx.fillStyle = '#34d399';
 ctx.fill();
 }
-ctx.fillStyle = '#e2e8f0';
-ctx.fillText(lineStr, rulesRight - 32, ruleCursorY);
+drawCanvasOpticalText(ctx, lineStr, rulesRight - 31, ruleCursorY, '700 17.5px Cairo, sans-serif', '#e2e8f0', 'right', 'أبجدي');
 ruleCursorY += ruleLineStep;
 });
 if (gIdx < wrappedRuleGroups.length - 1) {
 ruleCursorY += ruleItemGap;
 }
 });
-ctx.textAlign = 'center';
-ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
-ctx.font = '300 15px Cairo, sans-serif';
-ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 24);
+drawCanvasOpticalText(ctx, 'تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 22, '300 14.5px Cairo, sans-serif', 'rgba(148, 163, 184, 0.52)', 'center', 'أبجدي');
 return canvas;
 }
 function canvasToPngBlob(canvas) {
@@ -6217,30 +6538,7 @@ ctx.font = `${weight} ${size}px Cairo, sans-serif`;
 }
 return size;
 }
-function fitCanvasPlayerName(ctx, rawName, maxWidth, basePx, minPx = 12, weight = '800') {
-const raw = String(rawName ?? '');
-const kashidaFull = formatDrawPlayerName(raw);
-if (kashidaFull !== raw) {
-const fullSize = fitCanvasFontSize(ctx, kashidaFull, maxWidth, basePx, minPx, weight);
-if (fullSize >= basePx - 1.5) {
-return { text: kashidaFull, size: fullSize, weight, color: '#f8fafc' };
-}
-const kashidaOne = applyArabicKashida(raw, 2, 5, 0);
-if (kashidaOne !== kashidaFull) {
-const oneSize = fitCanvasFontSize(ctx, kashidaOne, maxWidth, basePx, minPx, weight);
-if (oneSize >= basePx - 1.5) {
-return { text: kashidaOne, size: oneSize, weight, color: '#f8fafc' };
-}
-}
-}
-const probeSize = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, weight);
-if (probeSize < basePx - 1.5) {
-const boostedWeight = probeSize <= basePx - 4 ? '900' : '850';
-const size = fitCanvasFontSize(ctx, raw, maxWidth, basePx, minPx, boostedWeight);
-return { text: truncateCanvasText(ctx, raw, maxWidth), size, weight: boostedWeight, color: '#ffffff' };
-}
-return { text: truncateCanvasText(ctx, raw, maxWidth), size: probeSize, weight, color: '#f8fafc' };
-}
+
 async function recordDrawVideo() {
 const draws = allGeneratedDraws;
 if (!draws.length) {
@@ -6288,12 +6586,17 @@ const activeRules = getMatchRulesLines();
 const W = 720;
 const isMultiDraw = draws.length > 1;
 const isCompactThree = draws.length >= 3;
-const padX = isCompactThree ? 12 : 16;
-const topSafePad = isCompactThree ? 34 : 46;
-const rowGap = isCompactThree ? 8 : 12;
-const headerH = isCompactThree ? 62 : 82;
-const teamHeaderH = isCompactThree ? 40 : 46;
-const playerRowH = isCompactThree ? 39 : 46;
+const padX = 24;
+const topSafePad = isCompactThree ? 36 : 48;
+const rowGap = isCompactThree ? 9 : 12;
+const headerH = isCompactThree ? 58 : 74;
+const teamHeaderH = isCompactThree ? 40 : 45;
+const cardPadTop = 7;
+const cardPadBottom = 7;
+const playerRowH = isCompactThree ? 36 : 42;
+const playerRowGap = 5;
+const playerRowStep = playerRowH + playerRowGap;
+const divHeaderH = isMultiDraw ? (isCompactThree ? 30 : 34) : 0;
 const drawGap = isCompactThree ? 14 : 20;
 const bottomPad = isCompactThree ? 44 : 52;
 const ctx = canvas.getContext('2d');
@@ -6321,26 +6624,23 @@ let currentStartMs = 340;
 const drawLayouts = draws.map((drawTeams, dIdx) => {
 const isThreeCol = drawTeams.length === 3 || drawTeams.length === 6;
 const cols = isThreeCol ? 3 : 2;
-const colGap = isThreeCol ? 7 : 12;
-const boxPad = isMultiDraw ? (isCompactThree ? 8 : 10) : 0;
-const boxHeaderH = isMultiDraw ? (isCompactThree ? 34 : 42) : 0;
-const innerX = padX + boxPad;
-const innerW = W - padX * 2 - boxPad * 2;
+const colGap = isThreeCol ? 8 : 12;
+const innerW = W - padX * 2;
 const cardW = (innerW - (cols - 1) * colGap) / cols;
 const boxTop = cursorY;
 const drawStartMs = currentStartMs;
-let rowY = boxTop + boxPad + boxHeaderH;
+let rowY = boxTop + divHeaderH;
 const cards = [];
 const gridRows = Math.ceil(drawTeams.length / cols);
 let maxRowEndMs = drawStartMs + (isMultiDraw ? 200 : 80);
 for (let r = 0; r < gridRows; r++) {
 const rowTeams = drawTeams.slice(r * cols, (r + 1) * cols);
 const maxPlayersInRow = Math.max(...rowTeams.map(t => t.length), 1);
-const cardH = teamHeaderH + 10 + maxPlayersInRow * playerRowH;
+const cardH = teamHeaderH + cardPadTop + cardPadBottom + maxPlayersInRow * playerRowH + Math.max(0, maxPlayersInRow - 1) * playerRowGap;
 const rowStartMs = maxRowEndMs;
 rowTeams.forEach((team, cIdx) => {
 const teamIdx = r * cols + cIdx;
-const cardX = innerX + (cols - 1 - cIdx) * (cardW + colGap);
+const cardX = padX + (cols - 1 - cIdx) * (cardW + colGap);
 const cardStartMs = rowStartMs + cIdx * 85;
 const playersTiming = team.map((player, pIdx) => {
 const pStart = cardStartMs + 120 + pIdx * 65;
@@ -6360,7 +6660,7 @@ isThreeCol
 });
 rowY += cardH + (r < gridRows - 1 ? rowGap : 0);
 }
-const boxH = (rowY - boxTop) + boxPad;
+const boxH = rowY - boxTop;
 cursorY = boxTop + boxH + drawGap;
 currentStartMs = maxRowEndMs + 190;
 return {
@@ -6368,7 +6668,9 @@ drawIdx: dIdx,
 boxTop,
 boxH,
 startMs: drawStartMs,
-cards
+cards,
+isThreeCol,
+cardW
 };
 });
 const rulesTop = cursorY;
@@ -6385,6 +6687,27 @@ const totalDurationMs = rulesStartMs + (maxScroll > 0 ? 2900 : 2000);
 canvas.width = W;
 canvas.height = H;
 ctx.direction = 'rtl';
+const firstVidLayout = drawLayouts[0];
+const vidIsThreeCol = firstVidLayout ? firstVidLayout.isThreeCol : true;
+const vidCardW = firstVidLayout ? firstVidLayout.cardW : 216;
+const vidMaxPlayers = Math.max(...draws.flatMap(d => d.map(t => t.length)), 1);
+const vidNumFontStr = vidIsThreeCol ? '900 14.5px Cairo, sans-serif' : '900 16px Cairo, sans-serif';
+ctx.font = vidNumFontStr;
+const vidFixedNumColW = Math.ceil(ctx.measureText(vidMaxPlayers >= 10 ? `${vidMaxPlayers}.` : '8.').width) + 2;
+const vidRowInsetX = 5;
+const vidRowInnerPadR = 7;
+const vidRowInnerPadL = 8;
+const vidNumToNameGap = 5;
+const vidMaxNameW = Math.max(52, vidCardW - vidRowInsetX * 2 - vidRowInnerPadR - vidRowInnerPadL - vidFixedNumColW - vidNumToNameGap);
+const vidTypography = buildUnifiedDrawTypography(
+ctx,
+draws,
+vidMaxNameW,
+vidIsThreeCol ? (isCompactThree ? 19.5 : 20.5) : 23,
+vidIsThreeCol ? 15 : 17,
+12.5,
+'800'
+);
 let currentScrollY = 0;
 function drawVideoFrameAt(elapsed, dtMs = 1000 / 30) {
 let targetScroll = 0;
@@ -6424,7 +6747,7 @@ bgGrad.addColorStop(1, '#0b1120');
 ctx.fillStyle = bgGrad;
 ctx.fillRect(0, 0, W, H);
 const glowGrad = ctx.createRadialGradient(W / 2, topSafePad + 80, 20, W / 2, topSafePad + 80, 380);
-glowGrad.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+glowGrad.addColorStop(0, 'rgba(16, 185, 129, 0.12)');
 glowGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
 ctx.fillStyle = glowGrad;
 ctx.fillRect(0, 0, W, H);
@@ -6436,13 +6759,13 @@ const titleEase = 1 - Math.pow(1 - titleT, 3);
 ctx.save();
 ctx.globalAlpha = titleEase;
 ctx.translate(0, (1 - titleEase) * 14);
-ctx.textAlign = 'center';
-ctx.fillStyle = '#ffffff';
-ctx.font = isCompactThree ? '900 31px Cairo, sans-serif' : '900 36px Cairo, sans-serif';
+const vidTitleFont = isCompactThree ? '900 30px Cairo, sans-serif' : '900 34px Cairo, sans-serif';
 const vidTitleText = 'تقسيمة المجموعات';
+ctx.font = vidTitleFont;
 const vidTitleW = ctx.measureText(vidTitleText).width;
-ctx.fillText(vidTitleText, W / 2 - 17, topSafePad + (isCompactThree ? 43 : 58));
-drawCanvasSoccerBall(ctx, W / 2 + vidTitleW / 2 + 5, topSafePad + (isCompactThree ? 35 : 48), isCompactThree ? 12 : 14);
+const vidTitleY = topSafePad + (isCompactThree ? 30 : 40);
+drawCanvasOpticalText(ctx, vidTitleText, W / 2 - 17, vidTitleY, vidTitleFont, '#ffffff', 'center', vidTitleText);
+drawCanvasSoccerBall(ctx, W / 2 + vidTitleW / 2 + 5, vidTitleY, isCompactThree ? 12 : 14);
 ctx.restore();
 for (const dl of drawLayouts) {
 if (elapsed < dl.startMs) continue;
@@ -6451,37 +6774,46 @@ const dEase = 1 - Math.pow(1 - dT, 3);
 if (isMultiDraw) {
 ctx.save();
 ctx.globalAlpha = dEase;
-drawRoundedRect(ctx, padX, dl.boxTop, W - padX * 2, dl.boxH, 14);
-ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-ctx.fill();
-ctx.strokeStyle = 'rgba(99, 102, 241, 0.38)';
-ctx.lineWidth = 1.4;
-ctx.stroke();
-const numBox = isCompactThree ? 21 : 25;
-const divMidY = dl.boxTop + (isCompactThree ? 20 : 25);
-const badgeX = W - padX - 10 - numBox;
-drawRoundedRect(ctx, badgeX, divMidY - numBox / 2, numBox, numBox, 6);
-ctx.fillStyle = 'rgba(99, 102, 241, 0.28)';
-ctx.fill();
-ctx.strokeStyle = 'rgba(129, 140, 248, 0.5)';
-ctx.lineWidth = 1;
-ctx.stroke();
-ctx.textAlign = 'center';
-ctx.textBaseline = 'middle';
-ctx.fillStyle = '#c7d2fe';
-ctx.font = isCompactThree ? '900 13px Cairo, sans-serif' : '900 15px Cairo, sans-serif';
-ctx.fillText(String(dl.drawIdx + 1), badgeX + numBox / 2, divMidY + 1);
-ctx.textAlign = 'right';
-ctx.fillStyle = '#c7d2fe';
-ctx.font = isCompactThree ? '900 16.5px Cairo, sans-serif' : '900 19.5px Cairo, sans-serif';
-ctx.fillText(`التقسيمة ${dl.drawIdx + 1}`, badgeX - 8, divMidY + 1);
-ctx.textBaseline = 'alphabetic';
-ctx.strokeStyle = 'rgba(99, 102, 241, 0.24)';
+const divMidY = dl.boxTop + (isCompactThree ? 12 : 14);
+const labelText = `التقسيمة ${dl.drawIdx + 1}`;
+const labelFont = isCompactThree ? '900 14.5px Cairo, sans-serif' : '900 15.5px Cairo, sans-serif';
+ctx.font = labelFont;
+const labelW = ctx.measureText(labelText).width;
+const pillPadX = 13;
+const numBoxSize = isCompactThree ? 18 : 20;
+const gapInPill = 6;
+const pillW = pillPadX * 2 + numBoxSize + gapInPill + labelW;
+const pillH = isCompactThree ? 24 : 26;
+const pillX = (W - pillW) / 2;
+const lineGradL = ctx.createLinearGradient(padX, divMidY, pillX - 10, divMidY);
+lineGradL.addColorStop(0, 'rgba(99, 102, 241, 0.04)');
+lineGradL.addColorStop(1, 'rgba(129, 140, 248, 0.36)');
+ctx.strokeStyle = lineGradL;
 ctx.lineWidth = 1;
 ctx.beginPath();
-ctx.moveTo(padX + 10, dl.boxTop + (isCompactThree ? 36 : 44));
-ctx.lineTo(W - padX - 10, dl.boxTop + (isCompactThree ? 36 : 44));
+ctx.moveTo(padX, divMidY);
+ctx.lineTo(pillX - 10, divMidY);
 ctx.stroke();
+const lineGradR = ctx.createLinearGradient(pillX + pillW + 10, divMidY, W - padX, divMidY);
+lineGradR.addColorStop(0, 'rgba(129, 140, 248, 0.36)');
+lineGradR.addColorStop(1, 'rgba(99, 102, 241, 0.04)');
+ctx.strokeStyle = lineGradR;
+ctx.beginPath();
+ctx.moveTo(pillX + pillW + 10, divMidY);
+ctx.lineTo(W - padX, divMidY);
+ctx.stroke();
+drawRoundedRect(ctx, pillX, divMidY - pillH / 2, pillW, pillH, pillH / 2);
+ctx.fillStyle = 'rgba(30, 34, 74, 0.75)';
+ctx.fill();
+ctx.strokeStyle = 'rgba(129, 140, 248, 0.4)';
+ctx.lineWidth = 1;
+ctx.stroke();
+const numBoxX = pillX + pillW - pillPadX - numBoxSize;
+drawRoundedRect(ctx, numBoxX, divMidY - numBoxSize / 2, numBoxSize, numBoxSize, 5);
+ctx.fillStyle = 'rgba(99, 102, 241, 0.32)';
+ctx.fill();
+drawCanvasOpticalText(ctx, String(dl.drawIdx + 1), numBoxX + numBoxSize / 2, divMidY, '900 12px Cairo, sans-serif', '#e0e7ff', 'center', '8');
+drawCanvasOpticalText(ctx, labelText, numBoxX - gapInPill, divMidY, labelFont, '#c7d2fe', 'right', 'التقسيمة');
 ctx.restore();
 }
 for (const card of dl.cards) {
@@ -6492,11 +6824,8 @@ ctx.save();
 ctx.globalAlpha = cEase;
 ctx.translate(0, (1 - cEase) * 12);
 drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 12);
-ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
 ctx.fill();
-ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
-ctx.lineWidth = 1.2;
-ctx.stroke();
 const [c1, c2] = teamHeaderColors[card.teamIdx % teamHeaderColors.length];
 const hGrad = ctx.createLinearGradient(card.x, card.y, card.x + card.w, card.y);
 hGrad.addColorStop(0, c1);
@@ -6506,44 +6835,45 @@ drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 12);
 ctx.clip();
 ctx.fillStyle = hGrad;
 ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
+ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+ctx.fillRect(card.x, card.y + teamHeaderH - 1, card.w, 1);
 ctx.restore();
-ctx.textAlign = 'center';
-ctx.textBaseline = 'middle';
-ctx.fillStyle = '#ffffff';
-ctx.font = card.isThreeCol
+const teamTitleFont = card.isThreeCol
 ? (isCompactThree ? '900 18px Cairo, sans-serif' : '900 19.5px Cairo, sans-serif')
 : '900 21px Cairo, sans-serif';
-ctx.fillText(teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2 + 1);
-ctx.textBaseline = 'alphabetic';
+drawCanvasOpticalText(ctx, teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2, teamTitleFont, '#ffffff', 'center', 'الفريق الأول');
 for (const pt of card.playersTiming) {
 if (elapsed < pt.startMs) continue;
 const pT = Math.min(1, (elapsed - pt.startMs) / 200);
 const pEase = 1 - Math.pow(1 - pT, 3);
-const py = card.y + teamHeaderH + 5 + pt.idx * playerRowH;
+const py = card.y + teamHeaderH + cardPadTop + pt.idx * playerRowStep;
 ctx.save();
 ctx.globalAlpha = cEase * pEase;
 ctx.translate((1 - pEase) * 9, 0);
-drawRoundedRect(ctx, card.x + 5, py, card.w - 10, playerRowH - 5, 7);
-ctx.fillStyle = pt.idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.44)';
+drawRoundedRect(ctx, card.x + vidRowInsetX, py, card.w - vidRowInsetX * 2, playerRowH, 7);
+ctx.fillStyle = pt.idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.42)';
 ctx.fill();
-const rowMidY = py + (playerRowH - 5) / 2;
-const numStr = `${pt.idx + 1}.`;
-ctx.textAlign = 'right';
-ctx.textBaseline = 'middle';
-ctx.font = card.isThreeCol ? '900 14.5px Cairo, sans-serif' : '900 16px Cairo, sans-serif';
-ctx.fillStyle = '#34d399';
-const rightAnchor = card.x + card.w - 9;
-ctx.fillText(numStr, rightAnchor, rowMidY);
-const numW = ctx.measureText(numStr).width;
-const baseFontPx = card.isThreeCol ? (isCompactThree ? 20 : 21) : 23.5;
-const nameMaxW = Math.max(46, card.w - 16 - numW - 4);
-const fitted = fitCanvasPlayerName(ctx, pt.player.name, nameMaxW, baseFontPx, 12.5, '800');
-ctx.font = `${fitted.weight} ${fitted.size}px Cairo, sans-serif`;
-ctx.fillStyle = fitted.color || '#f8fafc';
-ctx.fillText(fitted.text, rightAnchor - numW - 4, rowMidY);
-ctx.textBaseline = 'alphabetic';
+const rowMidY = py + playerRowH / 2;
+const numCenterX = card.x + card.w - vidRowInsetX - vidRowInnerPadR - vidFixedNumColW / 2;
+drawCanvasOpticalText(ctx, `${pt.idx + 1}.`, numCenterX, rowMidY, vidNumFontStr, '#34d399', 'center', '8.');
+const nameRightX = card.x + card.w - vidRowInsetX - vidRowInnerPadR - vidFixedNumColW - vidNumToNameGap;
+const fitted = vidTypography.resolve(pt.player.name);
+drawCanvasOpticalText(
+ctx,
+fitted.text,
+nameRightX,
+rowMidY,
+`${fitted.weight} ${fitted.size}px Cairo, sans-serif`,
+fitted.color || '#f8fafc',
+'right',
+'أبجدي'
+);
 ctx.restore();
 }
+drawRoundedRect(ctx, card.x, card.y, card.w, card.h, 12);
+ctx.strokeStyle = 'rgba(71, 85, 105, 0.72)';
+ctx.lineWidth = 1.15;
+ctx.stroke();
 ctx.restore();
 }
 }
@@ -6554,45 +6884,39 @@ ctx.save();
 ctx.globalAlpha = rEase;
 ctx.translate(0, (1 - rEase) * 12);
 drawRoundedRect(ctx, padX, rulesTop, W - padX * 2, rulesH, 13);
-ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+ctx.fillStyle = 'rgba(2, 6, 23, 0.80)';
 ctx.fill();
 ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)';
-ctx.lineWidth = 1.2;
+ctx.lineWidth = 1.15;
 ctx.stroke();
-drawRoundedRect(ctx, W - padX - 18, rulesTop + 12, 5, 17, 3);
+drawRoundedRect(ctx, W - padX - 18, rulesTop + 12, 4.5, 17, 2.25);
 ctx.fillStyle = '#34d399';
 ctx.fill();
-ctx.textAlign = 'right';
-ctx.fillStyle = '#6ee7b7';
-ctx.font = isCompactThree ? '900 16.5px Cairo, sans-serif' : '900 18.5px Cairo, sans-serif';
-ctx.fillText('نظام اللعب', W - padX - 28, rulesTop + 26);
+const ruleHeadFont = isCompactThree ? '900 16.5px Cairo, sans-serif' : '900 18px Cairo, sans-serif';
+drawCanvasOpticalText(ctx, 'نظام اللعب', W - padX - 28, rulesTop + 21, ruleHeadFont, '#6ee7b7', 'right', 'نظام اللعب');
 ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
 ctx.lineWidth = 1;
 ctx.beginPath();
 ctx.moveTo(padX + 14, rulesTop + 38);
 ctx.lineTo(W - padX - 14, rulesTop + 38);
 ctx.stroke();
-ctx.textBaseline = 'middle';
-ctx.fillStyle = '#e2e8f0';
-ctx.font = isCompactThree ? '700 16px Cairo, sans-serif' : '700 17.5px Cairo, sans-serif';
-let vidRuleY = rulesTop + (isCompactThree ? 58 : 65);
+const ruleBodyFont = isCompactThree ? '700 16px Cairo, sans-serif' : '700 17.5px Cairo, sans-serif';
+let vidRuleY = rulesTop + (isCompactThree ? 57 : 63);
 wrappedVideoRules.forEach((linesGroup, gIdx) => {
 linesGroup.forEach((lineStr, lIdx) => {
 if (lIdx === 0) {
 ctx.beginPath();
-ctx.arc(W - padX - 22, vidRuleY, 3.2, 0, Math.PI * 2);
+ctx.arc(W - padX - 21, vidRuleY, 3.2, 0, Math.PI * 2);
 ctx.fillStyle = '#34d399';
 ctx.fill();
 }
-ctx.fillStyle = '#e2e8f0';
-ctx.fillText(lineStr, W - padX - 32, vidRuleY);
+drawCanvasOpticalText(ctx, lineStr, W - padX - 31, vidRuleY, ruleBodyFont, '#e2e8f0', 'right', 'أبجدي');
 vidRuleY += vidRuleLineStep;
 });
 if (gIdx < wrappedVideoRules.length - 1) {
 vidRuleY += vidRuleItemGap;
 }
 });
-ctx.textBaseline = 'alphabetic';
 ctx.restore();
 }
 const sigStartMs = rulesStartMs + 200;
@@ -6601,10 +6925,7 @@ const sT = Math.min(1, (elapsed - sigStartMs) / 400);
 const sEase = 1 - Math.pow(1 - sT, 3);
 ctx.save();
 ctx.globalAlpha = sEase;
-ctx.textAlign = 'center';
-ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-ctx.font = '300 14.5px Cairo, sans-serif';
-ctx.fillText('تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 20);
+drawCanvasOpticalText(ctx, 'تطبيق من تصميم الموجي', W / 2, rulesTop + rulesH + 20, '300 14.5px Cairo, sans-serif', 'rgba(148, 163, 184, 0.55)', 'center', 'أبجدي');
 ctx.restore();
 }
 ctx.restore();
@@ -7577,6 +7898,7 @@ const btnToss = document.getElementById('btnRunTeamToss');
 if (btnToss) btnToss.disabled = false;
 }
 if (isClosing) {
+resetClearConstraintsConfirm();
 clearMatchEndFlashTimer();
 if (activeToastTimer) {
 clearTimeout(activeToastTimer);
@@ -9568,7 +9890,7 @@ showToast('تم استكمال الماتش الجاري', 'clock', 2000);
 showToast('تم استعادة حالة الماتش', 'clock', 2000);
 }
 }
-['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'constraintsList', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
+['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
 attachScrollIsolation(document.getElementById(id));
 });
 if (document.fonts && document.fonts.ready) {
