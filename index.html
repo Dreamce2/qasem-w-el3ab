@@ -451,20 +451,21 @@ justify-content: space-between;
 gap: 8px;
 padding: 8px 10px;
 border-radius: 14px;
-background-color: #09241e;
-border: 1px solid rgba(52, 211, 153, 0.55);
-box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.22);
+background-color: #0e2226;
+border: 1px solid rgba(16, 185, 129, 0.35);
+box-shadow: 0 2px 5px -2px rgba(0, 0, 0, 0.14);
 cursor: pointer;
 }
 .approved-quick-bar.hidden {
 display: none;
 }
 .approved-quick-icon {
-width: 26px;
-height: 26px;
-border-radius: 8px;
-background-color: #10b981;
-color: #020617;
+width: 22px;
+height: 22px;
+border-radius: 7px;
+background-color: #0d352d;
+border: 1px solid #1c6b57;
+color: #a7f3d0;
 display: flex;
 align-items: center;
 justify-content: center;
@@ -472,15 +473,6 @@ justify-content: center;
 .draw-floating-pill-approved {
 background-color: rgba(6, 78, 59, 0.85);
 border-color: rgba(52, 211, 153, 0.72);
-}
-@keyframes approvedFocusPulse {
-0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
-60% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
-100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-}
-.approved-focus-pulse {
-border-radius: 14px;
-animation: approvedFocusPulse 0.75s ease-out 1;
 }
 </style>
 </head>
@@ -547,17 +539,14 @@ animation: approvedFocusPulse 0.75s ease-out 1;
 </button>
 </div>
 </header>
-<section id="approvedDrawQuickBar" onclick="jumpToApprovedDraw()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToApprovedDraw();}" class="hidden approved-quick-bar select-none active:scale-[0.99] transition">
+<section id="approvedDrawQuickBar" onclick="openApprovedDrawModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openApprovedDrawModal();}" class="hidden approved-quick-bar select-none active:scale-[0.99] transition">
 <div class="flex items-center gap-2 min-w-0 flex-1">
 <span class="approved-quick-icon shrink-0" aria-hidden="true">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
 </span>
-<div class="flex items-center gap-1.5 min-w-0 flex-1">
-<span class="text-xs font-black text-emerald-100 truncate">التقسيمة المعتمدة</span>
-<span id="approvedDrawQuickMeta" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-extrabold whitespace-nowrap shrink-0"></span>
+<span class="text-xs font-extrabold text-emerald-200 truncate">التشكيلة المعتمدة</span>
 </div>
-</div>
-<span class="badge-stable px-2.5 py-1 rounded-lg bg-[#10b981] border border-[#6ee7b7] text-[#020617] text-[10.5px] font-black shrink-0 whitespace-nowrap">عرض سريع</span>
+<span class="badge-stable px-3 py-1 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-extrabold shrink-0 whitespace-nowrap">عرض</span>
 </section>
 <section class="grid grid-cols-2 gap-2">
 <button type="button" onclick="toggleSection('single')" id="btn-tab-single" class="rounded-[14px] shadow-sm py-2.5 px-2.5 flex items-center justify-center gap-1.5 border border-emerald-500/45 bg-emerald-950/75 text-emerald-200 font-extrabold text-xs transition active:scale-[0.97] select-none">
@@ -1000,6 +989,85 @@ animation: approvedFocusPulse 0.75s ease-out 1;
 <footer class="pt-4 pb-1 text-center select-none">
 <span class="signature-font text-xs text-slate-400/55">تطبيق من تصميم الموجي</span>
 </footer>
+</div>
+</div>
+<div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-3 overflow-y-auto">
+<div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3 max-w-sm w-full my-auto flex flex-col shadow-2xl space-y-2.5">
+<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90 shrink-0">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="approved-quick-icon shrink-0" aria-hidden="true">
+<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+</span>
+<h3 class="text-xs font-black text-white truncate">التشكيلة المعتمدة</h3>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" id="approvedModalSwapBtn" onclick="toggleApprovedModalSwap()" title="تبديل لاعب بلاعب" aria-label="تبديل لاعب بلاعب" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-95">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M16 3l4 4-4 4"/>
+<path d="M20 7H4"/>
+<path d="M8 21l-4-4 4-4"/>
+<path d="M4 17h16"/>
+</svg>
+</button>
+<button type="button" onclick="copyApprovedDrawText()" title="نسخ التشكيلة ونظام اللعب" aria-label="نسخ التشكيلة" class="badge-stable w-7 h-7 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] flex items-center justify-center active:scale-95">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+</svg>
+</button>
+<button type="button" id="approvedModalShareBtn" onclick="shareApprovedDrawImage()" title="إرسال صورة التشكيلة" aria-label="إرسال التشكيلة" class="badge-stable w-7 h-7 rounded-lg bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] flex items-center justify-center active:scale-95 disabled:opacity-45">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="18" cy="5" r="3"/>
+<circle cx="6" cy="12" r="3"/>
+<circle cx="18" cy="19" r="3"/>
+<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+<line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+</svg>
+</button>
+<button type="button" id="approvedModalSaveBtn" onclick="downloadApprovedDrawImage()" title="حفظ التشكيلة كصورة" aria-label="حفظ التشكيلة كصورة" class="badge-stable w-7 h-7 rounded-lg bg-[#1e224a] border border-[#4b52a8] text-[#c7d2fe] flex items-center justify-center active:scale-95 disabled:opacity-45">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+<polyline points="7 10 12 15 17 10"/>
+<line x1="12" y1="15" x2="12" y2="3"/>
+</svg>
+</button>
+<button type="button" onclick="closeApprovedDrawModal()" aria-label="إغلاق" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+</div>
+<div id="approvedSwapHintBar" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold">
+<div class="flex items-center gap-1.5 min-w-0">
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M16 3l4 4-4 4"/>
+<path d="M20 7H4"/>
+<path d="M8 21l-4-4 4-4"/>
+<path d="M4 17h16"/>
+</svg>
+<span id="approvedSwapHintText" class="truncate">اختر اللاعب الأول للتبديل</span>
+</div>
+<button type="button" onclick="cancelPlayerSwap()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[10px] font-bold shrink-0 transition active:scale-95">إنهاء</button>
+</div>
+<div id="approvedDrawModalGrid"></div>
+<div class="rounded-xl bg-slate-950/80 border border-slate-700/65 p-2.5 space-y-1.5">
+<div class="flex items-center justify-between pb-1 border-b border-slate-800/90">
+<div class="flex items-center gap-1.5">
+<span class="w-1 h-3.5 rounded-full bg-emerald-400"></span>
+<span class="text-[11px] font-black text-emerald-300">نظام اللعب</span>
+</div>
+<button type="button" onclick="openMatchRulesModal()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95">
+<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+</svg>
+<span>تعديل</span>
+</button>
+</div>
+<div id="approvedModalRulesDisplay" class="space-y-1 text-[11px] font-bold text-slate-200 leading-relaxed"></div>
+</div>
+<div class="pt-1 border-t border-slate-800/70 text-center shrink-0 select-none">
+<span class="signature-font text-[11px] text-slate-400/55">تطبيق من تصميم الموجي</span>
+</div>
 </div>
 </div>
 <div id="editMatchRulesModal" onclick="if(event.target===this) closeMatchRulesModal()" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center z-50 p-3">
@@ -1851,6 +1919,7 @@ case 'savedSquadModal': closeSavedSquadModal(); break;
 case 'randomNamesModal': closeRandomNamesModal(); break;
 case 'editPlayerModal': closeEditPlayerModal(); break;
 case 'editMatchRulesModal': closeMatchRulesModal(); break;
+case 'approvedDrawModal': closeApprovedDrawModal(); break;
 case 'videoRecordModal': closeVideoModal(); break;
 case 'rulePicker': closeRulePickers(); break;
 case 'swapMode': cancelPlayerSwap(); break;
@@ -2884,15 +2953,17 @@ const targetHeight = Math.min(224, el.scrollHeight);
 el.style.height = `${targetHeight}px`;
 }
 function renderMatchRulesUI() {
-const container = document.getElementById('matchRulesDisplay');
-if (!container) return;
 const lines = getMatchRulesLines();
-container.innerHTML = lines.map(line => `
+const markup = lines.map(line => `
 <div class="flex items-start gap-1.5">
 ${RULE_BULLET_ICON_SVG}
 <p class="flex-1 min-w-0">${escapeHtml(line)}</p>
 </div>
 `).join('');
+['matchRulesDisplay', 'approvedModalRulesDisplay'].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.innerHTML = markup;
+});
 }
 function openMatchRulesModal() {
 const area = document.getElementById('editRulesTextarea');
@@ -4280,26 +4351,56 @@ if (btnInc) btnInc.disabled = multiDrawCount >= 20;
 const ARABIC_CONNECTING_LETTERS = new Set([
 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'ي', 'ئ'
 ]);
+const ARABIC_KASHIDA_PRIORITY = new Set([
+'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ك', 'ب', 'ت', 'ث', 'ن', 'ي', 'ف', 'ق'
+]);
 const ARABIC_ALEF_FORMS = new Set(['ا', 'أ', 'إ', 'آ']);
 const PURE_ARABIC_WORD_RE = /^[\u0621-\u063F\u0641-\u064A]+$/;
 function applyArabicKashidaCount(name, count) {
 const clean = String(name ?? '').trim();
-const repeatCount = Math.max(0, Math.min(4, parseInt(count, 10) || 0));
+const repeatCount = Math.max(0, Math.min(2, parseInt(count, 10) || 0));
 if (!repeatCount || !clean || clean.includes(' ') || clean.includes('\u0640')) {
 return clean;
 }
 if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
-const points = [];
-for (let i = 0; i < clean.length - 1; i++) {
+const len = clean.length;
+const pts = [];
+for (let i = 0; i < len - 1; i++) {
 const ch = clean[i];
 const next = clean[i + 1];
 if (!ARABIC_CONNECTING_LETTERS.has(ch)) continue;
 if (ch === 'ل' && ARABIC_ALEF_FORMS.has(next)) continue;
-points.push(i);
+const isBeforeAlef = ARABIC_ALEF_FORMS.has(next);
+let score = isBeforeAlef ? -10 : 30;
+if (!isBeforeAlef && ARABIC_KASHIDA_PRIORITY.has(ch)) score += 12;
+if (!isBeforeAlef && i === len - 2) score += 10;
+else if (i > 0 && i < len - 2) score += 8;
+pts.push({ idx: i, score, isBeforeAlef });
 }
-if (!points.length) return clean;
-const targetIdx = points[points.length - 1];
-return clean.slice(0, targetIdx + 1) + '\u0640'.repeat(repeatCount) + clean.slice(targetIdx + 1);
+if (!pts.length) return clean;
+pts.sort((a, b) => (b.score - a.score) || (b.idx - a.idx));
+const inserts = new Map();
+if (repeatCount === 1) {
+inserts.set(pts[0].idx, 1);
+} else {
+const nonAlef = pts.filter(p => !p.isBeforeAlef);
+if (nonAlef.length >= 2) {
+inserts.set(nonAlef[0].idx, 1);
+inserts.set(nonAlef[1].idx, 1);
+} else if (pts.length >= 2) {
+inserts.set(pts[0].idx, 1);
+inserts.set(pts[1].idx, 1);
+} else {
+inserts.set(pts[0].idx, (pts[0].isBeforeAlef && len >= 4) ? 1 : 2);
+}
+}
+let out = '';
+for (let i = 0; i < len; i++) {
+out += clean[i];
+const k = inserts.get(i);
+if (k) out += '\u0640'.repeat(k);
+}
+return out;
 }
 function applyArabicKashida(name, minLen, maxLen, doubleUpToLen) {
 const clean = String(name ?? '').trim();
@@ -5306,9 +5407,12 @@ return true;
 return false;
 }
 }
+function isApprovedDrawModalOpen() {
+const modal = document.getElementById('approvedDrawModal');
+return Boolean(modal && !modal.classList.contains('hidden'));
+}
 function updateApprovedDrawQuickBar() {
 const bar = document.getElementById('approvedDrawQuickBar');
-const metaEl = document.getElementById('approvedDrawQuickMeta');
 if (!bar) return;
 const isValid = selectedDrawIdx !== null
 && selectedDrawIdx >= 0
@@ -5317,17 +5421,155 @@ const isValid = selectedDrawIdx !== null
 && allGeneratedDraws[selectedDrawIdx].length > 0;
 if (!isValid) {
 bar.classList.add('hidden');
+if (isApprovedDrawModalOpen()) {
+closeApprovedDrawModal();
+}
 return;
 }
-const chosenDraw = allGeneratedDraws[selectedDrawIdx];
-const tCount = chosenDraw.length;
-const teamsLabel = tCount === 2 ? 'فريقين' : `${tCount} فرق`;
-if (metaEl) {
-metaEl.textContent = allGeneratedDraws.length > 1
-? `التقسيمة ${selectedDrawIdx + 1} • ${teamsLabel}`
-: teamsLabel;
-}
 bar.classList.remove('hidden');
+}
+function renderApprovedDrawModalContent() {
+const grid = document.getElementById('approvedDrawModalGrid');
+const swapBtn = document.getElementById('approvedModalSwapBtn');
+if (!grid) return;
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) {
+grid.innerHTML = '';
+return;
+}
+const drawTeams = allGeneratedDraws[selectedDrawIdx];
+const isSwapHere = swapModeDrawIdx === selectedDrawIdx;
+if (swapBtn) {
+swapBtn.className = isSwapHere
+? 'badge-stable w-7 h-7 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-300 flex items-center justify-center active:scale-95'
+: 'badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-95';
+}
+grid.innerHTML = buildSingleDrawGridHTML(drawTeams, false, selectedDrawIdx);
+renderMatchRulesUI();
+updateSwapHintBar();
+requestAnimationFrame(fitTeamCardNames);
+}
+function openApprovedDrawModal() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+const modal = document.getElementById('approvedDrawModal');
+if (!modal) return;
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+pushNavLayer('approvedDrawModal');
+renderApprovedDrawModalContent();
+}
+function closeApprovedDrawModal() {
+const modal = document.getElementById('approvedDrawModal');
+if (modal) {
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+}
+if (swapModeDrawIdx !== null) {
+swapModeDrawIdx = null;
+swapSelection = null;
+lastSwappedKeys.clear();
+popNavLayer('swapMode');
+updateSwapHintBar();
+if (allGeneratedDraws.length) {
+renderAllResults(false, -2);
+}
+}
+popNavLayer('approvedDrawModal');
+}
+function toggleApprovedModalSwap() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+toggleSwapMode(selectedDrawIdx);
+}
+function setApprovedModalExportButtonsDisabled(disabled) {
+const saveBtn = document.getElementById('approvedModalSaveBtn');
+const shareBtn = document.getElementById('approvedModalShareBtn');
+if (saveBtn) saveBtn.disabled = disabled;
+if (shareBtn) shareBtn.disabled = disabled;
+}
+async function copyApprovedDrawText() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+try {
+const text = buildDrawShareText(selectedDrawIdx, 'التشكيلة المعتمدة');
+if (!text) return;
+if (await copyTextSilently(text)) {
+showToast('تم نسخ التشكيلة ونظام اللعب', '📋', 1700);
+} else {
+showToast('تعذر النسخ', '⚠️', 1800);
+}
+} catch (err) {
+console.error(err);
+showToast('تعذر النسخ', '⚠️', 1800);
+}
+}
+async function downloadApprovedDrawImage() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+const approvedDraw = allGeneratedDraws[selectedDrawIdx];
+if (!approvedDraw || !approvedDraw.length) return;
+let canvas = null;
+try {
+setApprovedModalExportButtonsDisabled(true);
+canvas = await renderResultImageCanvas([approvedDraw], 'التشكيلة المعتمدة');
+const blob = await canvasToPngBlob(canvas);
+const fileName = `التشكيلة-المعتمدة-${Date.now()}.png`;
+triggerCanvasPngDownload(blob, canvas, fileName);
+showToast('تم حفظ صورة التشكيلة', '📸', 1800);
+} catch (err) {
+console.error(err);
+showAlert('تعذر حفظ الصورة، حاول مجدداً', '⚠️');
+} finally {
+if (canvas) {
+canvas.width = 0;
+canvas.height = 0;
+}
+setApprovedModalExportButtonsDisabled(false);
+}
+}
+async function shareApprovedDrawImage() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+const approvedDraw = allGeneratedDraws[selectedDrawIdx];
+if (!approvedDraw || !approvedDraw.length) return;
+let canvas = null;
+try {
+setApprovedModalExportButtonsDisabled(true);
+canvas = await renderResultImageCanvas([approvedDraw], 'التشكيلة المعتمدة');
+const blob = await canvasToPngBlob(canvas);
+const fileName = `التشكيلة-المعتمدة-${Date.now()}.png`;
+let shareFile = null;
+if (blob && typeof File === 'function') {
+try {
+shareFile = new File([blob], fileName, { type: 'image/png' });
+} catch (e) {
+shareFile = null;
+}
+}
+const canNativeShareFile = Boolean(
+shareFile
+&& navigator.share
+&& (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [shareFile] }))
+);
+if (canNativeShareFile) {
+try {
+await navigator.share({
+title: 'التشكيلة المعتمدة ⚽',
+files: [shareFile]
+});
+return;
+} catch (shareErr) {
+if (shareErr && shareErr.name === 'AbortError') return;
+console.warn('Approved image share fallback:', shareErr);
+}
+}
+triggerCanvasPngDownload(blob, canvas, fileName);
+showToast('تم حفظ الصورة للمشاركة', '📸', 2000);
+} catch (err) {
+console.error(err);
+showAlert('تعذر إرسال الصورة، حاول مجدداً', '⚠️');
+} finally {
+if (canvas) {
+canvas.width = 0;
+canvas.height = 0;
+}
+setApprovedModalExportButtonsDisabled(false);
+}
 }
 function toggleSelectApprovedDraw(drawIdx) {
 if (isDrawingBusy(true)) return;
@@ -5338,7 +5580,7 @@ selectedDrawIdx = null;
 saveGeneratedDrawsState();
 renderAllResults(false, -2);
 renderMatchTeamsInputs();
-showToast('تم إلغاء اعتماد التقسيمة', 'info', 1600);
+showToast('تم إلغاء اعتماد التشكيلة', 'info', 1600);
 return;
 }
 selectedDrawIdx = drawIdx;
@@ -5346,24 +5588,10 @@ saveGeneratedDrawsState();
 renderAllResults(false, -2);
 renderMatchTeamsInputs();
 showToast(
-isMulti ? `تم اعتماد التقسيمة ${drawIdx + 1} للماتش` : 'تم اعتماد التقسيمة للماتش',
+isMulti ? `تم اعتماد التشكيلة ${drawIdx + 1} للماتش` : 'تم اعتماد التشكيلة للماتش',
 'success',
 1800
 );
-}
-function jumpToApprovedDraw() {
-if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
-const wrapper = document.getElementById('resultWrapper');
-if (wrapper) wrapper.classList.remove('hidden');
-setResultsVisibility(true);
-requestAnimationFrame(() => {
-const target = document.getElementById(`drawSection-${selectedDrawIdx}`) || wrapper;
-if (!target) return;
-target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-target.classList.remove('approved-focus-pulse');
-void target.offsetWidth;
-target.classList.add('approved-focus-pulse');
-});
 }
 function clearGeneratedTeams() {
 if (isMultiDrawing || isSingleDrawing) return;
@@ -5416,13 +5644,13 @@ renderAllResults(false, -2);
 renderMatchTeamsInputs();
 showToast('تم مسح التقسيمة', '🗑️', 1500);
 }
-function buildDrawShareText(drawIdx) {
+function buildDrawShareText(drawIdx, customTitle = '') {
 const teams = allGeneratedDraws[drawIdx];
 if (!teams || !teams.length) return '';
 const teamDots = ['🟢', '🔵', '🟠', '🟣'];
 const isMulti = allGeneratedDraws.length > 1;
 const lines = [];
-lines.push(isMulti ? `⚽ *التقسيمة ${drawIdx + 1}*` : `⚽ *تقسيمة المجموعات*`);
+lines.push(customTitle ? `⚽ *${customTitle}*` : (isMulti ? `⚽ *التقسيمة ${drawIdx + 1}*` : `⚽ *تقسيمة المجموعات*`));
 teams.forEach((team, idx) => {
 const dot = teamDots[idx % teamDots.length];
 const title = teamNames[idx] || `الفريق ${idx + 1}`;
@@ -5487,20 +5715,39 @@ lastSwappedKeys.clear();
 pushNavLayer('swapMode');
 updateSwapHintBar();
 renderAllResults(false, -2);
+if (isApprovedDrawModalOpen()) {
+renderApprovedDrawModalContent();
+}
 }
 function updateSwapHintBar() {
-const bar = document.getElementById('swapHintBar');
-const txt = document.getElementById('swapHintText');
-if (!bar || !txt) return;
-if (swapModeDrawIdx !== null) {
-txt.textContent = swapSelection
+const msg = swapSelection
 ? `اختر البديل لـ "${swapSelection.playerName}"`
 : 'اختر اللاعب الأول للتبديل';
+const showMain = swapModeDrawIdx !== null;
+const showModal = swapModeDrawIdx !== null && isApprovedDrawModalOpen() && swapModeDrawIdx === selectedDrawIdx;
+const bar = document.getElementById('swapHintBar');
+const txt = document.getElementById('swapHintText');
+if (bar && txt) {
+if (showMain) {
+txt.textContent = msg;
 bar.classList.remove('hidden');
 bar.classList.add('flex');
 } else {
 bar.classList.add('hidden');
 bar.classList.remove('flex');
+}
+}
+const mBar = document.getElementById('approvedSwapHintBar');
+const mTxt = document.getElementById('approvedSwapHintText');
+if (mBar && mTxt) {
+if (showModal) {
+mTxt.textContent = msg;
+mBar.classList.remove('hidden');
+mBar.classList.add('flex');
+} else {
+mBar.classList.add('hidden');
+mBar.classList.remove('flex');
+}
 }
 }
 function cancelPlayerSwap() {
@@ -5511,6 +5758,9 @@ popNavLayer('swapMode');
 updateSwapHintBar();
 if (allGeneratedDraws.length) {
 renderAllResults(false, -2);
+}
+if (isApprovedDrawModalOpen()) {
+renderApprovedDrawModalContent();
 }
 }
 function validatePlayerSwap(draw, t1, p1, t2, p2, drawIdx = -1) {
@@ -5565,12 +5815,14 @@ lastSwappedKeys.clear();
 swapSelection = { drawIdx, teamIdx, playerIdx, playerName: clickedPlayer.name };
 updateSwapHintBar();
 renderAllResults(false, -2);
+if (isApprovedDrawModalOpen()) renderApprovedDrawModalContent();
 return;
 }
 if (swapSelection.teamIdx === teamIdx && swapSelection.playerIdx === playerIdx) {
 swapSelection = null;
 updateSwapHintBar();
 renderAllResults(false, -2);
+if (isApprovedDrawModalOpen()) renderApprovedDrawModalContent();
 return;
 }
 const { teamIdx: t1, playerIdx: p1 } = swapSelection;
@@ -5590,6 +5842,7 @@ swapSelection = null;
 updateSwapHintBar();
 saveGeneratedDrawsState();
 renderAllResults(false, -2);
+if (isApprovedDrawModalOpen()) renderApprovedDrawModalContent();
 if (firstPlayer.isGk || clickedPlayer.isGk) {
 showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
 } else {
@@ -5611,9 +5864,13 @@ swapFlashTimer = null;
 }, 650);
 }
 function fitTeamCardNames() {
-const container = document.getElementById('teamsOutputGrid');
-if (!container || container.offsetParent === null) return;
-const grids = container.querySelectorAll('[data-draw-grid="1"]');
+const grids = [];
+['teamsOutputGrid', 'approvedDrawModalGrid'].forEach(id => {
+const c = document.getElementById(id);
+if (c && c.offsetParent !== null) {
+c.querySelectorAll('[data-draw-grid="1"]').forEach(g => grids.push(g));
+}
+});
 if (!grids.length) return;
 const measureRange = typeof document.createRange === 'function' ? document.createRange() : null;
 const SAFE_MARGIN_PX = 1.5;
@@ -5751,12 +6008,12 @@ el.style.textOverflow = 'clip';
 return;
 }
 if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
-const minFloorRatio = isCompactGrid ? 0.48 : 0.30;
-const maxTargetRatio = isCompactGrid ? 0.62 : 0.48;
-const maxCapRatio = isCompactGrid ? 0.68 : 0.54;
+const minFloorRatio = isCompactGrid ? 0.44 : 0.28;
+const maxTargetRatio = isCompactGrid ? 0.58 : 0.44;
+const maxCapRatio = isCompactGrid ? 0.64 : 0.50;
 const targetW = Math.min(m.availW * maxTargetRatio, Math.max(p50 * 0.88, m.availW * minFloorRatio));
 const maxKashidaW = Math.min(m.availW * maxCapRatio, Math.max(p50 * 0.96, m.availW * (minFloorRatio + 0.06)));
-const maxK = raw.length <= 4 ? 3 : 1;
+const maxK = raw.length <= 4 ? 2 : 1;
 let bestText = raw;
 let bestW = m.textW;
 if (bestW < targetW) {
@@ -6030,12 +6287,12 @@ const fittedWidths = rawNames
 .map(n => ctx.measureText(n).width)
 .filter(w => w > 0 && w <= maxNameW)
 .sort((a, b) => a - b);
-const minFloorRatio = isThreeCol ? 0.48 : 0.30;
-const maxTargetRatio = isThreeCol ? 0.62 : 0.48;
-const maxCapRatio = isThreeCol ? 0.68 : 0.54;
+const minFloorRatio = isThreeCol ? 0.44 : 0.28;
+const maxTargetRatio = isThreeCol ? 0.58 : 0.44;
+const maxCapRatio = isThreeCol ? 0.64 : 0.50;
 const p50 = fittedWidths.length
 ? fittedWidths[Math.floor((fittedWidths.length - 1) * 0.5)]
-: maxNameW * (isThreeCol ? 0.54 : 0.36);
+: maxNameW * (isThreeCol ? 0.50 : 0.34);
 const targetBalancedW = Math.min(maxNameW * maxTargetRatio, Math.max(p50 * 0.88, maxNameW * minFloorRatio));
 const maxKashidaW = Math.min(maxNameW * maxCapRatio, Math.max(p50 * 0.96, maxNameW * (minFloorRatio + 0.06)));
 const cache = new Map();
@@ -6045,7 +6302,7 @@ const rawW = ctx.measureText(raw).width;
 if (rawW <= maxNameW) {
 let finalText = raw;
 if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw) && rawW < targetBalancedW) {
-const maxK = raw.length <= 4 ? 3 : 1;
+const maxK = raw.length <= 4 ? 2 : 1;
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(raw, k);
 if (cand === finalText) break;
@@ -6091,7 +6348,7 @@ return cache.get(key) || { text: key, size: sharedSize, weight, color: '#f8fafc'
 }
 };
 }
-async function renderResultImageCanvas(draws) {
+async function renderResultImageCanvas(draws, customTitle = 'تقسيمة المجموعات') {
 if (document.fonts && document.fonts.ready) {
 try {
 await document.fonts.ready;
@@ -6197,7 +6454,7 @@ ctx.lineWidth = 1.5;
 ctx.stroke();
 const headerMidY = outerPadTop + cardPadY + headerH / 2 - 2;
 drawCanvasSoccerBall(ctx, W - contentX - 14, headerMidY, 13);
-drawCanvasOpticalText(ctx, 'تقسيمة المجموعات', W - contentX - 35, headerMidY, '900 26px Cairo, sans-serif', '#ffffff', 'right', 'تقسيمة المجموعات');
+drawCanvasOpticalText(ctx, customTitle || 'تقسيمة المجموعات', W - contentX - 35, headerMidY, '900 26px Cairo, sans-serif', '#ffffff', 'right', 'تقسيمة المجموعات');
 if (isMultiDraw) {
 const badgeText = formatDrawsCountLabel(draws.length);
 ctx.font = '800 14.5px Cairo, sans-serif';
