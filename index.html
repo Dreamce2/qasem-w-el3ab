@@ -4245,7 +4245,7 @@ function formatRosterDisplayName(name) {
 return applyArabicKashida(name, 3, 4, 3);
 }
 function formatDrawPlayerName(name) {
-return applyArabicKashida(name, 2, 5, 4);
+return applyArabicKashida(name, 2, 4, 0);
 }
 function renderPlayers() {
 resetDrawHistory();
@@ -5385,8 +5385,8 @@ const nameEls = Array.from(grid.querySelectorAll('.team-player-name'));
 if (!nameEls.length) return;
 const basePx = parseFloat(nameEls[0].dataset.baseSize || '12.5');
 const isCompactGrid = basePx <= 13;
-const floorPx = isCompactGrid ? 8.75 : 10.5;
-const minOutlierPx = isCompactGrid ? 7.5 : 8.75;
+const floorPx = isCompactGrid ? 10.75 : 12.25;
+const minOutlierPx = isCompactGrid ? 8 : 9.25;
 nameEls.forEach((el) => {
 const raw = el.dataset.rawName || el.textContent || '';
 el.textContent = raw;
@@ -5398,7 +5398,7 @@ el.style.textShadow = '';
 el.style.textOverflow = 'clip';
 });
 let sharedSize = basePx;
-const regularEls = nameEls.filter(el => (el.dataset.rawName || '').length <= 18);
+const regularEls = nameEls.filter(el => (el.dataset.rawName || '').trim().length <= 11);
 const sizingPool = regularEls.length ? regularEls : nameEls;
 sizingPool.forEach((el) => {
 const { availW, textW } = measureEl(el);
@@ -5411,7 +5411,7 @@ if (needed < sharedSize) sharedSize = needed;
 }
 });
 let guard = 0;
-while (guard < 24) {
+while (guard < 16) {
 nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
 const anyOverflow = sizingPool.some(el => {
 const { availW, textW } = measureEl(el);
@@ -5424,50 +5424,52 @@ guard++;
 nameEls.forEach((el) => {
 const isSwapSelected = el.classList.contains('text-amber-100');
 el.style.fontSize = `${sharedSize}px`;
-if (!isSwapSelected && sharedSize <= 11) el.style.color = '#f8fafc';
+if (!isSwapSelected && sharedSize <= 11.5) el.style.color = '#f8fafc';
 });
-const rawWidths = nameEls.map(el => measureEl(el).textW).filter(w => w > 0).sort((a, b) => a - b);
-const p60 = rawWidths.length ? rawWidths[Math.floor((rawWidths.length - 1) * 0.6)] : 0;
+const shortWidths = nameEls
+.filter(el => (el.dataset.rawName || '').trim().length <= 10)
+.map(el => measureEl(el).textW)
+.filter(w => w > 0)
+.sort((a, b) => a - b);
+const medianShortW = shortWidths.length ? shortWidths[Math.floor((shortWidths.length - 1) * 0.5)] : 0;
 nameEls.forEach((el) => {
 const raw = (el.dataset.rawName || '').trim();
 let m = measureEl(el);
 if (m.availW <= 0) return;
 if (m.textW > m.availW - SAFE_MARGIN_PX) {
 if (raw.includes(' ')) {
-el.style.wordSpacing = '-0.06em';
+el.style.wordSpacing = '-0.05em';
 m = measureEl(el);
 }
 let outlierSize = sharedSize;
 let g = 0;
-while (m.textW > m.availW - SAFE_MARGIN_PX && outlierSize > minOutlierPx && g < 20) {
+while (m.textW > m.availW - SAFE_MARGIN_PX && outlierSize > minOutlierPx && g < 22) {
 outlierSize = Math.max(minOutlierPx, Number((outlierSize - 0.25).toFixed(2)));
 el.style.fontSize = `${outlierSize}px`;
 m = measureEl(el);
 g++;
 }
-if (outlierSize < sharedSize && !el.classList.contains('text-amber-100')) {
+if (outlierSize < sharedSize) {
+el.style.fontWeight = '900';
+if (!el.classList.contains('text-amber-100')) {
 el.style.color = '#ffffff';
+}
 }
 el.style.textOverflow = m.textW > m.availW - 0.25 ? 'ellipsis' : 'clip';
 return;
 }
-if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
-const targetW = Math.min(m.availW * 0.62, Math.max(p60 * 0.80, m.availW * 0.44));
-const maxK = raw.length <= 4 ? 2 : 1;
-let bestText = raw;
-for (let k = 1; k <= maxK; k++) {
-const cand = applyArabicKashidaCount(raw, k);
-if (cand === bestText) break;
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 4 && PURE_ARABIC_WORD_RE.test(raw) && medianShortW > 0) {
+const maxNaturalTarget = Math.min(m.availW * 0.45, medianShortW * 0.88);
+if (m.textW < maxNaturalTarget) {
+const cand = applyArabicKashidaCount(raw, 1);
+if (cand !== raw) {
 el.textContent = cand;
 const cm = measureEl(el);
-if (cm.textW > m.availW - 2.5) {
-el.textContent = bestText;
-break;
+if (cm.textW > maxNaturalTarget || cm.textW > m.availW - 3) {
+el.textContent = raw;
 }
-bestText = cand;
-if (cm.textW >= targetW) break;
 }
-el.textContent = bestText;
+}
 }
 el.style.textOverflow = 'clip';
 });
@@ -5676,24 +5678,27 @@ if (!anyTooWide) break;
 sharedSize = Math.max(floorPx, Number((sharedSize - 0.5).toFixed(1)));
 }
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
-const sortedWidths = sizingPool.map(n => ctx.measureText(n).width).sort((a, b) => a - b);
-const p60 = sortedWidths.length ? sortedWidths[Math.floor((sortedWidths.length - 1) * 0.6)] : maxNameW * 0.55;
-const targetBalancedW = Math.min(maxNameW * 0.62, Math.max(p60 * 0.84, maxNameW * 0.44));
+const shortSortedWidths = sizingPool
+.filter(n => n.length <= 10)
+.map(n => ctx.measureText(n).width)
+.sort((a, b) => a - b);
+const medianShortW = shortSortedWidths.length
+? shortSortedWidths[Math.floor((shortSortedWidths.length - 1) * 0.5)]
+: maxNameW * 0.44;
+const maxNaturalTarget = Math.min(maxNameW * 0.46, medianShortW * 0.88);
 const cache = new Map();
 rawNames.forEach(raw => {
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
 const rawW = ctx.measureText(raw).width;
 if (rawW <= maxNameW) {
 let finalText = raw;
-if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw) && rawW < targetBalancedW) {
-const maxK = raw.length <= 4 ? 2 : 1;
-for (let k = 1; k <= maxK; k++) {
-const cand = applyArabicKashidaCount(raw, k);
-if (cand === finalText) break;
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 4 && PURE_ARABIC_WORD_RE.test(raw) && rawW < maxNaturalTarget) {
+const cand = applyArabicKashidaCount(raw, 1);
+if (cand !== raw) {
 const cw = ctx.measureText(cand).width;
-if (cw > maxNameW - 3) break;
+if (cw <= maxNaturalTarget && cw <= maxNameW - 4) {
 finalText = cand;
-if (cw >= targetBalancedW) break;
+}
 }
 }
 cache.set(raw, { text: finalText, size: sharedSize, weight, color: '#f8fafc' });
