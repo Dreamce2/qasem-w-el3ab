@@ -25,6 +25,7 @@ font-display: swap;
 }
 * {
 font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+font-feature-settings: "locl" 0;
 -webkit-tap-highlight-color: transparent;
 box-sizing: border-box;
 word-break: normal;
@@ -5363,8 +5364,9 @@ grids.forEach((grid) => {
 const nameEls = Array.from(grid.querySelectorAll('.team-player-name'));
 if (!nameEls.length) return;
 const basePx = parseFloat(nameEls[0].dataset.baseSize || '12.5');
-const floorPx = basePx <= 13 ? 10 : 11.5;
-const minOutlierPx = 8.75;
+const isCompactGrid = basePx <= 13;
+const floorPx = isCompactGrid ? 9.25 : 11;
+const minOutlierPx = isCompactGrid ? 7.75 : 9;
 nameEls.forEach((el) => {
 const raw = el.dataset.rawName || el.textContent || '';
 el.textContent = raw;
@@ -5387,19 +5389,17 @@ if (needed < sharedSize) sharedSize = needed;
 }
 });
 let guard = 0;
-while (sharedSize > floorPx && guard < 18) {
+while (guard < 20) {
 nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
 const anyOverflow = sizingPool.some(el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 0.5);
-if (!anyOverflow) break;
+if (!anyOverflow || sharedSize <= floorPx) break;
 sharedSize = Math.max(floorPx, Number((sharedSize - 0.25).toFixed(2)));
 guard++;
 }
-const unifiedWeight = sharedSize <= 11 ? '900' : '';
 nameEls.forEach((el) => {
 const isSwapSelected = el.classList.contains('text-amber-100');
 el.style.fontSize = `${sharedSize}px`;
-if (unifiedWeight) el.style.fontWeight = unifiedWeight;
-if (!isSwapSelected && sharedSize <= 11.25) el.style.color = '#f8fafc';
+if (!isSwapSelected && sharedSize <= 11) el.style.color = '#f8fafc';
 });
 const rawWidths = nameEls.map(el => el.scrollWidth).filter(w => w > 0).sort((a, b) => a - b);
 const p60 = rawWidths.length ? rawWidths[Math.floor((rawWidths.length - 1) * 0.6)] : 0;
@@ -5408,23 +5408,22 @@ const raw = (el.dataset.rawName || '').trim();
 const availW = el.clientWidth;
 if (availW <= 0) return;
 if (el.scrollWidth > availW + 0.5) {
-if (raw.includes(' ')) el.style.wordSpacing = '-0.04em';
+if (raw.includes(' ')) el.style.wordSpacing = '-0.06em';
 let outlierSize = sharedSize;
 let g = 0;
-while (el.scrollWidth > availW + 0.5 && outlierSize > minOutlierPx && g < 16) {
+while (el.scrollWidth > availW + 0.5 && outlierSize > minOutlierPx && g < 20) {
 outlierSize = Math.max(minOutlierPx, Number((outlierSize - 0.25).toFixed(2)));
 el.style.fontSize = `${outlierSize}px`;
 g++;
 }
-if (outlierSize < sharedSize) {
-el.style.fontWeight = '900';
-if (!el.classList.contains('text-amber-100')) el.style.color = '#ffffff';
+if (outlierSize < sharedSize && !el.classList.contains('text-amber-100')) {
+el.style.color = '#ffffff';
 }
 return;
 }
 if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
-const targetW = Math.min(availW * 0.72, Math.max(p60 * 0.86, availW * 0.48));
-const maxK = raw.length <= 4 ? 3 : 2;
+const targetW = Math.min(availW * 0.62, Math.max(p60 * 0.80, availW * 0.44));
+const maxK = raw.length <= 4 ? 2 : 1;
 let bestText = raw;
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(raw, k);
@@ -5449,8 +5448,8 @@ const isSwapActive = swapModeDrawIdx === drawIdx;
 const baseNamePx = isThreeCol ? 12.5 : 14;
 const hasDoubleDigits = teams.some(t => t.length >= 10);
 const numWidthClass = isThreeCol
-? (hasDoubleDigits ? 'w-5 text-center' : 'w-3.5 text-center')
-: (hasDoubleDigits ? 'w-6 text-center' : 'w-4 text-center');
+? (hasDoubleDigits ? 'w-4 text-center' : 'w-3 text-center')
+: (hasDoubleDigits ? 'w-5 text-center' : 'w-4 text-center');
 return `
 <div data-draw-grid="1" class="${gridClass} items-stretch">
 ${teams.map((team, idx) => {
@@ -5462,14 +5461,14 @@ return `
 <div class="team-header-${idx % 4} py-1.5 px-1 text-center">
 <h3 class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white leading-tight whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
 </div>
-<div class="${isThreeCol ? 'p-1 space-y-1' : 'p-1.5 space-y-1'} flex-1">
+<div class="${isThreeCol ? 'p-0.5 space-y-1' : 'p-1.5 space-y-1'} flex-1">
 ${team.map((p, i) => {
 const playerDelay = cardDelay + 110 + i * 55;
 const pAnimClass = animate ? 'draw-player-anim' : '';
 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
 const isJustSwapped = lastSwappedKeys.has(`${drawIdx}-${idx}-${i}`);
-const rowPadClass = isThreeCol ? 'h-7 gap-1 px-1' : 'h-8 gap-1.5 px-2';
+const rowPadClass = isThreeCol ? 'h-7 gap-0.5 px-0.5' : 'h-8 gap-1.5 px-2';
 const rowStateClass = isSelected
 ? 'bg-amber-500/25 ring-1 ring-amber-400 text-amber-100 scale-[1.02] cursor-pointer'
 : isSwapActive
@@ -5647,7 +5646,7 @@ sharedSize = Math.max(floorPx, Number((sharedSize - 0.5).toFixed(1)));
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
 const sortedWidths = sizingPool.map(n => ctx.measureText(n).width).sort((a, b) => a - b);
 const p60 = sortedWidths.length ? sortedWidths[Math.floor((sortedWidths.length - 1) * 0.6)] : maxNameW * 0.55;
-const targetBalancedW = Math.min(maxNameW * 0.68, Math.max(p60 * 0.9, maxNameW * 0.48));
+const targetBalancedW = Math.min(maxNameW * 0.62, Math.max(p60 * 0.84, maxNameW * 0.44));
 const cache = new Map();
 rawNames.forEach(raw => {
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
@@ -5655,7 +5654,7 @@ const rawW = ctx.measureText(raw).width;
 if (rawW <= maxNameW) {
 let finalText = raw;
 if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw) && rawW < targetBalancedW) {
-const maxK = raw.length <= 4 ? 4 : 2;
+const maxK = raw.length <= 4 ? 2 : 1;
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(raw, k);
 if (cand === finalText) break;
@@ -5667,10 +5666,9 @@ if (cw >= targetBalancedW) break;
 }
 cache.set(raw, { text: finalText, size: sharedSize, weight, color: '#f8fafc' });
 } else {
-const boostedWeight = '900';
-const size = fitCanvasFontSize(ctx, raw, maxNameW, sharedSize, minOutlierPx, boostedWeight);
-ctx.font = `${boostedWeight} ${size}px Cairo, sans-serif`;
-cache.set(raw, { text: truncateCanvasText(ctx, raw, maxNameW), size, weight: boostedWeight, color: '#ffffff' });
+const size = fitCanvasFontSize(ctx, raw, maxNameW, sharedSize, minOutlierPx, weight);
+ctx.font = `${weight} ${size}px Cairo, sans-serif`;
+cache.set(raw, { text: truncateCanvasText(ctx, raw, maxNameW), size, weight, color: '#ffffff' });
 }
 });
 return {
@@ -5700,7 +5698,7 @@ const contentW = W - contentX * 2;
 const headerH = 54;
 const rowGap = 12;
 const drawGap = 20;
-const divHeaderH = isMultiDraw ? 34 : 0;
+const divHeaderH = isMultiDraw ? 38 : 0;
 const teamHeaderH = 46;
 const cardPadTop = 8;
 const cardPadBottom = 8;
@@ -6657,7 +6655,7 @@ const cardPadBottom = 7;
 const playerRowH = isCompactThree ? 36 : 42;
 const playerRowGap = 5;
 const playerRowStep = playerRowH + playerRowGap;
-const divHeaderH = isMultiDraw ? (isCompactThree ? 30 : 34) : 0;
+const divHeaderH = isMultiDraw ? (isCompactThree ? 34 : 38) : 0;
 const drawGap = isCompactThree ? 14 : 20;
 const bottomPad = isCompactThree ? 44 : 52;
 const ctx = canvas.getContext('2d');
