@@ -444,6 +444,44 @@ display: inline-block;
 white-space: nowrap;
 transform-origin: right center;
 }
+.approved-quick-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 8px 10px;
+border-radius: 14px;
+background-color: #09241e;
+border: 1px solid rgba(52, 211, 153, 0.55);
+box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.22);
+cursor: pointer;
+}
+.approved-quick-bar.hidden {
+display: none;
+}
+.approved-quick-icon {
+width: 26px;
+height: 26px;
+border-radius: 8px;
+background-color: #10b981;
+color: #020617;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.draw-floating-pill-approved {
+background-color: rgba(6, 78, 59, 0.85);
+border-color: rgba(52, 211, 153, 0.72);
+}
+@keyframes approvedFocusPulse {
+0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+60% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+.approved-focus-pulse {
+border-radius: 14px;
+animation: approvedFocusPulse 0.75s ease-out 1;
+}
 </style>
 </head>
 <body>
@@ -509,6 +547,18 @@ transform-origin: right center;
 </button>
 </div>
 </header>
+<section id="approvedDrawQuickBar" onclick="jumpToApprovedDraw()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToApprovedDraw();}" class="hidden approved-quick-bar select-none active:scale-[0.99] transition">
+<div class="flex items-center gap-2 min-w-0 flex-1">
+<span class="approved-quick-icon shrink-0" aria-hidden="true">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+</span>
+<div class="flex items-center gap-1.5 min-w-0 flex-1">
+<span class="text-xs font-black text-emerald-100 truncate">التقسيمة المعتمدة</span>
+<span id="approvedDrawQuickMeta" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-extrabold whitespace-nowrap shrink-0"></span>
+</div>
+</div>
+<span class="badge-stable px-2.5 py-1 rounded-lg bg-[#10b981] border border-[#6ee7b7] text-[#020617] text-[10.5px] font-black shrink-0 whitespace-nowrap">عرض سريع</span>
+</section>
 <section class="grid grid-cols-2 gap-2">
 <button type="button" onclick="toggleSection('single')" id="btn-tab-single" class="rounded-[14px] shadow-sm py-2.5 px-2.5 flex items-center justify-center gap-1.5 border border-emerald-500/45 bg-emerald-950/75 text-emerald-200 font-extrabold text-xs transition active:scale-[0.97] select-none">
 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1710,6 +1760,7 @@ let isSingleDrawing = false;
 let multiDrawCount = 3;
 let allGeneratedDraws = [];
 let allGeneratedDrawConstraints = [];
+let selectedDrawIdx = null;
 let lastDrawMode = 'single'; // 'single' | 'multi'
 let recentDrawSignatures = new Set(); // Avoid repeating prior divisions
 let recentPairCounts = new Map(); // Track teammate pairings for fresher redraws
@@ -1843,7 +1894,9 @@ const LAST_ROSTER_STORAGE_KEY = 'qasem_w_el3ab_last_roster_v1';
 const SESSION_MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_session_match_stats_v1';
 const MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_match_stats_v2';
 const ACTIVE_MATCH_STATE_STORAGE_KEY = 'qasem_w_el3ab_active_match_v1';
+const SAVED_DRAWS_STORAGE_KEY = 'qasem_w_el3ab_saved_draws_v1';
 const ACTIVE_MATCH_TTL_MS = 6 * 60 * 60 * 1000;
+const SAVED_DRAWS_TTL_MS = 8 * 60 * 60 * 1000;
 const MATCH_STATS_TTL_MS = 10 * 60 * 60 * 1000;
 const DEFAULT_MATCH_RULES_TEXT = 'الماتش 15 دقيقة أو تسجيل 3 أهداف\nفي حالة التعادل لعب ضربتين جزاء';
 let matchRulesText = DEFAULT_MATCH_RULES_TEXT;
@@ -3295,7 +3348,7 @@ renderPlayers();
 }
 function clearAllPlayers(instant = false) {
 if (isDrawingBusy(true)) return;
-if (!players.length && !constraints.length) {
+if (!players.length && !constraints.length && !allGeneratedDraws.length) {
 showToast('القائمة فارغة', 'ℹ️', 1500);
 return;
 }
@@ -3304,11 +3357,15 @@ players = [];
 constraints = [];
 allGeneratedDraws = [];
 allGeneratedDrawConstraints = [];
+selectedDrawIdx = null;
 swapModeDrawIdx = null;
 swapSelection = null;
 lastSwappedKeys.clear();
 popNavLayer('swapMode');
 updateSwapHintBar();
+updateApprovedDrawQuickBar();
+saveGeneratedDrawsState();
+renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
 saveData();
 renderPlayers();
@@ -3477,11 +3534,15 @@ players = [];
 constraints = [];
 allGeneratedDraws = [];
 allGeneratedDrawConstraints = [];
+selectedDrawIdx = null;
 swapModeDrawIdx = null;
 swapSelection = null;
 lastSwappedKeys.clear();
 popNavLayer('swapMode');
 updateSwapHintBar();
+updateApprovedDrawQuickBar();
+saveGeneratedDrawsState();
+renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
 }
 const pool = shuffle(arabicSampleNames);
@@ -5042,6 +5103,8 @@ pairHistory: recentPairCounts
 recordDrawInHistory(teams);
 allGeneratedDraws = [teams];
 allGeneratedDrawConstraints = [constraintsSnap];
+selectedDrawIdx = null;
+saveGeneratedDrawsState();
 renderAllResults(shouldScroll, 0);
 if (warnings.length) {
 showToast(warnings[0], '⚠️', 2600);
@@ -5078,6 +5141,7 @@ await yieldUiFrame();
 const totalRounds = customRounds !== null ? customRounds : multiDrawCount;
 allGeneratedDraws = [];
 allGeneratedDrawConstraints = [];
+selectedDrawIdx = null;
 const usedSignatures = new Set(recentDrawSignatures);
 for (let round = 1; round <= totalRounds; round++) {
 if (btnMultiText) {
@@ -5096,6 +5160,7 @@ usedSignatures.add(sig);
 recordDrawInHistory(teams);
 allGeneratedDraws.push(teams);
 allGeneratedDrawConstraints.push(constraintsSnap);
+saveGeneratedDrawsState();
 renderAllResults(round === 1, round - 1);
 if (round < totalRounds) {
 await new Promise(resolve => setTimeout(resolve, 260));
@@ -5133,6 +5198,173 @@ showToast('تم إعادة التقسيم', '🔄', 1500);
 }
 }
 }
+function getPrimaryDraw() {
+if (!allGeneratedDraws.length) return null;
+if (
+selectedDrawIdx !== null &&
+selectedDrawIdx >= 0 &&
+selectedDrawIdx < allGeneratedDraws.length &&
+Array.isArray(allGeneratedDraws[selectedDrawIdx]) &&
+allGeneratedDraws[selectedDrawIdx].length > 0
+) {
+return allGeneratedDraws[selectedDrawIdx];
+}
+return (Array.isArray(allGeneratedDraws[0]) && allGeneratedDraws[0].length > 0)
+? allGeneratedDraws[0]
+: null;
+}
+function saveGeneratedDrawsState() {
+try {
+if (!allGeneratedDraws.length) {
+localStorage.removeItem(SAVED_DRAWS_STORAGE_KEY);
+return;
+}
+const safeSel = (selectedDrawIdx !== null && selectedDrawIdx >= 0 && selectedDrawIdx < allGeneratedDraws.length)
+? selectedDrawIdx
+: null;
+const payload = {
+draws: allGeneratedDraws.map(draw => draw.map(team => team.map(snapshotPlayer))),
+constraints: allGeneratedDrawConstraints.map(list =>
+Array.isArray(list) ? list.map(c => ({ id: c.id, type: c.type, p1: c.p1, p2: c.p2 })) : []
+),
+lastDrawMode: lastDrawMode === 'multi' ? 'multi' : 'single',
+selectedDrawIdx: safeSel,
+savedAt: Date.now()
+};
+localStorage.setItem(SAVED_DRAWS_STORAGE_KEY, JSON.stringify(payload));
+} catch (err) {
+console.error('Draws save error:', err);
+}
+}
+function restoreGeneratedDrawsIfPresent() {
+try {
+const raw = localStorage.getItem(SAVED_DRAWS_STORAGE_KEY);
+if (!raw) return false;
+const parsed = JSON.parse(raw);
+if (!parsed || !Array.isArray(parsed.draws) || !parsed.draws.length) {
+localStorage.removeItem(SAVED_DRAWS_STORAGE_KEY);
+return false;
+}
+const savedAt = Number(parsed.savedAt) || 0;
+if (!savedAt || (Date.now() - savedAt) > SAVED_DRAWS_TTL_MS) {
+localStorage.removeItem(SAVED_DRAWS_STORAGE_KEY);
+return false;
+}
+const cleanDraws = [];
+const cleanCons = [];
+parsed.draws.forEach((draw, dIdx) => {
+if (!Array.isArray(draw) || draw.length < 2) return;
+const seenIds = new Set();
+const cleanTeams = draw.map((team, tIdx) => {
+if (!Array.isArray(team)) return [];
+return team.map((p, pIdx) => {
+const name = cleanPlayerName(p?.name);
+if (!name) return null;
+const id = sanitizeSafeEntityId(p?.id, `dp_${dIdx}_${tIdx}`, pIdx, seenIds);
+const isGk = Boolean(p?.isGk);
+return {
+id,
+name,
+skill: isGk ? 1 : normalizeSkillLevel(p?.skill),
+isGk,
+isCap: Boolean(p?.isCap)
+};
+}).filter(Boolean);
+}).filter(t => t.length > 0);
+if (cleanTeams.length < 2) return;
+cleanDraws.push(cleanTeams);
+const rawC = Array.isArray(parsed.constraints?.[dIdx]) ? parsed.constraints[dIdx] : [];
+const seenCIds = new Set();
+cleanCons.push(
+rawC.map((c, cIdx) => {
+if (!c || (c.type !== 'link' && c.type !== 'avoid')) return null;
+const p1 = String(c.p1 ?? '').trim();
+const p2 = String(c.p2 ?? '').trim();
+if (!p1 || !p2 || p1 === p2 || !seenIds.has(p1) || !seenIds.has(p2)) return null;
+return {
+id: sanitizeSafeEntityId(c.id, `dc_${dIdx}`, cIdx, seenCIds),
+type: c.type,
+p1,
+p2
+};
+}).filter(Boolean)
+);
+});
+if (!cleanDraws.length) {
+localStorage.removeItem(SAVED_DRAWS_STORAGE_KEY);
+return false;
+}
+allGeneratedDraws = cleanDraws;
+allGeneratedDrawConstraints = cleanCons;
+lastDrawMode = parsed.lastDrawMode === 'multi' && cleanDraws.length > 1 ? 'multi' : 'single';
+const rawSel = parsed.selectedDrawIdx;
+selectedDrawIdx = (typeof rawSel === 'number' && Number.isInteger(rawSel) && rawSel >= 0 && rawSel < cleanDraws.length)
+? rawSel
+: null;
+return true;
+} catch (err) {
+return false;
+}
+}
+function updateApprovedDrawQuickBar() {
+const bar = document.getElementById('approvedDrawQuickBar');
+const metaEl = document.getElementById('approvedDrawQuickMeta');
+if (!bar) return;
+const isValid = selectedDrawIdx !== null
+&& selectedDrawIdx >= 0
+&& selectedDrawIdx < allGeneratedDraws.length
+&& Array.isArray(allGeneratedDraws[selectedDrawIdx])
+&& allGeneratedDraws[selectedDrawIdx].length > 0;
+if (!isValid) {
+bar.classList.add('hidden');
+return;
+}
+const chosenDraw = allGeneratedDraws[selectedDrawIdx];
+const tCount = chosenDraw.length;
+const teamsLabel = tCount === 2 ? 'فريقين' : `${tCount} فرق`;
+if (metaEl) {
+metaEl.textContent = allGeneratedDraws.length > 1
+? `التقسيمة ${selectedDrawIdx + 1} • ${teamsLabel}`
+: teamsLabel;
+}
+bar.classList.remove('hidden');
+}
+function toggleSelectApprovedDraw(drawIdx) {
+if (isDrawingBusy(true)) return;
+if (drawIdx < 0 || drawIdx >= allGeneratedDraws.length) return;
+const isMulti = allGeneratedDraws.length > 1;
+if (selectedDrawIdx === drawIdx) {
+selectedDrawIdx = null;
+saveGeneratedDrawsState();
+renderAllResults(false, -2);
+renderMatchTeamsInputs();
+showToast('تم إلغاء اعتماد التقسيمة', 'info', 1600);
+return;
+}
+selectedDrawIdx = drawIdx;
+saveGeneratedDrawsState();
+renderAllResults(false, -2);
+renderMatchTeamsInputs();
+showToast(
+isMulti ? `تم اعتماد التقسيمة ${drawIdx + 1} للماتش` : 'تم اعتماد التقسيمة للماتش',
+'success',
+1800
+);
+}
+function jumpToApprovedDraw() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+const wrapper = document.getElementById('resultWrapper');
+if (wrapper) wrapper.classList.remove('hidden');
+setResultsVisibility(true);
+requestAnimationFrame(() => {
+const target = document.getElementById(`drawSection-${selectedDrawIdx}`) || wrapper;
+if (!target) return;
+target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+target.classList.remove('approved-focus-pulse');
+void target.offsetWidth;
+target.classList.add('approved-focus-pulse');
+});
+}
 function clearGeneratedTeams() {
 if (isMultiDrawing || isSingleDrawing) return;
 const wrapper = document.getElementById('resultWrapper');
@@ -5142,11 +5374,15 @@ return;
 }
 allGeneratedDraws = [];
 allGeneratedDrawConstraints = [];
+selectedDrawIdx = null;
 swapModeDrawIdx = null;
 swapSelection = null;
 lastSwappedKeys.clear();
 popNavLayer('swapMode');
 updateSwapHintBar();
+updateApprovedDrawQuickBar();
+saveGeneratedDrawsState();
+renderMatchTeamsInputs();
 if (grid) grid.innerHTML = '';
 if (wrapper) wrapper.classList.add('hidden');
 }
@@ -5155,20 +5391,29 @@ if (isMultiDrawing || isSingleDrawing) return;
 if (drawIdx < 0 || drawIdx >= allGeneratedDraws.length) return;
 allGeneratedDraws.splice(drawIdx, 1);
 allGeneratedDrawConstraints.splice(drawIdx, 1);
+if (selectedDrawIdx === drawIdx) {
+selectedDrawIdx = null;
+} else if (selectedDrawIdx !== null && selectedDrawIdx > drawIdx) {
+selectedDrawIdx--;
+}
 swapModeDrawIdx = null;
 swapSelection = null;
 lastSwappedKeys.clear();
 popNavLayer('swapMode');
 updateSwapHintBar();
+saveGeneratedDrawsState();
 if (!allGeneratedDraws.length) {
 const wrapper = document.getElementById('resultWrapper');
 const grid = document.getElementById('teamsOutputGrid');
+updateApprovedDrawQuickBar();
+renderMatchTeamsInputs();
 if (grid) grid.innerHTML = '';
 if (wrapper) wrapper.classList.add('hidden');
 showToast('تم مسح التقسيمة', '🗑️', 1500);
 return;
 }
 renderAllResults(false, -2);
+renderMatchTeamsInputs();
 showToast('تم مسح التقسيمة', '🗑️', 1500);
 }
 function buildDrawShareText(drawIdx) {
@@ -5343,6 +5588,7 @@ lastSwappedKeys = new Set([
 ]);
 swapSelection = null;
 updateSwapHintBar();
+saveGeneratedDrawsState();
 renderAllResults(false, -2);
 if (firstPlayer.isGk || clickedPlayer.isGk) {
 showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
@@ -5473,12 +5719,31 @@ el.style.fontSize = `${outlierSize}px`;
 m = measureEl(el, inner);
 g++;
 }
+const hardMinFontPx = isCompactGrid ? 7.75 : 8.75;
+while ((safeW / m.textW) < HARD_MIN_SCALE && outlierSize > hardMinFontPx && g < 24) {
+outlierSize = Math.max(hardMinFontPx, Number((outlierSize - 0.25).toFixed(2)));
+el.style.fontSize = `${outlierSize}px`;
+m = measureEl(el, inner);
+g++;
+}
 const finalScale = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / m.textW));
 if (finalScale < 0.995) {
 inner.style.transform = `scaleX(${finalScale.toFixed(3)})`;
 }
+if (m.textW * finalScale > safeW + 0.5) {
+let trimmed = raw;
+let tGuard = 0;
+while (trimmed.length > 2 && m.textW * finalScale > safeW + 0.5 && tGuard < 40) {
+trimmed = trimmed.slice(0, -1).trimEnd();
+inner.textContent = `${trimmed}…`;
+m = measureEl(el, inner);
+tGuard++;
+}
+const adjScale = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / Math.max(1, m.textW)));
+inner.style.transform = adjScale < 0.995 ? `scaleX(${adjScale.toFixed(3)})` : '';
+}
 if (!isSwapSelected) el.style.color = '#ffffff';
-el.style.textOverflow = (m.textW * finalScale > m.availW - 0.25) ? 'ellipsis' : 'clip';
+el.style.textOverflow = 'clip';
 return;
 }
 }
@@ -5486,8 +5751,11 @@ el.style.textOverflow = 'clip';
 return;
 }
 if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 5 && PURE_ARABIC_WORD_RE.test(raw)) {
-const targetW = Math.min(m.availW * 0.62, Math.max(p50 * 0.88, m.availW * 0.48));
-const maxKashidaW = Math.min(m.availW * 0.68, Math.max(p50 * 0.96, m.availW * 0.54));
+const minFloorRatio = isCompactGrid ? 0.48 : 0.30;
+const maxTargetRatio = isCompactGrid ? 0.62 : 0.48;
+const maxCapRatio = isCompactGrid ? 0.68 : 0.54;
+const targetW = Math.min(m.availW * maxTargetRatio, Math.max(p50 * 0.88, m.availW * minFloorRatio));
+const maxKashidaW = Math.min(m.availW * maxCapRatio, Math.max(p50 * 0.96, m.availW * (minFloorRatio + 0.06)));
 const maxK = raw.length <= 4 ? 3 : 1;
 let bestText = raw;
 let bestW = m.textW;
@@ -5516,6 +5784,7 @@ function buildSingleDrawGridHTML(teams, animate = true, drawIdx = 0) {
 const isThreeCol = teams.length === 3 || teams.length === 6;
 const gridClass = isThreeCol ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-2 gap-2';
 const isSwapActive = swapModeDrawIdx === drawIdx;
+const isApprovedHere = selectedDrawIdx === drawIdx;
 const baseNamePx = isThreeCol ? 12.5 : 14;
 const hasDoubleDigits = teams.some(t => t.length >= 10);
 const numWidthClass = isThreeCol
@@ -5528,7 +5797,7 @@ const cardDelay = idx * 80;
 const cardAnimClass = animate ? 'draw-card-anim' : '';
 const cardAnimStyle = animate ? `style="animation-delay: ${cardDelay}ms;"` : '';
 return `
-<div class="${cardAnimClass} min-w-0 rounded-[13px] bg-[#0f172a]/95 border ${isSwapActive ? 'border-amber-400/50' : 'border-slate-700/75'} overflow-hidden flex flex-col shadow-lg" ${cardAnimStyle}>
+<div class="${cardAnimClass} min-w-0 rounded-[13px] bg-[#0f172a]/95 border ${isSwapActive ? 'border-amber-400/50' : (isApprovedHere ? 'border-emerald-400/50' : 'border-slate-700/75')} overflow-hidden flex flex-col shadow-lg" ${cardAnimStyle}>
 <div class="team-header-${idx % 4} py-1.5 px-1 text-center">
 <h3 class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white leading-tight whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
 </div>
@@ -5567,13 +5836,29 @@ const container = document.getElementById('teamsOutputGrid');
 const headerBadge = document.getElementById('resultHeaderBadge');
 if (!wrapper || !container) return;
 const isMulti = allGeneratedDraws.length > 1;
+const hasApprovedDraw = selectedDrawIdx !== null && selectedDrawIdx >= 0 && selectedDrawIdx < allGeneratedDraws.length;
 if (headerBadge) {
-headerBadge.classList.toggle('hidden', !isMulti);
-headerBadge.textContent = isMulti ? formatDrawsCountLabel(allGeneratedDraws.length) : '';
+if (isMulti && hasApprovedDraw) {
+headerBadge.classList.remove('hidden');
+headerBadge.textContent = `${formatDrawsCountLabel(allGeneratedDraws.length)} • المعتمدة ${selectedDrawIdx + 1}`;
+} else if (isMulti) {
+headerBadge.classList.remove('hidden');
+headerBadge.textContent = formatDrawsCountLabel(allGeneratedDraws.length);
+} else if (hasApprovedDraw) {
+headerBadge.classList.remove('hidden');
+headerBadge.textContent = 'المعتمدة ✓';
+} else {
+headerBadge.classList.add('hidden');
+headerBadge.textContent = '';
+}
 }
 updateSwapHintBar();
-const buildDivisionActionIcons = (dIdx, isSwapHere) => `
+updateApprovedDrawQuickBar();
+const buildDivisionActionIcons = (dIdx, isSwapHere, isApprovedHere) => `
 <div class="flex items-center gap-1.5">
+<button type="button" onclick="toggleSelectApprovedDraw(${dIdx})" title="${isApprovedHere ? 'التقسيمة المعتمدة (اضغط لإلغاء الاعتماد)' : 'اعتماد هذه التقسيمة للماتش'}" aria-label="${isApprovedHere ? 'إلغاء اعتماد التقسيمة' : 'اعتماد التقسيمة'}" aria-pressed="${isApprovedHere ? 'true' : 'false'}" class="badge-stable w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-90 ${isApprovedHere ? 'bg-[#10b981] border-[#6ee7b7] text-[#020617]' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'}">
+${CHECK_ICON_SVG}
+</button>
 <button type="button" onclick="toggleSwapMode(${dIdx})" title="تبديل لاعب بلاعب (مع الحفاظ على الشروط)" aria-label="تبديل لاعب بلاعب" class="w-6 h-6 rounded-md border flex items-center justify-center transition active:scale-90 ${isSwapHere ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'}">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M16 3l4 4-4 4"/>
@@ -5634,13 +5919,21 @@ return { pillHtml, detailsHtml };
 container.innerHTML = allGeneratedDraws.map((drawTeams, dIdx) => {
 const shouldAnimate = animateDrawIdx !== -2 && (animateDrawIdx === -1 || animateDrawIdx === dIdx);
 const isSwapHere = swapModeDrawIdx === dIdx;
+const isApprovedHere = selectedDrawIdx === dIdx;
+const isDimmedOther = isMulti && hasApprovedDraw && !isApprovedHere && !isSwapHere;
 const { pillHtml, detailsHtml } = buildBalancePillAndDetails(drawTeams, dIdx);
 if (!isMulti) {
+const approvedSinglePill = isApprovedHere
+? `<span class="badge-stable inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0d352d] border border-[#34d399] text-[#a7f3d0] text-[10px] font-black whitespace-nowrap">${MINI_CHECK_ICON_SVG}<span>المعتمدة</span></span>`
+: '';
 return `
-<div class="space-y-2">
+<div id="drawSection-${dIdx}" class="space-y-2">
 <div class="flex items-center justify-between gap-2 px-0.5">
+<div class="flex items-center gap-1.5 min-w-0">
+${approvedSinglePill}
 ${pillHtml}
-${buildDivisionActionIcons(dIdx, isSwapHere)}
+</div>
+${buildDivisionActionIcons(dIdx, isSwapHere, isApprovedHere)}
 </div>
 ${detailsHtml}
 ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
@@ -5648,18 +5941,24 @@ ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
 `;
 }
 const boxAnimClass = shouldAnimate ? 'draw-box-anim' : '';
+const pillExtraClass = isApprovedHere ? 'draw-floating-pill-approved' : '';
+const numBoxClass = isApprovedHere
+? 'bg-[#10b981] border-[#6ee7b7] text-[#020617]'
+: 'bg-indigo-500/25 border-indigo-400/45 text-indigo-100';
+const labelColorClass = isApprovedHere ? 'text-emerald-100' : 'text-indigo-200';
+const labelSuffix = isApprovedHere ? ' • المعتمدة' : '';
 return `
-<div class="${boxAnimClass} draw-section-block space-y-2">
+<div id="drawSection-${dIdx}" class="${boxAnimClass} draw-section-block space-y-2 transition ${isDimmedOther ? 'opacity-60' : ''}">
 <div class="draw-floating-bar">
 <div class="flex items-center gap-1.5 min-w-0">
-<span class="draw-floating-pill">
-<span class="w-4 h-4 rounded-md bg-indigo-500/25 border border-indigo-400/45 text-indigo-100 text-[10px] font-black flex items-center justify-center tabular-nums shrink-0">${dIdx + 1}</span>
-<span class="text-[11px] font-black text-indigo-200 truncate">التقسيمة ${dIdx + 1}</span>
+<span class="draw-floating-pill ${pillExtraClass}">
+<span class="w-4 h-4 rounded-md border text-[10px] font-black flex items-center justify-center tabular-nums shrink-0 ${numBoxClass}">${isApprovedHere ? MINI_CHECK_ICON_SVG : (dIdx + 1)}</span>
+<span class="text-[11px] font-black truncate ${labelColorClass}">التقسيمة ${dIdx + 1}${labelSuffix}</span>
 </span>
 ${pillHtml}
 </div>
 <span class="draw-floating-line" aria-hidden="true"></span>
-${buildDivisionActionIcons(dIdx, isSwapHere)}
+${buildDivisionActionIcons(dIdx, isSwapHere, isApprovedHere)}
 </div>
 ${detailsHtml}
 ${buildSingleDrawGridHTML(drawTeams, shouldAnimate, dIdx)}
@@ -5701,7 +6000,7 @@ ctx.restore();
 ctx.fillText(text, x, drawY);
 }
 }
-function buildUnifiedDrawTypography(ctx, draws, maxNameW, basePx, floorPx, minOutlierPx = 12.5, weight = '800') {
+function buildUnifiedDrawTypography(ctx, draws, maxNameW, basePx, floorPx, minOutlierPx = 12.5, weight = '800', isThreeCol = true) {
 const MIN_CONDENSE_SCALE = 0.74;
 const HARD_MIN_SCALE = 0.70;
 const rawNames = [];
@@ -5731,11 +6030,14 @@ const fittedWidths = rawNames
 .map(n => ctx.measureText(n).width)
 .filter(w => w > 0 && w <= maxNameW)
 .sort((a, b) => a - b);
+const minFloorRatio = isThreeCol ? 0.48 : 0.30;
+const maxTargetRatio = isThreeCol ? 0.62 : 0.48;
+const maxCapRatio = isThreeCol ? 0.68 : 0.54;
 const p50 = fittedWidths.length
 ? fittedWidths[Math.floor((fittedWidths.length - 1) * 0.5)]
-: maxNameW * 0.54;
-const targetBalancedW = Math.min(maxNameW * 0.62, Math.max(p50 * 0.88, maxNameW * 0.48));
-const maxKashidaW = Math.min(maxNameW * 0.68, Math.max(p50 * 0.96, maxNameW * 0.54));
+: maxNameW * (isThreeCol ? 0.54 : 0.36);
+const targetBalancedW = Math.min(maxNameW * maxTargetRatio, Math.max(p50 * 0.88, maxNameW * minFloorRatio));
+const maxKashidaW = Math.min(maxNameW * maxCapRatio, Math.max(p50 * 0.96, maxNameW * (minFloorRatio + 0.06)));
 const cache = new Map();
 rawNames.forEach(raw => {
 ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
@@ -5936,7 +6238,8 @@ maxNameW,
 refIsThreeCol ? 20.5 : 23.5,
 refIsThreeCol ? 15.5 : 17.5,
 12.5,
-'800'
+'800',
+refIsThreeCol
 );
 for (const dl of drawLayouts) {
 if (isMultiDraw) {
@@ -6882,7 +7185,8 @@ vidMaxNameW,
 vidIsThreeCol ? (isCompactThree ? 19.5 : 20.5) : 23,
 vidIsThreeCol ? 15 : 17,
 12.5,
-'800'
+'800',
+vidIsThreeCol
 );
 let currentScrollY = 0;
 function drawVideoFrameAt(elapsed, dtMs = 1000 / 30) {
@@ -8188,7 +8492,9 @@ function renderMatchTeamsInputs() {
 const container = document.getElementById('matchTeamsInputsContainer');
 const autofillBtn = document.getElementById('matchTeamsAutofillBtn');
 if (autofillBtn) {
-const hasRosterCaps = players.some(p => p.isCap);
+const primaryDraw = getPrimaryDraw();
+const hasDrawCaps = Boolean(primaryDraw && primaryDraw.some(t => Array.isArray(t) && t.some(p => p.isCap)));
+const hasRosterCaps = players.some(p => p.isCap) || hasDrawCaps;
 autofillBtn.classList.toggle('hidden', !hasRosterCaps);
 autofillBtn.classList.toggle('flex', hasRosterCaps);
 }
@@ -8364,8 +8670,10 @@ renderMatchTeamsInputs();
 syncIdleScoreboardWithTeamInputs();
 updateScoreboardUI();
 }
-function performAutofillMatchTeams(rosterCaps, resetActiveMatch = false) {
-const targetLen = Math.max(2, Math.min(8, Math.max(rosterCaps.length, teamCount)));
+function performAutofillMatchTeams(rosterCaps, resetActiveMatch = false, fromApprovedDraw = false) {
+const primaryDraw = getPrimaryDraw();
+const baseCount = primaryDraw ? primaryDraw.length : teamCount;
+const targetLen = Math.max(2, Math.min(8, Math.max(rosterCaps.length, baseCount)));
 matchTeamInputs = Array.from({ length: targetLen }, (_, idx) => rosterCaps[idx] || '');
 if (resetActiveMatch) {
 clearMatchEndFlashTimer();
@@ -8393,19 +8701,17 @@ syncIdleScoreboardWithTeamInputs();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-showToast('تم جلب أسماء الكباتن', '✅', 1600);
+showToast(fromApprovedDraw ? 'تم جلب الكباتن من التقسيمة المعتمدة' : 'تم جلب أسماء الكباتن', '✅', 1800);
 }
 function autofillMatchTeamsFromRoster() {
 const liveCaps = players.filter(p => p.isCap && cleanPlayerName(p.name));
-if (!liveCaps.length) {
-showToast('لا يوجد كباتن في القائمة', '⚠️', 1700);
-return;
-}
-const hasDraw = allGeneratedDraws.length > 0 && Array.isArray(allGeneratedDraws[0]) && allGeneratedDraws[0].length > 0;
+const primaryDraw = getPrimaryDraw();
+const hasDraw = Boolean(primaryDraw && primaryDraw.length > 0);
+const isFromApproved = Boolean(hasDraw && selectedDrawIdx !== null && primaryDraw === allGeneratedDraws[selectedDrawIdx]);
 let rosterCaps = [];
 const seenCaps = new Set();
 if (hasDraw) {
-const slotCount = Math.min(8, allGeneratedDraws[0].length);
+const slotCount = Math.min(8, primaryDraw.length);
 for (let i = 0; i < slotCount; i++) {
 const cap = getTeamCaptainName(i);
 const norm = normalizeName(cap);
@@ -8417,7 +8723,7 @@ rosterCaps.push('');
 }
 }
 }
-if (!seenCaps.size) {
+if (!seenCaps.size && liveCaps.length) {
 rosterCaps = [];
 liveCaps.slice(0, 8).forEach(p => {
 const norm = normalizeName(p.name);
@@ -8432,10 +8738,10 @@ showToast('لا يوجد كباتن في القائمة', '⚠️', 1700);
 return;
 }
 if (isMatchInProgress()) {
-showConfirm('جلب الكباتن وتصفير الماتش؟', () => performAutofillMatchTeams(rosterCaps, true), 'warn', 'جلب الكباتن');
+showConfirm('جلب الكباتن وتصفير الماتش؟', () => performAutofillMatchTeams(rosterCaps, true, isFromApproved), 'warn', 'جلب الكباتن');
 return;
 }
-performAutofillMatchTeams(rosterCaps, matchEnded);
+performAutofillMatchTeams(rosterCaps, matchEnded, isFromApproved);
 }
 function applyTeamsToScoreboard(teamA, teamB, waitingList = [], toastMsg = '', toastIcon = 'success') {
 if (!teamA || !teamB) return;
@@ -8875,16 +9181,20 @@ showToast(`تم التجهيز: ${scoreTeamAText} × ${scoreTeamBText}`, 'succes
 }
 function getTeamCaptainName(idx) {
 const liveCaps = players.filter(p => p.isCap);
-if (!liveCaps.length) return '';
 const liveCapById = new Map(liveCaps.map(p => [p.id, p]));
-if (allGeneratedDraws.length > 0 && Array.isArray(allGeneratedDraws[0]) && allGeneratedDraws[0].length > 0) {
-const team = allGeneratedDraws[0][idx];
+const primaryDraw = getPrimaryDraw();
+if (primaryDraw && primaryDraw.length > 0) {
+const team = primaryDraw[idx];
 if (!Array.isArray(team)) return '';
-const drawCap = team.find(p => liveCapById.has(p.id));
-if (drawCap) {
-const livePlayer = liveCapById.get(drawCap.id);
+if (liveCapById.size > 0) {
+const liveDrawCap = team.find(p => liveCapById.has(p.id));
+if (liveDrawCap) {
+const livePlayer = liveCapById.get(liveDrawCap.id);
 if (livePlayer && livePlayer.name) return livePlayer.name;
 }
+}
+const snapCap = team.find(p => p && p.isCap && cleanPlayerName(p.name));
+if (snapCap) return snapCap.name;
 return '';
 }
 if (liveCaps[idx] && liveCaps[idx].name) return liveCaps[idx].name;
@@ -10038,6 +10348,7 @@ loadMatchRulesFromStorage();
 loadPowerSaverPref();
 loadMatchSessionStatsFromSession();
 restoreSessionRosterIfPresent();
+const restoredDraws = restoreGeneratedDrawsIfPresent();
 const restoredActiveMatch = restoreActiveMatchStateIfPresent();
 setTeamCount(teamCount, true);
 setMultiDrawCount(multiDrawCount);
@@ -10046,6 +10357,11 @@ updateRoleButtons();
 selectSkill(1);
 renderMatchRulesUI();
 renderPlayers();
+if (restoredDraws) {
+renderAllResults(false, -2);
+} else {
+updateApprovedDrawQuickBar();
+}
 syncMatchCaptainNames();
 renderMatchTeamsInputs();
 updateTargetGoalsUI();
