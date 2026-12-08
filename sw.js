@@ -1,5 +1,5 @@
-/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v50) */
-const CORE_CACHE = 'qasem-w-el3ab-core-v50';
+/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v51) */
+const CORE_CACHE = 'qasem-w-el3ab-core-v51';
 
 const CORE_ASSETS = [
     './',
