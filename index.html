@@ -114,12 +114,25 @@ transition-property: transform, opacity !important;
 forced-color-adjust: none;
 transition-property: transform, opacity !important;
 }
-/* Smooth isolated vertical scrolling inside pickers & lists (blocks accidental pull-to-refresh) */
+/* Smooth isolated vertical scrolling inside modals & dropdowns */
 .scroll-isolated {
 overscroll-behavior: contain;
 overscroll-behavior-y: contain;
 -webkit-overflow-scrolling: touch;
 touch-action: pan-y;
+}
+/* Natural in-page scrollable lists: smooth touch scroll + chains to main page at ends */
+.scroll-in-page {
+overscroll-behavior-x: contain;
+overscroll-behavior-y: auto;
+-webkit-overflow-scrolling: touch;
+touch-action: pan-y;
+}
+/* Lock main document scroll cleanly while any modal is open */
+html.modal-open-lock,
+body.modal-open-lock {
+overflow: hidden !important;
+overscroll-behavior: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
 *, *::before, *::after {
@@ -747,7 +760,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <span class="text-[8.5px] font-extrabold leading-none">نسخ</span>
 </button>
 </div>
-<div id="playersContainer" class="space-y-1 max-h-56 overflow-y-auto pr-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-y;">
+<div id="playersContainer" class="scroll-in-page space-y-1 max-h-56 overflow-y-auto pr-0.5">
 <p class="text-center text-xs text-slate-500 py-5">لا يوجد لاعبين .. قم بإضافة لاعبين</p>
 </div>
 </div>
@@ -991,7 +1004,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </footer>
 </div>
 </div>
-<div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto">
+<div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="scroll-isolated fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto">
 <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90 shrink-0">
 <div class="flex items-center gap-1.5 min-w-0">
@@ -1370,7 +1383,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" onclick="selectAllSavedSquad(false)" class="text-[10px] font-extrabold text-slate-300 hover:text-white px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 transition active:scale-95">إلغاء الكل</button>
 </div>
 </div>
-<div id="savedSquadListContainer" class="space-y-1.5 overflow-y-auto pr-0.5 flex-1 min-h-[120px] max-h-[42vh]"></div>
+<div id="savedSquadListContainer" class="scroll-isolated space-y-1.5 overflow-y-auto pr-0.5 flex-1 min-h-[120px] max-h-[42vh]"></div>
 <div class="flex items-center gap-2 pt-2 border-t border-slate-800/90 shrink-0">
 <button type="button" id="loadSavedSquadBtn" onclick="loadSelectedSavedSquadToMatch()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 disabled:opacity-45 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-md">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1385,7 +1398,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
-<div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-3 overflow-y-auto">
+<div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="scroll-isolated fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-3 overflow-y-auto">
 <div id="matchTimerModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-3 max-w-sm w-full my-auto flex flex-col shadow-2xl">
 <div id="matchEndFlashOverlay" class="hidden match-ended-veil absolute inset-0 rounded-2xl pointer-events-none z-20" aria-hidden="true"></div>
 <div class="flex items-center justify-between pb-2 border-b border-slate-800/90 shrink-0">
@@ -1879,6 +1892,12 @@ suppressNextPopstate = false;
 }
 });
 }
+const NON_MODAL_NAV_LAYERS = new Set(['rulePicker', 'swapMode']);
+function syncBodyModalScrollLock() {
+const hasOpenModal = navLayerStack.some(id => !NON_MODAL_NAV_LAYERS.has(id));
+document.documentElement.classList.toggle('modal-open-lock', hasOpenModal);
+document.body.classList.toggle('modal-open-lock', hasOpenModal);
+}
 function pushNavLayer(layerId) {
 if (!layerId) return;
 const existingIdx = navLayerStack.lastIndexOf(layerId);
@@ -1886,6 +1905,7 @@ if (existingIdx !== -1) {
 navLayerStack.splice(existingIdx, 1);
 }
 navLayerStack.push(layerId);
+syncBodyModalScrollLock();
 if (!suppressNextPopstate) {
 armNavGuard();
 }
@@ -1895,6 +1915,7 @@ if (!layerId) return;
 const idx = navLayerStack.lastIndexOf(layerId);
 if (idx === -1) return;
 navLayerStack.splice(idx, 1);
+syncBodyModalScrollLock();
 if (navLayerStack.length === 0 && hasNavGuardState) {
 scheduleNavGuardCleanup();
 }
@@ -1924,6 +1945,7 @@ case 'videoRecordModal': closeVideoModal(); break;
 case 'rulePicker': closeRulePickers(); break;
 case 'swapMode': cancelPlayerSwap(); break;
 }
+syncBodyModalScrollLock();
 if (fromPopstate) {
 if (navLayerStack.length > 0) {
 armNavGuard();
@@ -3672,35 +3694,9 @@ rulesCard.style.zIndex = isOpen ? '60' : '';
 function attachScrollIsolation(el) {
 if (!el || el.dataset.scrollBound === '1') return;
 el.dataset.scrollBound = '1';
-let lastY = 0;
-el.addEventListener('touchstart', (e) => {
-if (e.touches && e.touches.length === 1) {
-lastY = e.touches[0].clientY;
-}
-}, { passive: true });
-el.addEventListener('touchmove', (e) => {
-if (!e.touches || e.touches.length !== 1) return;
-const currentY = e.touches[0].clientY;
-const deltaY = currentY - lastY;
-lastY = currentY;
-if (el.scrollHeight <= el.clientHeight) {
-e.preventDefault();
-e.stopPropagation();
-return;
-}
-const atTop = el.scrollTop <= 0;
-const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
-if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
-e.preventDefault();
-}
-e.stopPropagation();
-}, { passive: false });
+el.classList.add('scroll-isolated');
 el.addEventListener('wheel', (e) => {
-if (el.scrollHeight <= el.clientHeight) {
-e.preventDefault();
-e.stopPropagation();
-return;
-}
+if (el.scrollHeight <= el.clientHeight + 1) return;
 const atTop = el.scrollTop <= 0;
 const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
 if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
@@ -4193,12 +4189,11 @@ ${summaryParts.join('<span class="text-slate-500 text-[10px] font-black select-n
 </div>
 ${clearBtnHtml}
 </div>
-<div id="constraintsRowsWrap" class="scroll-isolated max-h-44 overflow-y-auto">
+<div id="constraintsRowsWrap" class="scroll-in-page max-h-44 overflow-y-auto">
 ${rowsHtml}
 </div>
 </div>
 `;
-attachScrollIsolation(document.getElementById('constraintsRowsWrap'));
 requestAnimationFrame(fitConstraintCards);
 }
 function fitConstraintCards() {
@@ -4416,6 +4411,7 @@ if (len === 5) return 5;
 if (len === 6) return 3;
 return 0;
 }
+const kashidaTargetsCache = new Map();
 function computeListKashidaTargets(nameList, fontPx = 12, fontWeight = '700') {
 const defaultTarget = fontPx * 4.4;
 const defaultMax = fontPx * 4.8;
@@ -4423,10 +4419,15 @@ const ctx = getKashidaMeasureCtx();
 if (!ctx || !Array.isArray(nameList) || !nameList.length) {
 return { targetW: defaultTarget, maxW: defaultMax };
 }
-ctx.font = `${fontWeight} ${fontPx}px Cairo, system-ui, sans-serif`;
-const widths = nameList
+const cleaned = nameList
 .map(raw => String(raw ?? '').replace(/\u0640+/g, '').trim())
-.filter(Boolean)
+.filter(Boolean);
+if (!cleaned.length) return { targetW: defaultTarget, maxW: defaultMax };
+const cacheKey = `${fontWeight}|${fontPx}|${cleaned.join('\u001f')}`;
+const cached = kashidaTargetsCache.get(cacheKey);
+if (cached) return cached;
+ctx.font = `${fontWeight} ${fontPx}px Cairo, system-ui, sans-serif`;
+const widths = cleaned
 .map(clean => ctx.measureText(clean).width)
 .filter(w => w > 0)
 .sort((a, b) => a - b);
@@ -4434,7 +4435,13 @@ if (!widths.length) return { targetW: defaultTarget, maxW: defaultMax };
 const p50 = widths[Math.floor((widths.length - 1) * 0.5)];
 const targetW = Math.max(fontPx * 3.9, Math.min(fontPx * 4.85, p50 * 0.88));
 const maxW = targetW + fontPx * 0.35;
-return { targetW, maxW };
+const result = { targetW, maxW };
+if (kashidaTargetsCache.size >= 24) {
+const firstKey = kashidaTargetsCache.keys().next().value;
+kashidaTargetsCache.delete(firstKey);
+}
+kashidaTargetsCache.set(cacheKey, result);
+return result;
 }
 function fitArabicNameToWidth(name, targetW, maxW, fontPx = 12, fontWeight = '700', availCapW = Infinity) {
 const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
@@ -4473,6 +4480,7 @@ const t = targets || computeListKashidaTargets(players.map(p => p.name), fontPx,
 return fitArabicNameToWidth(name, t.targetW, t.maxW, fontPx, fontWeight);
 }
 function refreshDisplayKashidaNames() {
+kashidaTargetsCache.clear();
 const rosterTargets = computeListKashidaTargets(players.map(p => p.name), 12, '700');
 document.querySelectorAll('#playersContainer [data-roster-name="1"]').forEach(el => {
 const raw = el.dataset.rawName || '';
@@ -4486,6 +4494,8 @@ if (raw) el.textContent = fitArabicNameToWidth(raw, sqTargets.targetW, sqTargets
 updateSelectDropdowns();
 fitConstraintCards();
 fitTeamCardNames();
+syncMatchCaptainNames();
+updateScoreboardUI();
 resizeVisibleMatchNameFields();
 }
 function renderPlayers() {
@@ -6124,6 +6134,7 @@ const hasDoubleDigits = teams.some(t => t.length >= 10);
 const numWidthClass = isThreeCol
 ? (hasDoubleDigits ? 'w-4 text-center' : 'w-3 text-center')
 : (hasDoubleDigits ? 'w-5 text-center' : 'w-4 text-center');
+const drawKashidaTargets = computeListKashidaTargets(teams.flat().map(p => p.name), baseNamePx, '800');
 return `
 <div data-draw-grid="1" class="${gridClass} items-stretch">
 ${teams.map((team, idx) => {
@@ -6153,7 +6164,7 @@ const clickAttr = isSwapActive ? `onclick="handlePlayerSwapClick(${drawIdx}, ${i
 return `
 <div ${clickAttr} title="${escapeHtml(p.name)}" class="${pAnimClass} ${flashClass} flex items-center ${rowPadClass} rounded-lg select-none transition min-w-0 ${rowStateClass}" ${pAnimStyle}>
 <span class="${numWidthClass} ${isThreeCol ? 'text-[9px]' : 'text-[11px]'} font-black ${isSelected ? 'text-amber-300' : 'text-emerald-400'} shrink-0 tabular-nums leading-none">${i + 1}.</span>
-<span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right"><span class="team-player-name-inner">${escapeHtml(formatDrawPlayerName(p.name))}</span></span>
+<span data-base-size="${baseNamePx}" data-raw-name="${escapeHtml(p.name)}" style="font-size:${baseNamePx}px" class="team-player-name font-extrabold ${isSelected ? 'text-amber-100' : 'text-[#f1f5f9]'} leading-tight whitespace-nowrap overflow-hidden min-w-0 flex-1 text-right"><span class="team-player-name-inner">${escapeHtml(formatDrawPlayerName(p.name, drawKashidaTargets, baseNamePx, '800'))}</span></span>
 </div>
 `;
 }).join('')}
@@ -8782,8 +8793,21 @@ let matchSessionHistory = [];
 let lastRecordedMatchId = null;
 let isTossingTeams = false;
 let tossTickInterval = null;
+function getMatchCaptainKashidaTargets() {
+const peerNames = matchTeamInputs
+.map(raw => String(raw || '').trim().replace(/\s+/g, ' '))
+.map(s => s.replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim())
+.filter(Boolean);
+if (peerNames.length >= 2) {
+const rawT = computeListKashidaTargets(peerNames, 12, '800');
+const targetW = Math.max(12 * 3.4, Math.min(12 * 4.35, rawT.targetW));
+return { targetW, maxW: targetW + 12 * 0.3 };
+}
+return { targetW: 12 * 3.85, maxW: 12 * 4.2 };
+}
 function applyTeamNameKashida(name) {
-return fitArabicNameToWidth(name, 12 * 3.9, 12 * 4.3, 12, '800');
+const t = getMatchCaptainKashidaTargets();
+return fitArabicNameToWidth(name, t.targetW, t.maxW, 12, '800');
 }
 function formatCaptainTeamLabel(rawName, idx) {
 const fallback = teamNames[idx] || `الفريق ${idx + 1}`;
@@ -10548,7 +10572,7 @@ try {
 swRegistrationRef.update().catch(() => {});
 } catch (err) {}
 }
-function showUpdateAvailableToast(onDismiss) {
+function showUpdateAvailableToast(onDismiss, onActivate) {
 const container = document.getElementById('updateBannerContainer');
 if (!container) return;
 container.innerHTML = '';
@@ -10559,6 +10583,7 @@ btn.type = 'button';
 btn.className = 'inline-flex items-center gap-1.5 px-1.5 py-0.5 active:scale-95 transition';
 btn.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg('refresh', 'w-3.5 h-3.5')}</span><span>تحديث جديد جاهز • اضغط للتحديث</span>`;
 btn.onclick = () => {
+if (typeof onActivate === 'function') onActivate();
 saveActiveMatchState();
 if (swRegistrationRef && swRegistrationRef.waiting && 'serviceWorker' in navigator) {
 let reloaded = false;
@@ -10574,7 +10599,7 @@ swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
 doReload();
 return;
 }
-setTimeout(doReload, 600);
+setTimeout(doReload, 900);
 return;
 }
 window.location.reload();
@@ -10627,13 +10652,30 @@ const isIdle = players.length === 0
 if (isIdle) {
 swReloadTriggered = true;
 showToast('تم تحميل تحديث جديد • جاري التحديث...', 'refresh', 1200);
+let idleReloaded = false;
+const finishIdleReload = () => {
+if (idleReloaded) return;
+idleReloaded = true;
+window.location.reload();
+};
 if (swRegistrationRef && swRegistrationRef.waiting) {
-try { swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (err) {}
+navigator.serviceWorker.addEventListener('controllerchange', finishIdleReload, { once: true });
+try {
+swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
+} catch (err) {
+finishIdleReload();
+return;
 }
-setTimeout(() => window.location.reload(), 650);
+setTimeout(finishIdleReload, 900);
+} else {
+setTimeout(finishIdleReload, 550);
+}
 } else if (!swUpdateToastShown) {
 swUpdateToastShown = true;
-showUpdateAvailableToast(() => { swUpdateToastShown = false; });
+showUpdateAvailableToast(
+() => { swUpdateToastShown = false; },
+() => { swReloadTriggered = true; }
+);
 }
 };
 navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -10724,7 +10766,7 @@ showToast('تم استكمال الماتش الجاري', 'clock', 2000);
 showToast('تم استعادة حالة الماتش', 'clock', 2000);
 }
 }
-['playersContainer', 'savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
+['savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
 attachScrollIsolation(document.getElementById(id));
 });
 if (document.fonts && document.fonts.ready) {

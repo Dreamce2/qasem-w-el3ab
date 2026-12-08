@@ -1,5 +1,5 @@
-/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v52) */
-const CORE_CACHE = 'qasem-w-el3ab-core-v52';
+/* Service Worker for قسّم والعب — Zero-Dependency Cache-First Offline PWA (v53) */
+const CORE_CACHE = 'qasem-w-el3ab-core-v53';
 
 const CORE_ASSETS = [
     './',
@@ -55,7 +55,10 @@ self.addEventListener('install', (event) => {
         await Promise.allSettled(CORE_ASSETS.map((url) => precacheOne(coreCache, url)));
         const hasIndex = Boolean(await coreCache.match('./index.html', { ignoreSearch: true }));
         if (hasIndex) {
-            await self.skipWaiting();
+            const existingClients = await self.clients.matchAll({ type: 'window' });
+            if (existingClients.length === 0) {
+                await self.skipWaiting();
+            }
         }
     })());
 });
