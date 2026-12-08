@@ -79,7 +79,6 @@ min-height: 100vh;
 min-height: 100dvh;
 height: auto;
 width: 100%;
-overflow-x: clip;
 display: flex;
 flex-direction: column;
 padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
@@ -98,15 +97,18 @@ z-index: 108;
 body.power-saver-active #updateBannerContainer {
 display: none !important;
 }
-/* Prevent auto-dark contrast shifts and stuck hover transitions on touch devices */
+/* Prevent Android GPU layer/tile corruption & stuck hover transitions on touch devices */
 @media (hover: none) {
 button, [role="button"], [role="switch"] {
-transition-property: transform, opacity !important;
+transition: none !important;
+}
+button:active, [role="button"]:active, [role="switch"]:active {
+transform: none !important;
 }
 }
 .badge-stable {
 forced-color-adjust: none;
-transition-property: transform, opacity !important;
+transition: none !important;
 }
 /* Solid muted style for disabled skill buttons (avoids opacity GPU layer glitch on Android Chrome) */
 .skill-btn-disabled {
@@ -492,8 +494,8 @@ border-color: rgba(52, 211, 153, 0.72);
 </head>
 <body>
 <div class="status-bar-safe-bg" aria-hidden="true"></div>
-<div id="toastContainer" class="fixed left-1/2 -translate-x-1/2 z-[110] pointer-events-none flex flex-col items-center max-w-[92vw] px-2"></div>
-<div id="updateBannerContainer" class="fixed left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center max-w-[92vw] px-2"></div>
+<div id="toastContainer" class="hidden fixed left-1/2 -translate-x-1/2 z-[110] pointer-events-none flex-col items-center max-w-[92vw] px-2"></div>
+<div id="updateBannerContainer" class="hidden fixed left-1/2 -translate-x-1/2 pointer-events-none flex-col items-center max-w-[92vw] px-2"></div>
 <div class="app-shell px-2.5">
 <div class="w-full max-w-md mx-auto space-y-2.5">
 <header class="flex items-center justify-between gap-2 py-1 px-0.5">
@@ -584,7 +586,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </section>
 <section id="panel-single" class="glass-card p-2.5 space-y-2 border border-emerald-500/25">
 <div class="flex items-center gap-1.5">
-<input type="text" id="playerNameInput" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم اللاعب..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSinglePlayer();}" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+<input type="text" id="playerNameInput" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب اسم اللاعب..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSinglePlayer();}" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
 <button type="button" onclick="addSinglePlayer()" class="badge-stable px-3.5 py-2 rounded-lg font-extrabold text-xs btn-active transition active:scale-[0.97] shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="12" y1="5" x2="12" y2="19"/>
@@ -3094,6 +3096,7 @@ return String(str ?? '')
 .replace(/'/g, '&#39;');
 }
 let activeToastTimer = null;
+let activeToastCleanupTimer = null;
 function showToast(message, icon = 'ℹ️', duration = 1800) {
 const container = document.getElementById('toastContainer');
 if (!container) return;
@@ -3101,7 +3104,13 @@ if (activeToastTimer) {
 clearTimeout(activeToastTimer);
 activeToastTimer = null;
 }
+if (activeToastCleanupTimer) {
+clearTimeout(activeToastCleanupTimer);
+activeToastCleanupTimer = null;
+}
 container.innerHTML = '';
+container.classList.remove('hidden');
+container.classList.add('flex');
 const isError = icon === '🚫' || icon === 'block';
 const isWarn = icon === '⚠️' || icon === 'warn';
 const isSuccess = ['✅', '⭐', '📸', '🎬', '📋', '⇄', '🔄', '🏆', 'success', 'star', 'image', 'video', 'copy', 'swap', 'refresh', 'trophy'].includes(icon);
@@ -3121,8 +3130,15 @@ toast.classList.remove('opacity-0', '-translate-y-1.5');
 });
 activeToastTimer = setTimeout(() => {
 toast.classList.add('opacity-0', '-translate-y-1.5');
-setTimeout(() => toast.remove(), 160);
 activeToastTimer = null;
+activeToastCleanupTimer = setTimeout(() => {
+toast.remove();
+if (!container.childElementCount) {
+container.classList.add('hidden');
+container.classList.remove('flex');
+}
+activeToastCleanupTimer = null;
+}, 160);
 }, duration);
 }
 function setTeamCount(count, silent = false) {
@@ -3222,18 +3238,21 @@ function applyRoleBtnStyle(btnId, checkId, active, color, idleBg) {
 const btn = document.getElementById(btnId);
 const check = document.getElementById(checkId);
 if (!btn || !check) return;
+const stateKey = `${active ? '1' : '0'}|${color}|${idleBg}`;
+if (btn.dataset.roleStyleKey === stateKey) return;
+btn.dataset.roleStyleKey = stateKey;
 if (active) {
 if (color === 'sky') {
-btn.className = 'badge-stable py-1.5 px-2 rounded-lg border border-[#1f628c] bg-[#0e2c42] flex items-center justify-between text-xs font-extrabold text-[#bae6fd] active:scale-[0.97]';
+btn.className = 'badge-stable py-1.5 px-2 rounded-lg border border-[#1f628c] bg-[#0e2c42] flex items-center justify-between text-xs font-extrabold text-[#bae6fd]';
 check.className = 'w-3.5 h-3.5 rounded-full border border-sky-300 bg-sky-400 text-slate-950 font-black flex items-center justify-center';
 } else {
-btn.className = 'badge-stable py-1.5 px-2 rounded-lg border border-[#855c1c] bg-[#362812] flex items-center justify-between text-xs font-extrabold text-[#fde68a] active:scale-[0.97]';
+btn.className = 'badge-stable py-1.5 px-2 rounded-lg border border-[#855c1c] bg-[#362812] flex items-center justify-between text-xs font-extrabold text-[#fde68a]';
 check.className = 'w-3.5 h-3.5 rounded-full border border-amber-300 bg-amber-400 text-slate-950 font-black flex items-center justify-center';
 }
 check.innerHTML = MINI_CHECK_ICON_SVG;
 } else {
 const solidIdleBg = idleBg === 'bg-slate-950' ? 'bg-[#020617]' : 'bg-[#0f172a]';
-btn.className = `badge-stable py-1.5 px-2 rounded-lg border border-slate-700 ${solidIdleBg} flex items-center justify-between text-xs font-extrabold text-slate-300 active:scale-[0.97]`;
+btn.className = `badge-stable py-1.5 px-2 rounded-lg border border-slate-700 ${solidIdleBg} flex items-center justify-between text-xs font-extrabold text-slate-300`;
 check.className = 'w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center';
 check.innerHTML = '';
 }
@@ -3245,16 +3264,24 @@ const btn3 = document.getElementById(btn3Id);
 if (!btn1 || !btn2 || !btn3) return;
 const lvl = normalizeSkillLevel(level);
 const solidIdleBg = idleBg === 'bg-slate-950' ? 'bg-[#020617]' : 'bg-[#0f172a]';
-const idle = `badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 ${solidIdleBg} text-slate-400 flex items-center justify-center gap-1 active:scale-[0.97]`;
-btn1.className = lvl === 1
-? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64748b] bg-[#1e293b] text-[#f1f5f9] flex items-center justify-center gap-1 active:scale-[0.97]'
+const idle = `badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-slate-700 ${solidIdleBg} text-slate-400 flex items-center justify-center gap-1`;
+const next1 = lvl === 1
+? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64748b] bg-[#1e293b] text-[#f1f5f9] flex items-center justify-center gap-1'
 : idle;
-btn2.className = lvl === 2
-? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1 active:scale-[0.97]'
+const next2 = lvl === 2
+? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#1c6b57] bg-[#0d352d] text-[#a7f3d0] flex items-center justify-center gap-1'
 : idle;
-btn3.className = lvl === 3
-? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64419c] bg-[#281b40] text-[#e9d5ff] flex items-center justify-center gap-1 active:scale-[0.97]'
+const next3 = lvl === 3
+? 'badge-stable py-1.5 rounded-lg text-xs font-extrabold border border-[#64419c] bg-[#281b40] text-[#e9d5ff] flex items-center justify-center gap-1'
 : idle;
+const wasDisabled = btn1.disabled;
+const applyIfChanged = (el, cls) => {
+const full = wasDisabled ? `${cls} skill-btn-disabled` : cls;
+if (el.className !== full) el.className = full;
+};
+applyIfChanged(btn1, next1);
+applyIfChanged(btn2, next2);
+applyIfChanged(btn3, next3);
 }
 function setSkillRowDisabled(firstBtnId, isDisabled) {
 const row = document.getElementById(firstBtnId)?.parentElement;
@@ -10607,6 +10634,8 @@ function showUpdateAvailableToast(onDismiss, onActivate) {
 const container = document.getElementById('updateBannerContainer');
 if (!container) return;
 container.innerHTML = '';
+container.classList.remove('hidden');
+container.classList.add('flex');
 const wrap = document.createElement('div');
 wrap.className = 'pointer-events-auto inline-flex items-center gap-1.5 max-w-full px-2 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/70 text-emerald-100 text-[11px] font-extrabold shadow-xl whitespace-nowrap';
 const btn = document.createElement('button');
@@ -10642,6 +10671,8 @@ dismissBtn.className = 'w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-200 
 dismissBtn.innerHTML = CLOSE_ICON_SVG;
 dismissBtn.onclick = () => {
 container.innerHTML = '';
+container.classList.add('hidden');
+container.classList.remove('flex');
 if (typeof onDismiss === 'function') onDismiss();
 };
 wrap.appendChild(btn);
