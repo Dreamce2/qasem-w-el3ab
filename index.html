@@ -32,22 +32,15 @@ word-break: normal;
 overflow-wrap: break-word;
 }
 html {
-overflow-x: clip;
-overflow-y: auto;
 width: 100%;
-height: auto;
 min-height: 100%;
 background-color: #0b1120;
 color-scheme: only dark;
 forced-color-adjust: none;
 overscroll-behavior-y: none;
--webkit-overflow-scrolling: touch;
 }
 body {
-overflow-x: clip;
-overflow-y: visible;
 width: 100%;
-height: auto;
 min-height: 100%;
 background-color: #0b1120;
 color: #f8fafc;
@@ -86,6 +79,7 @@ min-height: 100vh;
 min-height: 100dvh;
 height: auto;
 width: 100%;
+overflow-x: clip;
 display: flex;
 flex-direction: column;
 padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
@@ -113,6 +107,13 @@ transition-property: transform, opacity !important;
 .badge-stable {
 forced-color-adjust: none;
 transition-property: transform, opacity !important;
+}
+/* Solid muted style for disabled skill buttons (avoids opacity GPU layer glitch on Android Chrome) */
+.skill-btn-disabled {
+background-color: #0b1220 !important;
+border-color: #1e293b !important;
+color: #475569 !important;
+pointer-events: none !important;
 }
 /* Smooth isolated vertical scrolling inside modals & dropdowns */
 .scroll-isolated {
@@ -3258,8 +3259,11 @@ btn3.className = lvl === 3
 function setSkillRowDisabled(firstBtnId, isDisabled) {
 const row = document.getElementById(firstBtnId)?.parentElement;
 if (!row) return;
-row.classList.toggle('opacity-35', isDisabled);
-row.classList.toggle('pointer-events-none', isDisabled);
+const disabled = Boolean(isDisabled);
+row.querySelectorAll('button').forEach(btn => {
+btn.disabled = disabled;
+btn.classList.toggle('skill-btn-disabled', disabled);
+});
 }
 function toggleRoleInput(role) {
 if (role === 'isCap') {
@@ -3298,6 +3302,9 @@ if (isManual) {
 singlePrevSkillBeforeCap = null;
 }
 applySkillBtnsStyle('skill-btn-1', 'skill-btn-2', 'skill-btn-3', selectedSkill, 'bg-slate-900');
+if (singleRoleState.isGk) {
+setSkillRowDisabled('skill-btn-1', true);
+}
 }
 function addSinglePlayer() {
 if (isDrawingBusy(true)) return;
@@ -4363,7 +4370,7 @@ const ARABIC_CONNECTING_LETTERS = new Set([
 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'ي', 'ئ'
 ]);
 const ARABIC_KASHIDA_PRIORITY = new Set([
-'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ك', 'ب', 'ت', 'ث', 'ن', 'ي', 'ف', 'ق'
+'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ك', 'ب', 'ت', 'ث', 'ن', 'ي', 'ف', 'ق', 'ع'
 ]);
 const ARABIC_ALEF_FORMS = new Set(['ا', 'أ', 'إ', 'آ']);
 const PURE_ARABIC_WORD_RE = /^[\u0621-\u063F\u0641-\u064A]+$/;
@@ -4379,13 +4386,7 @@ kashidaMeasureCtx = null;
 }
 return kashidaMeasureCtx;
 }
-function applyArabicKashidaCount(name, count) {
-const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
-const repeatCount = Math.max(0, Math.min(9, parseInt(count, 10) || 0));
-if (!repeatCount || !clean || clean.includes(' ')) {
-return clean;
-}
-if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
+function getArabicKashidaPoints(clean) {
 const len = clean.length;
 const pts = [];
 for (let i = 0; i < len - 1; i++) {
@@ -4398,23 +4399,53 @@ let score = isBeforeAlef ? -10 : 30;
 if (!isBeforeAlef && ARABIC_KASHIDA_PRIORITY.has(ch)) score += 12;
 if (!isBeforeAlef && i === len - 2) score += 10;
 else if (i > 0 && i < len - 2) score += 8;
-pts.push({ idx: i, score });
+pts.push({ idx: i, score, isBeforeAlef });
 }
-if (!pts.length) return clean;
 pts.sort((a, b) => (b.score - a.score) || (b.idx - a.idx));
-const targetIdx = pts[0].idx;
-return clean.slice(0, targetIdx + 1) + '\u0640'.repeat(repeatCount) + clean.slice(targetIdx + 1);
+const nonAlef = pts.filter(p => !p.isBeforeAlef);
+return nonAlef.length ? nonAlef : pts;
 }
-function getMaxKashidaForWordLen(len) {
-if (len <= 4) return 8;
-if (len === 5) return 5;
-if (len === 6) return 3;
-return 0;
+function applyArabicKashidaCount(name, count) {
+const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
+const repeatCount = Math.max(0, Math.min(4, parseInt(count, 10) || 0));
+if (!repeatCount || !clean || clean.includes(' ') || clean.length < 2 || clean.length > 5) {
+return clean;
+}
+if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
+const usable = getArabicKashidaPoints(clean);
+if (!usable.length) return clean;
+const inserts = new Map();
+if (usable.length >= 2 && repeatCount >= 2) {
+inserts.set(usable[0].idx, Math.ceil(repeatCount / 2));
+inserts.set(usable[1].idx, Math.floor(repeatCount / 2));
+} else {
+inserts.set(usable[0].idx, repeatCount);
+}
+let out = '';
+for (let i = 0; i < clean.length; i++) {
+out += clean[i];
+const k = inserts.get(i);
+if (k) out += '\u0640'.repeat(k);
+}
+return out;
+}
+function getMaxKashidaForWord(clean, baseW, fontPx) {
+const len = clean.length;
+if (len < 2 || len > 5) return 0;
+const usable = getArabicKashidaPoints(clean);
+if (!usable.length) return 0;
+if (usable.length >= 2) {
+return len <= 4 ? 4 : 2;
+}
+if (len <= 4 && baseW > 0 && baseW < fontPx * 2.35) {
+return 4;
+}
+return len <= 4 ? 3 : 2;
 }
 const kashidaTargetsCache = new Map();
 function computeListKashidaTargets(nameList, fontPx = 12, fontWeight = '700') {
-const defaultTarget = fontPx * 4.4;
-const defaultMax = fontPx * 4.8;
+const defaultTarget = fontPx * 3.7;
+const defaultMax = fontPx * 4.0;
 const ctx = getKashidaMeasureCtx();
 if (!ctx || !Array.isArray(nameList) || !nameList.length) {
 return { targetW: defaultTarget, maxW: defaultMax };
@@ -4433,8 +4464,8 @@ const widths = cleaned
 .sort((a, b) => a - b);
 if (!widths.length) return { targetW: defaultTarget, maxW: defaultMax };
 const p50 = widths[Math.floor((widths.length - 1) * 0.5)];
-const targetW = Math.max(fontPx * 3.9, Math.min(fontPx * 4.85, p50 * 0.88));
-const maxW = targetW + fontPx * 0.35;
+const targetW = Math.max(fontPx * 3.55, Math.min(fontPx * 3.85, p50 * 0.78));
+const maxW = targetW + fontPx * 0.28;
 const result = { targetW, maxW };
 if (kashidaTargetsCache.size >= 24) {
 const firstKey = kashidaTargetsCache.keys().next().value;
@@ -4445,19 +4476,19 @@ return result;
 }
 function fitArabicNameToWidth(name, targetW, maxW, fontPx = 12, fontWeight = '700', availCapW = Infinity) {
 const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
-if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 6 || !PURE_ARABIC_WORD_RE.test(clean)) {
+if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 5 || !PURE_ARABIC_WORD_RE.test(clean)) {
 return clean;
 }
 const ctx = getKashidaMeasureCtx();
-const maxK = getMaxKashidaForWordLen(clean.length);
 if (!ctx) {
-const fallbackK = clean.length <= 3 ? 4 : (clean.length === 4 ? 3 : (clean.length === 5 ? 2 : 1));
-return applyArabicKashidaCount(clean, Math.min(maxK, fallbackK));
+const fallbackK = clean.length <= 3 ? 3 : (clean.length === 4 ? 2 : 1);
+return applyArabicKashidaCount(clean, fallbackK);
 }
 ctx.font = `${fontWeight} ${fontPx}px Cairo, system-ui, sans-serif`;
 const baseW = ctx.measureText(clean).width;
+const maxK = getMaxKashidaForWord(clean, baseW, fontPx);
 const hardCap = Number.isFinite(availCapW) ? Math.min(maxW, availCapW - 2) : maxW;
-if (baseW >= targetW || baseW >= hardCap) return clean;
+if (!maxK || baseW >= targetW || baseW >= hardCap) return clean;
 let bestText = clean;
 let bestW = baseW;
 for (let k = 1; k <= maxK; k++) {
@@ -6094,16 +6125,16 @@ el.style.textOverflow = 'clip';
 return;
 }
 const rawClean = raw.replace(/\u0640+/g, '').trim();
-if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 6 && PURE_ARABIC_WORD_RE.test(rawClean)) {
-const minFloorRatio = isCompactGrid ? 0.50 : 0.34;
-const maxTargetRatio = isCompactGrid ? 0.62 : 0.48;
-const maxCapRatio = isCompactGrid ? 0.68 : 0.54;
-const targetW = Math.min(m.availW * maxTargetRatio, Math.max(p50 * 0.88, m.availW * minFloorRatio));
-const maxKashidaW = Math.min(m.availW * maxCapRatio, Math.max(p50 * 0.96, m.availW * (minFloorRatio + 0.06)));
-const maxK = getMaxKashidaForWordLen(rawClean.length);
+if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 5 && PURE_ARABIC_WORD_RE.test(rawClean)) {
+const minFloorRatio = isCompactGrid ? 0.42 : 0.30;
+const maxTargetRatio = isCompactGrid ? 0.49 : 0.40;
+const maxCapRatio = isCompactGrid ? 0.54 : 0.46;
+const targetW = Math.min(m.availW * maxTargetRatio, Math.max(p50 * 0.78, m.availW * minFloorRatio));
+const maxKashidaW = Math.min(m.availW * maxCapRatio, Math.max(p50 * 0.86, m.availW * (minFloorRatio + 0.05)));
+const maxK = getMaxKashidaForWord(rawClean, m.textW, sharedSize);
 let bestText = rawClean;
 let bestW = m.textW;
-if (bestW < targetW) {
+if (maxK > 0 && bestW < targetW) {
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(rawClean, k);
 if (cand === bestText) break;
@@ -6377,14 +6408,14 @@ const fittedWidths = rawNames
 .map(n => ctx.measureText(n).width)
 .filter(w => w > 0 && w <= maxNameW)
 .sort((a, b) => a - b);
-const minFloorRatio = isThreeCol ? 0.50 : 0.34;
-const maxTargetRatio = isThreeCol ? 0.62 : 0.48;
-const maxCapRatio = isThreeCol ? 0.68 : 0.54;
+const minFloorRatio = isThreeCol ? 0.42 : 0.30;
+const maxTargetRatio = isThreeCol ? 0.49 : 0.40;
+const maxCapRatio = isThreeCol ? 0.54 : 0.46;
 const p50 = fittedWidths.length
 ? fittedWidths[Math.floor((fittedWidths.length - 1) * 0.5)]
-: maxNameW * (isThreeCol ? 0.54 : 0.36);
-const targetBalancedW = Math.min(maxNameW * maxTargetRatio, Math.max(p50 * 0.88, maxNameW * minFloorRatio));
-const maxKashidaW = Math.min(maxNameW * maxCapRatio, Math.max(p50 * 0.96, maxNameW * (minFloorRatio + 0.06)));
+: maxNameW * (isThreeCol ? 0.46 : 0.34);
+const targetBalancedW = Math.min(maxNameW * maxTargetRatio, Math.max(p50 * 0.78, maxNameW * minFloorRatio));
+const maxKashidaW = Math.min(maxNameW * maxCapRatio, Math.max(p50 * 0.86, maxNameW * (minFloorRatio + 0.05)));
 const cache = new Map();
 rawNames.forEach(raw => {
 const rawClean = raw.replace(/\u0640+/g, '').trim();
@@ -6392,8 +6423,8 @@ ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
 const rawW = ctx.measureText(rawClean).width;
 if (rawW <= maxNameW) {
 let finalText = rawClean;
-if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 6 && PURE_ARABIC_WORD_RE.test(rawClean) && rawW < targetBalancedW) {
-const maxK = getMaxKashidaForWordLen(rawClean.length);
+if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 5 && PURE_ARABIC_WORD_RE.test(rawClean) && rawW < targetBalancedW) {
+const maxK = getMaxKashidaForWord(rawClean, rawW, sharedSize);
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(rawClean, k);
 if (cand === finalText) break;
@@ -8800,10 +8831,10 @@ const peerNames = matchTeamInputs
 .filter(Boolean);
 if (peerNames.length >= 2) {
 const rawT = computeListKashidaTargets(peerNames, 12, '800');
-const targetW = Math.max(12 * 3.4, Math.min(12 * 4.35, rawT.targetW));
-return { targetW, maxW: targetW + 12 * 0.3 };
+const targetW = Math.max(12 * 3.35, Math.min(12 * 3.8, rawT.targetW));
+return { targetW, maxW: targetW + 12 * 0.25 };
 }
-return { targetW: 12 * 3.85, maxW: 12 * 4.2 };
+return { targetW: 12 * 3.6, maxW: 12 * 3.9 };
 }
 function applyTeamNameKashida(name) {
 const t = getMatchCaptainKashidaTargets();
