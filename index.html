@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta id="themeColorMeta" name="theme-color" content="#0b1120">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b1120">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -69,7 +71,7 @@ position: fixed;
 top: 0;
 left: 0;
 right: 0;
-height: max(2.45rem, env(safe-area-inset-top, 0px));
+height: env(safe-area-inset-top, 0px);
 background-color: #0b1120;
 z-index: 95;
 pointer-events: none;
@@ -81,14 +83,14 @@ height: auto;
 width: 100%;
 display: flex;
 flex-direction: column;
-padding-top: max(3.75rem, calc(env(safe-area-inset-top, 0px) + 3.25rem));
+padding-top: max(0.85rem, calc(env(safe-area-inset-top, 0px) + 0.65rem));
 padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
 }
 #toastContainer {
-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 1.05rem));
+top: max(0.85rem, calc(env(safe-area-inset-top, 0px) + 0.65rem));
 }
 body.power-saver-active #toastContainer {
-top: max(4.35rem, calc(env(safe-area-inset-top, 0px) + 3.85rem));
+top: max(3.5rem, calc(env(safe-area-inset-top, 0px) + 3rem));
 }
 #updateBannerContainer {
 bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
@@ -4446,7 +4448,7 @@ return nonAlef.length ? nonAlef : pts;
 }
 function applyArabicKashidaCount(name, count) {
 const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
-const repeatCount = Math.max(0, Math.min(4, parseInt(count, 10) || 0));
+const repeatCount = Math.max(0, Math.min(5, parseInt(count, 10) || 0));
 if (!repeatCount || !clean || clean.includes(' ') || clean.length < 2 || clean.length > 5) {
 return clean;
 }
@@ -4474,21 +4476,18 @@ if (len < 2 || len > 5) return 0;
 const usable = getArabicKashidaPoints(clean);
 if (!usable.length) return 0;
 if (usable.length >= 2) {
-return len <= 4 ? 2 : 1;
+return len <= 4 ? 4 : 2;
 }
-if (usable[0].isBeforeAlef) {
-return len <= 3 ? 2 : 1;
+if (len <= 4 && baseW > 0 && baseW < fontPx * 2.45) {
+return 5;
 }
-if (len <= 4 && baseW > 0 && baseW < fontPx * 2.55) {
-return 2;
-}
-return 1;
+return len <= 4 ? 4 : 2;
 }
 function getUnifiedKashidaBounds(fontPx, medianWidth = 0, availW = Infinity) {
-const fallbackTarget = fontPx * 3.15;
-const fromMedian = medianWidth > 0 ? medianWidth * 0.72 : fallbackTarget;
-const targetW = Math.max(fontPx * 2.95, Math.min(fontPx * 3.35, fromMedian));
-const maxW = Math.min(targetW + fontPx * 0.35, Number.isFinite(availW) ? (availW - 4) : Infinity);
+const fallbackTarget = fontPx * 3.60;
+const fromMedian = medianWidth > 0 ? medianWidth * 0.80 : fallbackTarget;
+const targetW = Math.max(fontPx * 3.40, Math.min(fontPx * 3.85, fromMedian));
+const maxW = Math.min(targetW + fontPx * 0.34, Number.isFinite(availW) ? (availW - 4) : Infinity);
 return { targetW, maxW };
 }
 const kashidaTargetsCache = new Map();
@@ -5618,6 +5617,7 @@ if (!modal) return;
 modal.classList.remove('hidden');
 modal.classList.add('flex');
 pushNavLayer('approvedDrawModal');
+syncSystemStatusBarColor(true);
 renderApprovedDrawModalContent();
 }
 function closeApprovedDrawModal() {
@@ -5637,6 +5637,7 @@ renderAllResults(false, -2);
 }
 }
 popNavLayer('approvedDrawModal');
+syncSystemStatusBarColor(true);
 }
 function toggleApprovedModalSwap() {
 if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
@@ -8503,26 +8504,44 @@ playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/8
 }
 function setDocumentThemeColor(hexColor, forceRefresh = false) {
 try {
-let meta = document.getElementById('themeColorMeta') || document.querySelector('meta[name="theme-color"]');
-if (!meta) {
-meta = document.createElement('meta');
+let metas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+if (!metas.length) {
+const meta = document.createElement('meta');
 meta.id = 'themeColorMeta';
 meta.name = 'theme-color';
 document.head.appendChild(meta);
+metas = [meta];
 }
+const applyColor = (c) => {
+metas.forEach(m => m.setAttribute('content', c));
+const safeStrip = document.querySelector('.status-bar-safe-bg');
+if (safeStrip && !powerSaverActive) safeStrip.style.backgroundColor = c;
+};
 if (forceRefresh) {
-const nudgeHex = hexColor.toLowerCase() === '#000000' ? '#010101' : '#0b1121';
-meta.setAttribute('content', nudgeHex);
+const low = hexColor.toLowerCase();
+const nudgeHex = low === '#000000' ? '#010101' : (low === '#050914' ? '#050915' : '#0b1121');
+applyColor(nudgeHex);
 requestAnimationFrame(() => {
-meta.setAttribute('content', hexColor);
+applyColor(hexColor);
 });
 } else {
-meta.setAttribute('content', hexColor);
+applyColor(hexColor);
 }
 } catch (err) {}
 }
+function isDarkBackdropModalOpen() {
+const m1 = document.getElementById('approvedDrawModal');
+const m2 = document.getElementById('matchTimerModal');
+return Boolean(
+(m1 && !m1.classList.contains('hidden')) ||
+(m2 && !m2.classList.contains('hidden'))
+);
+}
 function syncSystemStatusBarColor(forceRefresh = true) {
-setDocumentThemeColor(powerSaverActive ? '#000000' : '#0b1120', forceRefresh);
+const targetColor = powerSaverActive
+? '#000000'
+: (isDarkBackdropModalOpen() ? '#050914' : '#0b1120');
+setDocumentThemeColor(targetColor, forceRefresh);
 }
 function enterPowerSaverMode() {
 if (powerSaverActive) return;
@@ -8548,7 +8567,7 @@ stopPowerSaverRealClock();
 closePowerSaverNextPicker();
 powerSaverActive = false;
 document.body.classList.remove('power-saver-active');
-setDocumentThemeColor('#0b1120', true);
+syncSystemStatusBarColor(true);
 const overlay = document.getElementById('matchPowerSaverOverlay');
 overlay?.classList.add('hidden');
 overlay?.classList.remove('flex');
@@ -10090,6 +10109,7 @@ const modal = document.getElementById('matchTimerModal');
 modal?.classList.remove('hidden');
 modal?.classList.add('flex');
 pushNavLayer('matchTimerModal');
+syncSystemStatusBarColor(true);
 requestAnimationFrame(resizeVisibleMatchNameFields);
 }
 function closeMatchTimerModal() {
@@ -10100,6 +10120,7 @@ const modal = document.getElementById('matchTimerModal');
 modal?.classList.add('hidden');
 modal?.classList.remove('flex');
 popNavLayer('matchTimerModal');
+syncSystemStatusBarColor(true);
 }
 function runTeamOrderToss() {
 if (isTossingTeams) return;
@@ -10795,6 +10816,14 @@ console.warn('Service Worker registration skipped:', err);
 }
 function initApp() {
 syncSystemStatusBarColor(true);
+try {
+const darkMq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+if (darkMq) {
+const onSchemeChange = () => syncSystemStatusBarColor(true);
+if (typeof darkMq.addEventListener === 'function') darkMq.addEventListener('change', onSchemeChange);
+else if (typeof darkMq.addListener === 'function') darkMq.addListener(onSchemeChange);
+}
+} catch (err) {}
 loadSavedSquadFromStorage();
 loadMatchRulesFromStorage();
 loadPowerSaverPref();
