@@ -32,22 +32,27 @@ box-sizing: border-box;
 word-break: normal;
 overflow-wrap: break-word;
 }
+:root {
+--app-top-guard: max(2.85rem, calc(env(safe-area-inset-top, 0px) + 2.7rem));
+}
 html {
 width: 100%;
-min-height: 100%;
+height: 100%;
+overflow: hidden;
 background-color: #0b1120;
 color-scheme: only dark;
 forced-color-adjust: none;
-overscroll-behavior-y: none;
+overscroll-behavior: none;
 }
 body {
 width: 100%;
-min-height: 100%;
+height: 100%;
+overflow: hidden;
 background-color: #0b1120;
 color: #f8fafc;
 margin: 0;
 padding: 0;
-overscroll-behavior-y: none;
+overscroll-behavior: none;
 touch-action: pan-y;
 -webkit-user-select: none;
 user-select: none;
@@ -80,15 +85,35 @@ body:not(.power-saver-active) .status-bar-safe-bg {
 background-color: #cbd5e1;
 }
 }
+.app-top-fade {
+position: fixed;
+top: var(--app-top-guard);
+left: 0;
+right: 0;
+height: 8px;
+background: linear-gradient(to bottom, #0b1120 0%, rgba(11, 17, 32, 0) 100%);
+pointer-events: none;
+z-index: 40;
+}
+body.power-saver-active .app-top-fade {
+display: none !important;
+}
 .app-shell {
-min-height: 100vh;
-min-height: 100dvh;
-height: auto;
+position: fixed;
+top: var(--app-top-guard);
+left: 0;
+right: 0;
+bottom: 0;
 width: 100%;
 display: flex;
 flex-direction: column;
-padding-top: max(3.15rem, calc(env(safe-area-inset-top, 0px) + 3rem));
-padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.15rem));
+overflow-y: auto;
+overflow-x: hidden;
+overscroll-behavior-y: contain;
+-webkit-overflow-scrolling: touch;
+touch-action: pan-y;
+scroll-padding-top: 0.35rem;
+padding-top: 0.3rem;
 }
 .app-shell::before,
 .app-shell::after {
@@ -103,17 +128,19 @@ max-height: 1.5rem;
 }
 .app-shell::after {
 flex: 0.92 1 0px;
+min-height: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.15rem));
 }
 .main-stack {
 display: flex;
 flex-direction: column;
 gap: 0.625rem;
+flex-shrink: 0;
 }
 .section-bar-head {
 min-height: 38px;
 }
 #toastContainer {
-top: max(0.6rem, calc(env(safe-area-inset-top, 0px) + 0.45rem));
+top: max(0.55rem, calc(env(safe-area-inset-top, 0px) + 0.45rem));
 }
 body.power-saver-active #toastContainer {
 top: max(3.5rem, calc(env(safe-area-inset-top, 0px) + 3rem));
@@ -212,7 +239,8 @@ touch-action: pan-y;
 }
 /* Lock main document scroll cleanly while any modal is open */
 html.modal-open-lock,
-body.modal-open-lock {
+body.modal-open-lock,
+body.modal-open-lock .app-shell {
 overflow: hidden !important;
 overscroll-behavior: none !important;
 }
@@ -574,6 +602,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <body>
 <div class="status-bar-safe-bg" aria-hidden="true"></div>
 <div id="toastContainer" class="hidden fixed left-1/2 -translate-x-1/2 z-[110] pointer-events-none flex-col items-center max-w-[92vw] px-2"></div>
+<div class="app-top-fade" aria-hidden="true"></div>
 <div class="app-shell px-2.5">
 <div class="main-stack w-full max-w-md mx-auto">
 <div id="updateBannerContainer" class="hidden"></div>
