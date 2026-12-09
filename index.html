@@ -4901,6 +4901,7 @@ const totalOutfieldPower = players.reduce((s, p) => s + (p.isGk ? 0 : OUTFIELD_S
 const minTeamSize = Math.floor(totalPlayers / teamCount);
 const maxTeamSize = Math.ceil(totalPlayers / teamCount);
 const remainder = totalPlayers % teamCount;
+const maxLargeTeams = remainder === 0 ? teamCount : remainder;
 const largerTeamsCount = remainder;
 const smallerTeamsCount = remainder > 0 ? (teamCount - remainder) : 0;
 const usePerPlayerRateMode = remainder > 0 && (
@@ -4909,6 +4910,9 @@ minTeamSize >= 5 || (minTeamSize >= 4 && largerTeamsCount < smallerTeamsCount)
 const useShortHandedMode = remainder > 0 && !usePerPlayerRateMode;
 const minGkPerTeam = Math.floor(totalGks / teamCount);
 const maxGkPerTeam = Math.ceil(totalGks / teamCount);
+const gkRemainder = totalGks % teamCount;
+const maxHighGkTeams = (totalGks === 0 || gkRemainder === 0) ? teamCount : gkRemainder;
+const REPEAT_PENALTY = 550000;
 const minOutGamedPerTeam = Math.floor(totalOutGamed / teamCount);
 const maxOutGamedPerTeam = Math.ceil(totalOutGamed / teamCount);
 const minOutLa3eebPerTeam = Math.floor(totalOutLa3eeb / teamCount);
@@ -4943,11 +4947,16 @@ avoidMap.get(av.p2).add(av.p1);
 }
 const baseUnits = [];
 const visited = new Set();
+const playerToUnitIdx = new Map();
 for (const p of players) {
 if (visited.has(p.id)) continue;
 const groupIds = getLinkedGroupIds(p.id);
 const groupPlayers = players.filter(x => groupIds.has(x.id));
-groupPlayers.forEach(x => visited.add(x.id));
+const uIdx = baseUnits.length;
+groupPlayers.forEach(x => {
+visited.add(x.id);
+playerToUnitIdx.set(x.id, uIdx);
+});
 const externalAvoids = new Set();
 for (const m of groupPlayers) {
 const blocked = avoidMap.get(m.id);
@@ -4958,9 +4967,11 @@ if (!groupIds.has(bId)) externalAvoids.add(bId);
 }
 }
 baseUnits.push({
+uIdx,
 members: groupPlayers,
 ids: groupIds,
 externalAvoids,
+unitAdj: new Set(),
 capCount: groupPlayers.filter(x => x.isCap).length,
 gkCount: groupPlayers.filter(x => x.isGk).length,
 outGamedCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 3).length,
@@ -4972,11 +4983,27 @@ size: groupPlayers.length,
 avoidDegree: externalAvoids.size
 });
 }
+for (const av of avoids) {
+const u1 = playerToUnitIdx.get(av.p1);
+const u2 = playerToUnitIdx.get(av.p2);
+if (u1 !== undefined && u2 !== undefined && u1 !== u2) {
+baseUnits[u1].unitAdj.add(u2);
+baseUnits[u2].unitAdj.add(u1);
+}
+}
+const capUnitList = baseUnits.filter(u => u.capCount > 0);
+for (let i = 0; i < capUnitList.length; i++) {
+for (let j = i + 1; j < capUnitList.length; j++) {
+capUnitList[i].unitAdj.add(capUnitList[j].uIdx);
+capUnitList[j].unitAdj.add(capUnitList[i].uIdx);
+}
+}
 function evaluateDivision(unitTeams) {
 let fairnessScore = 0;
 let capViolations = 0;
 let gkViolations = 0;
 let avoidViolations = 0;
+let sizeViolations = 0;
 let minSize = Infinity, maxSize = -Infinity;
 let minGk = Infinity, maxGk = -Infinity;
 let minOutGamed = Infinity, maxOutGamed = -Infinity;
@@ -5026,9 +5053,13 @@ gkViolations += deficit;
 fairnessScore += 20000000 * deficit;
 }
 if (size > maxTeamSize) {
-fairnessScore += 10000000 * (size - maxTeamSize);
+const excess = size - maxTeamSize;
+sizeViolations += excess;
+fairnessScore += 10000000 * excess;
 } else if (size < minTeamSize) {
-fairnessScore += 10000000 * (minTeamSize - size);
+const deficit = minTeamSize - size;
+sizeViolations += deficit;
+fairnessScore += 10000000 * deficit;
 }
 if (outGamedCount > maxOutGamedPerTeam) {
 fairnessScore += 750000 * (outGamedCount - maxOutGamedPerTeam);
@@ -5123,29 +5154,176 @@ if (seen) noveltyPenalty += seen * 45;
 }
 }
 const sig = teamSigs.sort().join('|');
-if (usedSignatures && usedSignatures.has(sig)) {
+const isRepeated = Boolean(usedSignatures && usedSignatures.has(sig));
+if (isRepeated) {
 noveltyPenalty += 120000;
 }
+const hardViolations = capViolations + gkViolations + avoidViolations + sizeViolations + Math.max(0, sizeSpread - 1);
+const effectiveScore = fairnessScore + (isRepeated ? REPEAT_PENALTY : 0);
 return {
 fairnessScore,
+effectiveScore,
 noveltyPenalty,
 sig,
+isRepeated,
+hardViolations,
 capViolations,
 gkViolations,
 avoidViolations,
 sizeSpread
 };
 }
-function polishSolution(unitTeams, currentEval, deadlineMs) {
-let bestE = currentEval;
-const maxPasses = 34 + Math.min(20, strictnessBoost * 6);
-const isBetter = (cand, curr) => {
-if (cand.fairnessScore + 1e-6 < curr.fairnessScore) return true;
-if (Math.abs(cand.fairnessScore - curr.fairnessScore) <= 1e-6 && cand.noveltyPenalty + 1e-6 < curr.noveltyPenalty) {
+function compareEval(a, b) {
+if (a.hardViolations !== b.hardViolations) return a.hardViolations - b.hardViolations;
+if (Math.abs(a.effectiveScore - b.effectiveScore) > 1e-6) return a.effectiveScore - b.effectiveScore;
+return a.noveltyPenalty - b.noveltyPenalty;
+}
+function isBetterEval(cand, curr) {
+if (cand.hardViolations !== curr.hardViolations) {
+return cand.hardViolations < curr.hardViolations;
+}
+if (cand.effectiveScore + 1e-6 < curr.effectiveScore) return true;
+if (Math.abs(cand.effectiveScore - curr.effectiveScore) <= 1e-6 && cand.noveltyPenalty + 1e-6 < curr.noveltyPenalty) {
 return true;
 }
 return false;
-};
+}
+function findFeasibleUnitAssignment(deadlineMs) {
+const constrained = baseUnits.filter(u =>
+u.capCount > 0 || u.gkCount > 0 || u.unitAdj.size > 0 || u.size > 1
+);
+const freeUnits = baseUnits.filter(u =>
+u.capCount === 0 && u.gkCount === 0 && u.unitAdj.size === 0 && u.size === 1
+);
+const orderedConstrained = shuffle(constrained).sort((a, b) =>
+(b.capCount - a.capCount) ||
+(b.gkCount - a.gkCount) ||
+(b.unitAdj.size - a.unitAdj.size) ||
+(b.size - a.size)
+);
+const colors = new Int8Array(baseUnits.length).fill(-1);
+const tSizes = new Int16Array(teamCount);
+const tGks = new Int16Array(teamCount);
+const capTeamOrder = shuffle(Array.from({ length: teamCount }, (_, i) => i));
+let fixedCaps = 0;
+let largeUsed = 0;
+let highGkUsed = 0;
+const dynNodes = [];
+for (const u of orderedConstrained) {
+if (u.capCount > 0) {
+if (fixedCaps >= teamCount) return null;
+const c = capTeamOrder[fixedCaps];
+colors[u.uIdx] = c;
+tSizes[c] += u.size;
+tGks[c] += u.gkCount;
+if (tSizes[c] > maxTeamSize) return null;
+if (remainder > 0 && tSizes[c] > minTeamSize) {
+largeUsed++;
+if (largeUsed > maxLargeTeams) return null;
+}
+if (totalGks > 0 && u.gkCount > 0) {
+if (tGks[c] > maxGkPerTeam) return null;
+if (gkRemainder > 0 && tGks[c] >= maxGkPerTeam) {
+highGkUsed++;
+if (highGkUsed > maxHighGkTeams) return null;
+}
+}
+fixedCaps++;
+} else {
+dynNodes.push(u);
+}
+}
+let steps = 0;
+const MAX_BT_STEPS = 12000;
+const teamIndicesBase = Array.from({ length: teamCount }, (_, i) => i);
+function bt(pos, curLarge, curHighGk) {
+if (pos >= dynNodes.length) return true;
+if (++steps > MAX_BT_STEPS) return false;
+if ((steps & 255) === 0 && performance.now() > deadlineMs) return false;
+const u = dynNodes[pos];
+const candTeams = shuffle(teamIndicesBase);
+let triedEmpty = false;
+for (let idx = 0; idx < candTeams.length; idx++) {
+const c = candTeams[idx];
+if (tSizes[c] === 0 && tGks[c] === 0) {
+if (triedEmpty) continue;
+triedEmpty = true;
+}
+const prevS = tSizes[c];
+const nextS = prevS + u.size;
+if (nextS > maxTeamSize) continue;
+let nextLarge = curLarge;
+if (remainder > 0 && prevS <= minTeamSize && nextS > minTeamSize) {
+nextLarge++;
+if (nextLarge > maxLargeTeams) continue;
+}
+const prevG = tGks[c];
+const nextG = prevG + u.gkCount;
+let nextHighGk = curHighGk;
+if (totalGks > 0 && u.gkCount > 0) {
+if (nextG > maxGkPerTeam) continue;
+if (gkRemainder > 0 && prevG < maxGkPerTeam && nextG >= maxGkPerTeam) {
+nextHighGk++;
+if (nextHighGk > maxHighGkTeams) continue;
+}
+}
+let conflict = false;
+for (const nb of u.unitAdj) {
+if (colors[nb] === c) {
+conflict = true;
+break;
+}
+}
+if (conflict) continue;
+colors[u.uIdx] = c;
+tSizes[c] = nextS;
+tGks[c] = nextG;
+if (bt(pos + 1, nextLarge, nextHighGk)) return true;
+tSizes[c] = prevS;
+tGks[c] = prevG;
+colors[u.uIdx] = -1;
+}
+return false;
+}
+if (!bt(0, largeUsed, highGkUsed)) return null;
+const unitTeams = Array.from({ length: teamCount }, () => []);
+const tPower = new Float64Array(teamCount);
+for (const u of orderedConstrained) {
+const c = colors[u.uIdx];
+unitTeams[c].push(u);
+tPower[c] += u.powerSum;
+}
+const orderedFree = shuffle(freeUnits).sort((a, b) => b.powerSum - a.powerSum);
+let curLarge = 0;
+if (remainder > 0) {
+for (let c = 0; c < teamCount; c++) {
+if (tSizes[c] > minTeamSize) curLarge++;
+}
+}
+for (const u of orderedFree) {
+let bestC = -1;
+let bestCost = Infinity;
+for (let c = 0; c < teamCount; c++) {
+if (tSizes[c] + 1 > maxTeamSize) continue;
+if (remainder > 0 && tSizes[c] === minTeamSize && curLarge >= maxLargeTeams) continue;
+const cost = tSizes[c] * 3000 + tPower[c] * 2500 + Math.random() * 1500;
+if (cost < bestCost) {
+bestCost = cost;
+bestC = c;
+}
+}
+if (bestC === -1) return null;
+if (remainder > 0 && tSizes[bestC] === minTeamSize) curLarge++;
+unitTeams[bestC].push(u);
+tSizes[bestC] += 1;
+tPower[bestC] += u.powerSum;
+}
+return unitTeams;
+}
+function polishSolution(unitTeams, currentEval, deadlineMs) {
+let bestE = currentEval;
+const maxPasses = 34 + Math.min(20, strictnessBoost * 6);
+const isBetter = isBetterEval;
 for (let pass = 0; pass < maxPasses; pass++) {
 if (performance.now() > deadlineMs) break;
 let improved = false;
@@ -5401,32 +5579,57 @@ if (!seenCandidateSigs.has(evalRes.sig)) {
 if (topCandidates.length < maxPoolSize) {
 seenCandidateSigs.add(evalRes.sig);
 topCandidates.push({ unitTeams, evalRes });
-topCandidates.sort((a, b) => (a.evalRes.fairnessScore - b.evalRes.fairnessScore) || (a.evalRes.noveltyPenalty - b.evalRes.noveltyPenalty));
+topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
 } else {
 const worst = topCandidates[topCandidates.length - 1];
-const beatsWorst = evalRes.fairnessScore < worst.evalRes.fairnessScore
-|| (Math.abs(evalRes.fairnessScore - worst.evalRes.fairnessScore) <= 1e-6 && evalRes.noveltyPenalty < worst.evalRes.noveltyPenalty);
-if (beatsWorst) {
+if (isBetterEval(evalRes, worst.evalRes)) {
 seenCandidateSigs.delete(worst.evalRes.sig);
 seenCandidateSigs.add(evalRes.sig);
 topCandidates[topCandidates.length - 1] = { unitTeams, evalRes };
-topCandidates.sort((a, b) => (a.evalRes.fairnessScore - b.evalRes.fairnessScore) || (a.evalRes.noveltyPenalty - b.evalRes.noveltyPenalty));
+topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
 }
 }
+}
+}
+const hasZeroViolationCand = topCandidates.some(c => c.evalRes.hardViolations === 0);
+const needsFreshFeasibleSeed = Boolean(
+usedSignatures && usedSignatures.size > 0 && !topCandidates.some(c => c.evalRes.hardViolations === 0 && !c.evalRes.isRepeated)
+);
+if (!hasZeroViolationCand || needsFreshFeasibleSeed) {
+const seedDeadline = performance.now() + 28;
+const seedAttempts = hasZeroViolationCand ? 6 : 10;
+for (let sTry = 0; sTry < seedAttempts; sTry++) {
+if (performance.now() > seedDeadline) break;
+const seedTeams = findFeasibleUnitAssignment(seedDeadline);
+if (!seedTeams) continue;
+const seedEval = evaluateDivision(seedTeams);
+if (!seenCandidateSigs.has(seedEval.sig)) {
+if (topCandidates.length < maxPoolSize) {
+seenCandidateSigs.add(seedEval.sig);
+topCandidates.push({ unitTeams: seedTeams, evalRes: seedEval });
+topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
+} else {
+const worst = topCandidates[topCandidates.length - 1];
+if (isBetterEval(seedEval, worst.evalRes)) {
+seenCandidateSigs.delete(worst.evalRes.sig);
+seenCandidateSigs.add(seedEval.sig);
+topCandidates[topCandidates.length - 1] = { unitTeams: seedTeams, evalRes: seedEval };
+topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
+}
+}
+}
+if (seedEval.hardViolations === 0 && !seedEval.isRepeated && sTry >= 3) break;
 }
 }
 let bestUnitTeams = null;
-let bestEval = { fairnessScore: Infinity, noveltyPenalty: Infinity, capViolations: 0, gkViolations: 0, avoidViolations: 0, sizeSpread: 0 };
-const polishDeadline = performance.now() + 60;
+let bestEval = { fairnessScore: Infinity, effectiveScore: Infinity, noveltyPenalty: Infinity, isRepeated: true, hardViolations: Infinity, capViolations: 0, gkViolations: 0, avoidViolations: 0, sizeSpread: 0 };
+const polishDeadline = performance.now() + 65;
 for (const cand of topCandidates) {
 const polishedEval = polishSolution(cand.unitTeams, cand.evalRes, polishDeadline);
-const betterFairness = polishedEval.fairnessScore + 1e-6 < bestEval.fairnessScore;
-const sameFairness = Math.abs(polishedEval.fairnessScore - bestEval.fairnessScore) <= 1e-6;
-const betterNovelty = sameFairness && (
-polishedEval.noveltyPenalty + 1e-6 < bestEval.noveltyPenalty
-|| (Math.abs(polishedEval.noveltyPenalty - bestEval.noveltyPenalty) <= 1e-6 && Math.random() < 0.5)
-);
-if (betterFairness || betterNovelty) {
+const isTied = polishedEval.hardViolations === bestEval.hardViolations
+&& Math.abs(polishedEval.effectiveScore - bestEval.effectiveScore) <= 1e-6
+&& Math.abs(polishedEval.noveltyPenalty - bestEval.noveltyPenalty) <= 1e-6;
+if (isBetterEval(polishedEval, bestEval) || (isTied && Math.random() < 0.5)) {
 bestEval = polishedEval;
 bestUnitTeams = cand.unitTeams;
 }
@@ -6099,13 +6302,27 @@ return;
 const firstPlayer = draw[t1][p1];
 draw[t1][p1] = clickedPlayer;
 draw[teamIdx][playerIdx] = firstPlayer;
+const promoteCaptainToTop = (team) => {
+const capIdx = team.findIndex(p => p && p.isCap);
+if (capIdx > 0) {
+const [cap] = team.splice(capIdx, 1);
+team.unshift(cap);
+}
+};
+promoteCaptainToTop(draw[t1]);
+promoteCaptainToTop(draw[teamIdx]);
+const newIdx1 = draw[t1].indexOf(clickedPlayer);
+const newIdx2 = draw[teamIdx].indexOf(firstPlayer);
 lastSwappedKeys = new Set([
-`${drawIdx}-${t1}-${p1}`,
-`${drawIdx}-${teamIdx}-${playerIdx}`
+`${drawIdx}-${t1}-${newIdx1 !== -1 ? newIdx1 : p1}`,
+`${drawIdx}-${teamIdx}-${newIdx2 !== -1 ? newIdx2 : playerIdx}`
 ]);
 swapSelection = null;
 updateSwapHintBar();
 saveGeneratedDrawsState();
+if (firstPlayer.isCap || clickedPlayer.isCap) {
+renderMatchTeamsInputs();
+}
 renderAllResults(false, -2);
 if (isApprovedDrawModalOpen()) renderApprovedDrawModalContent();
 if (firstPlayer.isGk || clickedPlayer.isGk) {
