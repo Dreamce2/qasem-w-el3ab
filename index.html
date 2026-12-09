@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta id="themeColorMeta" name="theme-color" content="#0b1120">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b1120">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120">
+<script>(function(){try{if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){var m=document.getElementById('themeColorMeta');if(m)m.setAttribute('content','#cbd5e1');}}catch(e){}})();</script>
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -75,6 +74,11 @@ height: env(safe-area-inset-top, 0px);
 background-color: #0b1120;
 z-index: 95;
 pointer-events: none;
+}
+@media (prefers-color-scheme: light) {
+body:not(.power-saver-active) .status-bar-safe-bg {
+background-color: #cbd5e1;
+}
 }
 .app-shell {
 min-height: 100vh;
@@ -4448,7 +4452,7 @@ return nonAlef.length ? nonAlef : pts;
 }
 function applyArabicKashidaCount(name, count) {
 const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
-const repeatCount = Math.max(0, Math.min(5, parseInt(count, 10) || 0));
+const repeatCount = Math.max(0, Math.min(10, parseInt(count, 10) || 0));
 if (!repeatCount || !clean || clean.includes(' ') || clean.length < 2 || clean.length > 5) {
 return clean;
 }
@@ -4456,11 +4460,15 @@ if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
 const usable = getArabicKashidaPoints(clean);
 if (!usable.length) return clean;
 const inserts = new Map();
-if (usable.length >= 2 && repeatCount >= 2) {
-inserts.set(usable[0].idx, Math.ceil(repeatCount / 2));
-inserts.set(usable[1].idx, Math.floor(repeatCount / 2));
-} else {
-inserts.set(usable[0].idx, repeatCount);
+const slotCount = usable.length >= 3 && repeatCount >= 4
+? 3
+: (usable.length >= 2 && repeatCount >= 2 ? 2 : 1);
+const baseEach = Math.floor(repeatCount / slotCount);
+let rem = repeatCount % slotCount;
+for (let s = 0; s < slotCount; s++) {
+const take = baseEach + (rem > 0 ? 1 : 0);
+if (rem > 0) rem--;
+if (take > 0) inserts.set(usable[s].idx, take);
 }
 let out = '';
 for (let i = 0; i < clean.length; i++) {
@@ -4475,19 +4483,19 @@ const len = clean.length;
 if (len < 2 || len > 5) return 0;
 const usable = getArabicKashidaPoints(clean);
 if (!usable.length) return 0;
-if (usable.length >= 2) {
-return len <= 4 ? 4 : 2;
+if (len <= 4) {
+if (usable.length === 1 && baseW > 0 && baseW < fontPx * 2.55) {
+return 10;
 }
-if (len <= 4 && baseW > 0 && baseW < fontPx * 2.45) {
-return 5;
+return 8;
 }
-return len <= 4 ? 4 : 2;
+return 6;
 }
 function getUnifiedKashidaBounds(fontPx, medianWidth = 0, availW = Infinity) {
-const fallbackTarget = fontPx * 3.60;
-const fromMedian = medianWidth > 0 ? medianWidth * 0.80 : fallbackTarget;
-const targetW = Math.max(fontPx * 3.40, Math.min(fontPx * 3.85, fromMedian));
-const maxW = Math.min(targetW + fontPx * 0.34, Number.isFinite(availW) ? (availW - 4) : Infinity);
+const fallbackTarget = fontPx * 3.95;
+const fromMedian = medianWidth > 0 ? medianWidth * 0.96 : fallbackTarget;
+const targetW = Math.max(fontPx * 3.85, Math.min(fontPx * 4.55, fromMedian));
+const maxW = Math.min(targetW + fontPx * 0.30, Number.isFinite(availW) ? (availW - 4) : Infinity);
 return { targetW, maxW };
 }
 const kashidaTargetsCache = new Map();
@@ -8502,28 +8510,43 @@ playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/8
 }
 }
 }
+let statusBarSyncSeq = 0;
+function isSystemLightMode() {
+try {
+return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+} catch (err) {
+return false;
+}
+}
 function setDocumentThemeColor(hexColor, forceRefresh = false) {
 try {
-let metas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
-if (!metas.length) {
-const meta = document.createElement('meta');
+let meta = document.getElementById('themeColorMeta') || document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement('meta');
 meta.id = 'themeColorMeta';
 meta.name = 'theme-color';
 document.head.appendChild(meta);
-metas = [meta];
 }
 const applyColor = (c) => {
-metas.forEach(m => m.setAttribute('content', c));
+meta.setAttribute('content', c);
 const safeStrip = document.querySelector('.status-bar-safe-bg');
 if (safeStrip && !powerSaverActive) safeStrip.style.backgroundColor = c;
 };
+const seq = ++statusBarSyncSeq;
 if (forceRefresh) {
 const low = hexColor.toLowerCase();
-const nudgeHex = low === '#000000' ? '#010101' : (low === '#050914' ? '#050915' : '#0b1121');
+const nudgeHex = low === '#000000'
+? '#010101'
+: (low === '#cbd5e1' ? '#cbd5e0' : (low === '#050914' ? '#050915' : '#0b1121'));
 applyColor(nudgeHex);
 requestAnimationFrame(() => {
+if (seq !== statusBarSyncSeq) return;
 applyColor(hexColor);
 });
+setTimeout(() => {
+if (seq !== statusBarSyncSeq) return;
+applyColor(hexColor);
+}, 240);
 } else {
 applyColor(hexColor);
 }
@@ -8540,7 +8563,7 @@ return Boolean(
 function syncSystemStatusBarColor(forceRefresh = true) {
 const targetColor = powerSaverActive
 ? '#000000'
-: (isDarkBackdropModalOpen() ? '#050914' : '#0b1120');
+: (isSystemLightMode() ? '#cbd5e1' : (isDarkBackdropModalOpen() ? '#050914' : '#0b1120'));
 setDocumentThemeColor(targetColor, forceRefresh);
 }
 function enterPowerSaverMode() {
@@ -10817,12 +10840,14 @@ console.warn('Service Worker registration skipped:', err);
 function initApp() {
 syncSystemStatusBarColor(true);
 try {
-const darkMq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-if (darkMq) {
+const lightMq = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+if (lightMq) {
 const onSchemeChange = () => syncSystemStatusBarColor(true);
-if (typeof darkMq.addEventListener === 'function') darkMq.addEventListener('change', onSchemeChange);
-else if (typeof darkMq.addListener === 'function') darkMq.addListener(onSchemeChange);
+if (typeof lightMq.addEventListener === 'function') lightMq.addEventListener('change', onSchemeChange);
+else if (typeof lightMq.addListener === 'function') lightMq.addListener(onSchemeChange);
 }
+window.addEventListener('pageshow', () => syncSystemStatusBarColor(true));
+window.addEventListener('focus', () => syncSystemStatusBarColor(false));
 } catch (err) {}
 loadSavedSquadFromStorage();
 loadMatchRulesFromStorage();
