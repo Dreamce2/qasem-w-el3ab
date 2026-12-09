@@ -33,7 +33,7 @@ word-break: normal;
 overflow-wrap: break-word;
 }
 :root {
---app-top-guard: max(2.85rem, calc(env(safe-area-inset-top, 0px) + 2.7rem));
+--app-top-guard: max(3.3rem, calc(env(safe-area-inset-top, 0px) + 3.15rem));
 }
 html {
 width: 100%;
@@ -124,7 +124,7 @@ pointer-events: none;
 }
 .app-shell::before {
 flex: 0.08 1 0px;
-max-height: 1.5rem;
+max-height: 1.1rem;
 }
 .app-shell::after {
 flex: 0.92 1 0px;
@@ -140,7 +140,7 @@ flex-shrink: 0;
 min-height: 38px;
 }
 #toastContainer {
-top: max(0.55rem, calc(env(safe-area-inset-top, 0px) + 0.45rem));
+top: max(1.05rem, calc(env(safe-area-inset-top, 0px) + 0.95rem));
 }
 body.power-saver-active #toastContainer {
 top: max(3.5rem, calc(env(safe-area-inset-top, 0px) + 3rem));
