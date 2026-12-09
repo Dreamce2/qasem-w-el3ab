@@ -87,11 +87,11 @@ height: auto;
 width: 100%;
 display: flex;
 flex-direction: column;
-padding-top: max(0.85rem, calc(env(safe-area-inset-top, 0px) + 0.65rem));
+padding-top: max(1.85rem, calc(env(safe-area-inset-top, 0px) + 1.65rem));
 padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
 }
 #toastContainer {
-top: max(0.85rem, calc(env(safe-area-inset-top, 0px) + 0.65rem));
+top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 1rem));
 }
 body.power-saver-active #toastContainer {
 top: max(3.5rem, calc(env(safe-area-inset-top, 0px) + 3rem));
@@ -4440,8 +4440,10 @@ const next = clean[i + 1];
 if (!ARABIC_CONNECTING_LETTERS.has(ch)) continue;
 if (ch === 'ل' && ARABIC_ALEF_FORMS.has(next)) continue;
 const isBeforeAlef = ARABIC_ALEF_FORMS.has(next);
+const isDefiniteAl = (i === 1 && ch === 'ل' && ARABIC_ALEF_FORMS.has(clean[0]));
 let score = isBeforeAlef ? -10 : 30;
-if (!isBeforeAlef && ARABIC_KASHIDA_PRIORITY.has(ch)) score += 12;
+if (isDefiniteAl) score -= 18;
+if (!isBeforeAlef && !isDefiniteAl && ARABIC_KASHIDA_PRIORITY.has(ch)) score += 12;
 if (!isBeforeAlef && i === len - 2) score += 10;
 else if (i > 0 && i < len - 2) score += 8;
 pts.push({ idx: i, score, isBeforeAlef });
@@ -4453,7 +4455,7 @@ return nonAlef.length ? nonAlef : pts;
 function applyArabicKashidaCount(name, count) {
 const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
 const repeatCount = Math.max(0, Math.min(10, parseInt(count, 10) || 0));
-if (!repeatCount || !clean || clean.includes(' ') || clean.length < 2 || clean.length > 5) {
+if (!repeatCount || !clean || clean.includes(' ') || clean.length < 2 || clean.length > 6) {
 return clean;
 }
 if (!PURE_ARABIC_WORD_RE.test(clean)) return clean;
@@ -4480,7 +4482,7 @@ return out;
 }
 function getMaxKashidaForWord(clean, baseW, fontPx) {
 const len = clean.length;
-if (len < 2 || len > 5) return 0;
+if (len < 2 || len > 6) return 0;
 const usable = getArabicKashidaPoints(clean);
 if (!usable.length) return 0;
 if (len <= 4) {
@@ -4489,7 +4491,8 @@ return 10;
 }
 return 8;
 }
-return 6;
+if (len === 5) return 6;
+return 4;
 }
 function getUnifiedKashidaBounds(fontPx, medianWidth = 0, availW = Infinity) {
 const fallbackTarget = fontPx * 3.95;
@@ -4529,7 +4532,7 @@ return result;
 }
 function fitArabicNameToWidth(name, targetW, maxW, fontPx = 12, fontWeight = '700', availCapW = Infinity) {
 const clean = String(name ?? '').replace(/\u0640+/g, '').trim();
-if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 5 || !PURE_ARABIC_WORD_RE.test(clean)) {
+if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 6 || !PURE_ARABIC_WORD_RE.test(clean)) {
 return clean;
 }
 const ctx = getKashidaMeasureCtx();
@@ -6180,7 +6183,7 @@ el.style.textOverflow = 'clip';
 return;
 }
 const rawClean = raw.replace(/\u0640+/g, '').trim();
-if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 5 && PURE_ARABIC_WORD_RE.test(rawClean)) {
+if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 6 && PURE_ARABIC_WORD_RE.test(rawClean)) {
 const { targetW, maxW: maxKashidaW } = getUnifiedKashidaBounds(sharedSize, p50, m.availW);
 const maxK = getMaxKashidaForWord(rawClean, m.textW, sharedSize);
 let bestText = rawClean;
@@ -6470,7 +6473,7 @@ ctx.font = `${weight} ${sharedSize}px Cairo, sans-serif`;
 const rawW = ctx.measureText(rawClean).width;
 if (rawW <= maxNameW) {
 let finalText = rawClean;
-if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 5 && PURE_ARABIC_WORD_RE.test(rawClean) && rawW < targetBalancedW) {
+if (!rawClean.includes(' ') && rawClean.length >= 2 && rawClean.length <= 6 && PURE_ARABIC_WORD_RE.test(rawClean) && rawW < targetBalancedW) {
 const maxK = getMaxKashidaForWord(rawClean, rawW, sharedSize);
 for (let k = 1; k <= maxK; k++) {
 const cand = applyArabicKashidaCount(rawClean, k);
