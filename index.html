@@ -9,8 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="قسم والعب">
-<title>قسم والعب</title>
+<meta name="apple-mobile-web-app-title" content="قسّم والعب">
+<title>قسّم والعب</title>
 <link rel="icon" type="image/png" href="./logo.png">
 <link rel="apple-touch-icon" href="./logo.png">
 <link rel="manifest" href="./manifest.json">
@@ -32,28 +32,22 @@ box-sizing: border-box;
 word-break: normal;
 overflow-wrap: break-word;
 }
-:root {
---app-header-h: 50px;
---app-header-total: calc(env(safe-area-inset-top, 0px) + var(--app-header-h));
-}
 html {
 width: 100%;
-height: 100%;
-overflow: hidden;
+min-height: 100%;
 background-color: #0b1120;
 color-scheme: only dark;
 forced-color-adjust: none;
-overscroll-behavior: none;
+overscroll-behavior-y: none;
 }
 body {
 width: 100%;
-height: 100%;
-overflow: hidden;
+min-height: 100%;
 background-color: #0b1120;
 color: #f8fafc;
 margin: 0;
 padding: 0;
-overscroll-behavior: none;
+overscroll-behavior-y: none;
 touch-action: pan-y;
 -webkit-user-select: none;
 user-select: none;
@@ -86,217 +80,25 @@ body:not(.power-saver-active) .status-bar-safe-bg {
 background-color: #cbd5e1;
 }
 }
-/* Fixed Slim Single-Row Broadcast Header (v66) */
-.app-fixed-header {
-position: fixed;
-top: 0;
-left: 0;
-right: 0;
-z-index: 40;
-padding-top: env(safe-area-inset-top, 0px);
-background-color: #0b1120;
-transition: box-shadow 0.2s ease;
-}
-.app-fixed-header.is-scrolled {
-box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.72);
-}
-.app-header-row {
-height: calc(var(--app-header-h) - 2px);
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 0.5rem;
-width: 100%;
-max-width: 28rem;
-margin-left: auto;
-margin-right: auto;
-padding-left: 0.75rem;
-padding-right: 0.75rem;
-}
-.header-timer-track {
-width: 100%;
-height: 2px;
-background-color: rgba(51, 65, 85, 0.42);
-overflow: hidden;
-}
-.header-timer-progress {
-height: 100%;
-width: 0%;
-background: linear-gradient(to left, #10b981, #38bdf8);
-transition: width 0.3s ease;
-}
-.header-timer-progress.is-urgent {
-background: linear-gradient(to left, #f43f5e, #fbbf24);
-}
-.header-timer-progress.is-ended {
-background: #f59e0b;
-}
 .app-shell {
-position: fixed;
-top: var(--app-header-total);
-left: 0;
-right: 0;
-bottom: 0;
+min-height: 100vh;
+min-height: 100dvh;
+height: auto;
 width: 100%;
 display: flex;
 flex-direction: column;
-overflow-y: auto;
-overflow-x: hidden;
-overscroll-behavior-y: contain;
--webkit-overflow-scrolling: touch;
-touch-action: pan-y;
-scroll-padding-top: 0.5rem;
-padding-top: 0.5rem;
+padding-top: max(1.85rem, calc(env(safe-area-inset-top, 0px) + 1.65rem));
+padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
 }
-.app-shell::after {
-content: '';
-display: block;
-width: 100%;
-flex: 1 0 auto;
-min-height: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.15rem));
-pointer-events: none;
-}
-.main-stack {
-display: flex;
-flex-direction: column;
-gap: 0.625rem;
-flex-shrink: 0;
-}
-.section-bar-head {
-min-height: 38px;
-}
-/* Sleek Extra-Slim Matte Full-Width Notification Bar (v66) */
 #toastContainer {
-position: fixed;
-top: var(--app-header-total);
-left: 0;
-right: 0;
-z-index: 110;
-overflow: hidden;
-pointer-events: none;
-}
-body.modal-open-lock:not(.power-saver-active) #toastContainer {
-top: env(safe-area-inset-top, 0px);
+top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 1rem));
 }
 body.power-saver-active #toastContainer {
-top: max(3.6rem, calc(env(safe-area-inset-top, 0px) + 3.1rem));
+top: max(3.5rem, calc(env(safe-area-inset-top, 0px) + 3rem));
 }
-.toast-matte-bar {
-position: relative;
-width: 100%;
-padding: 3.5px 12px 4.5px;
-border-bottom-width: 1px;
-border-bottom-style: solid;
-transform: translateY(-105%);
-opacity: 0.92;
-transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
-box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.48);
-will-change: transform;
-}
-.toast-matte-bar.is-open {
-transform: translateY(0);
-opacity: 1;
-}
-.toast-matte-bar.tone-success {
-background-color: #0b2421;
-border-bottom-color: rgba(16, 185, 129, 0.44);
-color: #a7f3d0;
-}
-.toast-matte-bar.tone-warn {
-background-color: #24190c;
-border-bottom-color: rgba(245, 158, 11, 0.48);
-color: #fde68a;
-}
-.toast-matte-bar.tone-error {
-background-color: #260d17;
-border-bottom-color: rgba(244, 63, 94, 0.48);
-color: #fecdd3;
-}
-.toast-matte-bar.tone-info {
-background-color: #101b30;
-border-bottom-color: rgba(56, 189, 248, 0.42);
-color: #e2e8f0;
-}
-body.power-saver-active .toast-matte-bar {
-background-color: #0a0a0a;
-box-shadow: none;
-}
-.toast-matte-inner {
-width: 100%;
-max-width: 28rem;
-margin-left: auto;
-margin-right: auto;
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-font-size: 11px;
-font-weight: 800;
-line-height: 1.3;
-min-width: 0;
-}
-.toast-matte-text {
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-padding-top: 1px;
-padding-bottom: 1px;
-}
-.toast-matte-life {
-position: absolute;
-left: 0;
-right: 0;
-bottom: 0;
-height: 1.5px;
-transform-origin: right center;
-transform: scaleX(1);
-}
-.tone-success .toast-matte-life { background-color: rgba(52, 211, 153, 0.85); }
-.tone-warn .toast-matte-life { background-color: rgba(251, 191, 36, 0.88); }
-.tone-error .toast-matte-life { background-color: rgba(251, 113, 133, 0.88); }
-.tone-info .toast-matte-life { background-color: rgba(56, 189, 248, 0.85); }
 #updateBannerContainer {
-width: 100%;
-justify-content: center;
-align-items: center;
-margin-bottom: -0.125rem;
-}
-.update-banner-pill {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-flex-wrap: nowrap;
-gap: 6px;
-max-width: 100%;
-padding: 4px 10px 4px 6px;
-border-radius: 9999px;
-background-color: rgba(2, 44, 34, 0.96);
-border: 1px solid rgba(52, 211, 153, 0.6);
-color: #d1fae5;
-font-size: 11px;
-font-weight: 800;
-line-height: 1.25;
-white-space: nowrap;
-box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
-}
-.update-banner-action {
-display: inline-flex;
-align-items: center;
-flex-wrap: nowrap;
-gap: 6px;
-white-space: nowrap;
-min-width: 0;
-}
-.update-banner-cta {
-padding: 2px 9px;
-border-radius: 9999px;
-background-color: #10b981;
-color: #020617;
-font-size: 10.5px;
-font-weight: 900;
-line-height: 1.25;
-white-space: nowrap;
-flex-shrink: 0;
+bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+z-index: 108;
 }
 body.power-saver-active #updateBannerContainer {
 display: none !important;
@@ -349,8 +151,7 @@ touch-action: pan-y;
 }
 /* Lock main document scroll cleanly while any modal is open */
 html.modal-open-lock,
-body.modal-open-lock,
-body.modal-open-lock .app-shell {
+body.modal-open-lock {
 overflow: hidden !important;
 overscroll-behavior: none !important;
 }
@@ -367,14 +168,13 @@ background-color: #000000 !important;
 body.power-saver-active .status-bar-safe-bg {
 background-color: #000000 !important;
 }
-body.power-saver-active #appFixedHeader,
 body.power-saver-active .app-shell,
 body.power-saver-active #matchTimerModal {
 visibility: hidden !important;
 content-visibility: hidden !important;
 pointer-events: none !important;
 }
-body.power-saver-active *:not(#matchPowerSaverOverlay):not(#matchPowerSaverOverlay *):not(#toastContainer):not(#toastContainer *) {
+body.power-saver-active *:not(#matchPowerSaverOverlay):not(#matchPowerSaverOverlay *) {
 animation-play-state: paused !important;
 transition: none !important;
 }
@@ -678,10 +478,6 @@ display: inline-block;
 white-space: nowrap;
 transform-origin: right center;
 }
-.team-row-3col {
-padding-left: 2.5px;
-padding-right: 3px;
-}
 .approved-quick-bar {
 display: flex;
 align-items: center;
@@ -716,10 +512,13 @@ border-color: rgba(52, 211, 153, 0.72);
 </head>
 <body>
 <div class="status-bar-safe-bg" aria-hidden="true"></div>
-<header id="appFixedHeader" class="app-fixed-header">
-<div class="app-header-row">
+<div id="toastContainer" class="hidden fixed left-1/2 -translate-x-1/2 z-[110] pointer-events-none flex-col items-center max-w-[92vw] px-2"></div>
+<div id="updateBannerContainer" class="hidden fixed left-1/2 -translate-x-1/2 pointer-events-none flex-col items-center max-w-[92vw] px-2"></div>
+<div class="app-shell px-2.5">
+<div class="w-full max-w-md mx-auto space-y-2.5">
+<header class="flex items-center justify-between gap-2 py-1 px-0.5">
 <div class="flex items-center gap-1.5 min-w-0">
-<div class="w-9 h-9 shrink-0 flex items-center justify-center select-none" aria-hidden="true">
+<div class="w-10 h-10 shrink-0 flex items-center justify-center select-none" aria-hidden="true">
 <svg viewBox="0 0 64 64" class="w-full h-full block" fill="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="goalPostGrad" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
@@ -751,10 +550,10 @@ border-color: rgba(52, 211, 153, 0.72);
 </g>
 </svg>
 </div>
-<h1 class="text-lg font-black tracking-tight text-white whitespace-nowrap">قسم والعب</h1>
+<h1 class="text-lg sm:text-xl font-black tracking-tight text-white whitespace-nowrap">قسّم والعب</h1>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="headerTimerBtn" onclick="openMatchTimerModal()" title="تايمر الماتش وعداد الأهداف" class="badge-stable h-8 min-w-[94px] px-3 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5">
+<button type="button" id="headerTimerBtn" onclick="openMatchTimerModal()" title="تايمر الماتش وعداد الأهداف" class="badge-stable min-w-[94px] px-3.5 py-1.5 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5">
 <span id="headerTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="10" y1="2" x2="14" y2="2"/>
@@ -763,7 +562,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span id="headerTimerLabel" class="tabular-nums text-[13px]">الماتش</span>
 </button>
-<button type="button" onclick="clearAllPlayers(false)" title="مسح وإعادة ضبط" class="badge-stable h-8 px-2.5 rounded-xl bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
+<button type="button" onclick="clearAllPlayers(false)" title="مسح وإعادة ضبط" class="badge-stable px-2.5 py-1.5 rounded-xl bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold transition active:scale-95 text-xs flex items-center gap-1.5">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polyline points="3 6 5 6 21 6"/>
 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -773,15 +572,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <span>تصفير</span>
 </button>
 </div>
-</div>
-<div class="header-timer-track" aria-hidden="true">
-<div id="headerTimerProgress" class="header-timer-progress" style="width: 0%"></div>
-</div>
 </header>
-<div id="toastContainer" class="hidden"></div>
-<div id="appShell" class="app-shell px-2.5">
-<div class="main-stack w-full max-w-md mx-auto">
-<div id="updateBannerContainer" class="hidden"></div>
 <section id="approvedDrawQuickBar" onclick="openApprovedDrawModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openApprovedDrawModal();}" class="hidden approved-quick-bar select-none active:scale-[0.99] transition">
 <div class="flex items-center gap-2 min-w-0 flex-1">
 <span class="approved-quick-icon shrink-0" aria-hidden="true">
@@ -792,7 +583,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <span class="badge-stable px-3 py-1 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-extrabold shrink-0 whitespace-nowrap">عرض</span>
 </section>
 <section class="grid grid-cols-2 gap-2">
-<button type="button" onclick="toggleSection('single')" id="btn-tab-single" class="section-bar-head rounded-[14px] shadow-sm py-2 px-2.5 flex items-center justify-center gap-1.5 border border-emerald-500/45 bg-emerald-950/75 text-emerald-200 font-extrabold text-xs transition active:scale-[0.97] select-none">
+<button type="button" onclick="toggleSection('single')" id="btn-tab-single" class="rounded-[14px] shadow-sm py-2.5 px-2.5 flex items-center justify-center gap-1.5 border border-emerald-500/45 bg-emerald-950/75 text-emerald-200 font-extrabold text-xs transition active:scale-[0.97] select-none">
 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
 <circle cx="9" cy="7" r="4"/>
@@ -801,7 +592,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span>إضافة لاعب</span>
 </button>
-<button type="button" onclick="toggleSection('bulk')" id="btn-tab-bulk" class="section-bar-head rounded-[14px] shadow-sm py-2 px-2.5 flex items-center justify-center gap-1.5 border border-slate-700/70 bg-[#131c31] text-slate-300 hover:bg-slate-800/90 font-extrabold text-xs transition active:scale-[0.97] select-none">
+<button type="button" onclick="toggleSection('bulk')" id="btn-tab-bulk" class="rounded-[14px] shadow-sm py-2.5 px-2.5 flex items-center justify-center gap-1.5 border border-slate-700/70 bg-[#131c31] text-slate-300 hover:bg-slate-800/90 font-extrabold text-xs transition active:scale-[0.97] select-none">
 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
 <circle cx="9" cy="7" r="4"/>
@@ -894,7 +685,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </section>
 <section class="glass-card overflow-hidden border border-emerald-500/30">
-<div id="playersListHeader" onclick="togglePlayersListVisibility()" class="badge-stable section-bar-head py-2 px-2.5 bg-[#0e2226] cursor-pointer flex items-center justify-between border-b border-emerald-500/25 select-none">
+<div id="playersListHeader" onclick="togglePlayersListVisibility()" class="badge-stable p-2.5 bg-[#0e2226] cursor-pointer flex items-center justify-between border-b border-emerald-500/25 select-none">
 <div class="flex items-center gap-1.5">
 <svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
@@ -944,8 +735,8 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 <div id="playersListBody" class="p-2.5 space-y-2">
-<div class="flex items-center gap-1.5 pb-1.5 border-b border-slate-800/80">
-<div class="grid grid-cols-[1.02fr_0.84fr_1.14fr] gap-1.5 flex-1 min-w-0">
+<div class="flex items-center gap-1 pb-1.5 border-b border-slate-800/80">
+<div class="grid grid-cols-[1.02fr_0.84fr_1.14fr] gap-1 flex-1 min-w-0">
 <button type="button" onclick="openSavedSquadModal()" class="badge-stable h-[34px] px-1.5 rounded-lg bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] sm:text-[10.5px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden active:scale-95">
 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -996,7 +787,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </section>
 <section id="rulesCard" class="glass-card relative z-30 border border-indigo-500/30" style="isolation: isolate;">
-<div id="rulesHeaderBar" onclick="toggleRulesVisibility()" class="badge-stable section-bar-head py-2 px-2.5 bg-[#161b36] cursor-pointer flex items-center justify-between rounded-[13px] select-none">
+<div id="rulesHeaderBar" onclick="toggleRulesVisibility()" class="badge-stable p-2.5 bg-[#161b36] cursor-pointer flex items-center justify-between rounded-[13px] select-none">
 <div class="flex items-center gap-1.5">
 <svg class="w-3.5 h-3.5 shrink-0 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="12" cy="12" r="3"/>
@@ -1056,7 +847,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </section>
 <section id="drawCard" class="glass-card relative z-10 overflow-hidden border border-sky-500/30">
-<div id="drawPanelHeader" onclick="toggleDrawPanel()" class="badge-stable section-bar-head py-2 px-2.5 bg-[#0e2136] cursor-pointer flex items-center justify-between border-b border-sky-500/25 select-none">
+<div id="drawPanelHeader" onclick="toggleDrawPanel()" class="badge-stable p-2.5 bg-[#0e2136] cursor-pointer flex items-center justify-between border-b border-sky-500/25 select-none">
 <div class="flex items-center gap-1.5">
 <svg class="w-3.5 h-3.5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="3" width="18" height="18" rx="2.5"/>
@@ -1133,7 +924,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </section>
-<section id="resultWrapper" class="hidden space-y-2.5">
+<section id="resultWrapper" class="hidden space-y-2.5 pt-2 pb-2">
 <div id="captureArea" class="pro-card-bg rounded-2xl overflow-hidden shadow-2xl">
 <div onclick="toggleResultsPanel()" id="resultsHeaderBar" class="relative p-3 flex items-center justify-between cursor-pointer hover:bg-emerald-950/35 transition active:scale-[0.99] border-b border-emerald-500/20 select-none">
 <div class="flex items-center gap-1.5">
@@ -1229,7 +1020,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 </section>
-<footer class="pt-2 pb-1 text-center select-none">
+<footer class="pt-4 pb-1 text-center select-none">
 <span class="signature-font text-xs text-slate-400/55">تطبيق من تصميم الموجي</span>
 </footer>
 </div>
@@ -3337,39 +3128,35 @@ activeToastCleanupTimer = null;
 }
 container.innerHTML = '';
 container.classList.remove('hidden');
+container.classList.add('flex');
 const isError = icon === '🚫' || icon === 'block';
 const isWarn = icon === '⚠️' || icon === 'warn';
 const isSuccess = ['✅', '⭐', '📸', '🎬', '📋', '⇄', '🔄', '🏆', 'success', 'star', 'image', 'video', 'copy', 'swap', 'refresh', 'trophy'].includes(icon);
 const toneClass = isError
-? 'tone-error'
+? 'border-rose-500/55 text-rose-100'
 : isWarn
-? 'tone-warn'
+? 'border-amber-400/50 text-amber-100'
 : isSuccess
-? 'tone-success'
-: 'tone-info';
+? 'border-emerald-400/50 text-emerald-50'
+: 'border-slate-600/80 text-slate-100';
 const toast = document.createElement('div');
-toast.className = `toast-matte-bar ${toneClass}`;
-toast.innerHTML = `<div class="toast-matte-inner"><span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3 h-3')}</span><span class="toast-matte-text">${escapeHtml(message)}</span></div><span class="toast-matte-life" aria-hidden="true"></span>`;
+toast.className = `pointer-events-none inline-flex items-center justify-center gap-1.5 max-w-full px-3 py-1 rounded-full bg-slate-900/95 border ${toneClass} text-[11px] font-extrabold shadow-xl whitespace-nowrap overflow-hidden transition-all duration-150 opacity-0 -translate-y-1.5`;
+toast.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(message)}</span>`;
 container.appendChild(toast);
-const lifeEl = toast.querySelector('.toast-matte-life');
 requestAnimationFrame(() => {
-void toast.offsetWidth;
-toast.classList.add('is-open');
-if (lifeEl) {
-lifeEl.style.transition = `transform ${Math.max(400, duration)}ms linear`;
-lifeEl.style.transform = 'scaleX(0)';
-}
+toast.classList.remove('opacity-0', '-translate-y-1.5');
 });
 activeToastTimer = setTimeout(() => {
-toast.classList.remove('is-open');
+toast.classList.add('opacity-0', '-translate-y-1.5');
 activeToastTimer = null;
 activeToastCleanupTimer = setTimeout(() => {
 toast.remove();
 if (!container.childElementCount) {
 container.classList.add('hidden');
+container.classList.remove('flex');
 }
 activeToastCleanupTimer = null;
-}, 210);
+}, 160);
 }, duration);
 }
 function setTeamCount(count, silent = false) {
@@ -3431,7 +3218,7 @@ const singlePanel = document.getElementById('panel-single');
 const bulkPanel = document.getElementById('panel-bulk');
 if (singlePanel) singlePanel.classList.toggle('hidden', activeTab !== 'single');
 if (bulkPanel) bulkPanel.classList.toggle('hidden', activeTab !== 'bulk');
-const baseTab = 'section-bar-head rounded-[14px] shadow-sm py-2 px-2.5 flex items-center justify-center gap-1.5 border font-extrabold text-xs transition active:scale-[0.97] select-none';
+const baseTab = 'rounded-[14px] shadow-sm py-2.5 px-2.5 flex items-center justify-center gap-1.5 border font-extrabold text-xs transition active:scale-[0.97] select-none';
 const idleTab = `${baseTab} border-slate-700/70 bg-[#131c31] text-slate-300 hover:bg-slate-800/90`;
 if (singleBtn) {
 singleBtn.className = activeTab === 'single'
@@ -4589,7 +4376,7 @@ captureArea.className = isResultsVisible
 if (headerBar) {
 headerBar.className = isResultsVisible
 ? 'relative p-3 flex items-center justify-between cursor-pointer border-b border-emerald-500/20 select-none'
-: 'badge-stable section-bar-head relative py-2 px-2.5 bg-[#0e2226] flex items-center justify-between cursor-pointer select-none';
+: 'badge-stable relative p-2.5 bg-[#0e2226] flex items-center justify-between cursor-pointer select-none';
 }
 if (headerIcon) {
 headerIcon.className = isResultsVisible
@@ -5024,7 +4811,6 @@ const totalOutfieldPower = players.reduce((s, p) => s + (p.isGk ? 0 : OUTFIELD_S
 const minTeamSize = Math.floor(totalPlayers / teamCount);
 const maxTeamSize = Math.ceil(totalPlayers / teamCount);
 const remainder = totalPlayers % teamCount;
-const maxLargeTeams = remainder === 0 ? teamCount : remainder;
 const largerTeamsCount = remainder;
 const smallerTeamsCount = remainder > 0 ? (teamCount - remainder) : 0;
 const usePerPlayerRateMode = remainder > 0 && (
@@ -5033,9 +4819,6 @@ minTeamSize >= 5 || (minTeamSize >= 4 && largerTeamsCount < smallerTeamsCount)
 const useShortHandedMode = remainder > 0 && !usePerPlayerRateMode;
 const minGkPerTeam = Math.floor(totalGks / teamCount);
 const maxGkPerTeam = Math.ceil(totalGks / teamCount);
-const gkRemainder = totalGks % teamCount;
-const maxHighGkTeams = (totalGks === 0 || gkRemainder === 0) ? teamCount : gkRemainder;
-const REPEAT_PENALTY = 550000;
 const minOutGamedPerTeam = Math.floor(totalOutGamed / teamCount);
 const maxOutGamedPerTeam = Math.ceil(totalOutGamed / teamCount);
 const minOutLa3eebPerTeam = Math.floor(totalOutLa3eeb / teamCount);
@@ -5070,16 +4853,11 @@ avoidMap.get(av.p2).add(av.p1);
 }
 const baseUnits = [];
 const visited = new Set();
-const playerToUnitIdx = new Map();
 for (const p of players) {
 if (visited.has(p.id)) continue;
 const groupIds = getLinkedGroupIds(p.id);
 const groupPlayers = players.filter(x => groupIds.has(x.id));
-const uIdx = baseUnits.length;
-groupPlayers.forEach(x => {
-visited.add(x.id);
-playerToUnitIdx.set(x.id, uIdx);
-});
+groupPlayers.forEach(x => visited.add(x.id));
 const externalAvoids = new Set();
 for (const m of groupPlayers) {
 const blocked = avoidMap.get(m.id);
@@ -5090,11 +4868,9 @@ if (!groupIds.has(bId)) externalAvoids.add(bId);
 }
 }
 baseUnits.push({
-uIdx,
 members: groupPlayers,
 ids: groupIds,
 externalAvoids,
-unitAdj: new Set(),
 capCount: groupPlayers.filter(x => x.isCap).length,
 gkCount: groupPlayers.filter(x => x.isGk).length,
 outGamedCount: groupPlayers.filter(x => !x.isGk && normalizeSkillLevel(x.skill) === 3).length,
@@ -5106,27 +4882,11 @@ size: groupPlayers.length,
 avoidDegree: externalAvoids.size
 });
 }
-for (const av of avoids) {
-const u1 = playerToUnitIdx.get(av.p1);
-const u2 = playerToUnitIdx.get(av.p2);
-if (u1 !== undefined && u2 !== undefined && u1 !== u2) {
-baseUnits[u1].unitAdj.add(u2);
-baseUnits[u2].unitAdj.add(u1);
-}
-}
-const capUnitList = baseUnits.filter(u => u.capCount > 0);
-for (let i = 0; i < capUnitList.length; i++) {
-for (let j = i + 1; j < capUnitList.length; j++) {
-capUnitList[i].unitAdj.add(capUnitList[j].uIdx);
-capUnitList[j].unitAdj.add(capUnitList[i].uIdx);
-}
-}
 function evaluateDivision(unitTeams) {
 let fairnessScore = 0;
 let capViolations = 0;
 let gkViolations = 0;
 let avoidViolations = 0;
-let sizeViolations = 0;
 let minSize = Infinity, maxSize = -Infinity;
 let minGk = Infinity, maxGk = -Infinity;
 let minOutGamed = Infinity, maxOutGamed = -Infinity;
@@ -5176,13 +4936,9 @@ gkViolations += deficit;
 fairnessScore += 20000000 * deficit;
 }
 if (size > maxTeamSize) {
-const excess = size - maxTeamSize;
-sizeViolations += excess;
-fairnessScore += 10000000 * excess;
+fairnessScore += 10000000 * (size - maxTeamSize);
 } else if (size < minTeamSize) {
-const deficit = minTeamSize - size;
-sizeViolations += deficit;
-fairnessScore += 10000000 * deficit;
+fairnessScore += 10000000 * (minTeamSize - size);
 }
 if (outGamedCount > maxOutGamedPerTeam) {
 fairnessScore += 750000 * (outGamedCount - maxOutGamedPerTeam);
@@ -5277,176 +5033,29 @@ if (seen) noveltyPenalty += seen * 45;
 }
 }
 const sig = teamSigs.sort().join('|');
-const isRepeated = Boolean(usedSignatures && usedSignatures.has(sig));
-if (isRepeated) {
+if (usedSignatures && usedSignatures.has(sig)) {
 noveltyPenalty += 120000;
 }
-const hardViolations = capViolations + gkViolations + avoidViolations + sizeViolations + Math.max(0, sizeSpread - 1);
-const effectiveScore = fairnessScore + (isRepeated ? REPEAT_PENALTY : 0);
 return {
 fairnessScore,
-effectiveScore,
 noveltyPenalty,
 sig,
-isRepeated,
-hardViolations,
 capViolations,
 gkViolations,
 avoidViolations,
 sizeSpread
 };
 }
-function compareEval(a, b) {
-if (a.hardViolations !== b.hardViolations) return a.hardViolations - b.hardViolations;
-if (Math.abs(a.effectiveScore - b.effectiveScore) > 1e-6) return a.effectiveScore - b.effectiveScore;
-return a.noveltyPenalty - b.noveltyPenalty;
-}
-function isBetterEval(cand, curr) {
-if (cand.hardViolations !== curr.hardViolations) {
-return cand.hardViolations < curr.hardViolations;
-}
-if (cand.effectiveScore + 1e-6 < curr.effectiveScore) return true;
-if (Math.abs(cand.effectiveScore - curr.effectiveScore) <= 1e-6 && cand.noveltyPenalty + 1e-6 < curr.noveltyPenalty) {
-return true;
-}
-return false;
-}
-function findFeasibleUnitAssignment(deadlineMs) {
-const constrained = baseUnits.filter(u =>
-u.capCount > 0 || u.gkCount > 0 || u.unitAdj.size > 0 || u.size > 1
-);
-const freeUnits = baseUnits.filter(u =>
-u.capCount === 0 && u.gkCount === 0 && u.unitAdj.size === 0 && u.size === 1
-);
-const orderedConstrained = shuffle(constrained).sort((a, b) =>
-(b.capCount - a.capCount) ||
-(b.gkCount - a.gkCount) ||
-(b.unitAdj.size - a.unitAdj.size) ||
-(b.size - a.size)
-);
-const colors = new Int8Array(baseUnits.length).fill(-1);
-const tSizes = new Int16Array(teamCount);
-const tGks = new Int16Array(teamCount);
-const capTeamOrder = shuffle(Array.from({ length: teamCount }, (_, i) => i));
-let fixedCaps = 0;
-let largeUsed = 0;
-let highGkUsed = 0;
-const dynNodes = [];
-for (const u of orderedConstrained) {
-if (u.capCount > 0) {
-if (fixedCaps >= teamCount) return null;
-const c = capTeamOrder[fixedCaps];
-colors[u.uIdx] = c;
-tSizes[c] += u.size;
-tGks[c] += u.gkCount;
-if (tSizes[c] > maxTeamSize) return null;
-if (remainder > 0 && tSizes[c] > minTeamSize) {
-largeUsed++;
-if (largeUsed > maxLargeTeams) return null;
-}
-if (totalGks > 0 && u.gkCount > 0) {
-if (tGks[c] > maxGkPerTeam) return null;
-if (gkRemainder > 0 && tGks[c] >= maxGkPerTeam) {
-highGkUsed++;
-if (highGkUsed > maxHighGkTeams) return null;
-}
-}
-fixedCaps++;
-} else {
-dynNodes.push(u);
-}
-}
-let steps = 0;
-const MAX_BT_STEPS = 12000;
-const teamIndicesBase = Array.from({ length: teamCount }, (_, i) => i);
-function bt(pos, curLarge, curHighGk) {
-if (pos >= dynNodes.length) return true;
-if (++steps > MAX_BT_STEPS) return false;
-if ((steps & 255) === 0 && performance.now() > deadlineMs) return false;
-const u = dynNodes[pos];
-const candTeams = shuffle(teamIndicesBase);
-let triedEmpty = false;
-for (let idx = 0; idx < candTeams.length; idx++) {
-const c = candTeams[idx];
-if (tSizes[c] === 0 && tGks[c] === 0) {
-if (triedEmpty) continue;
-triedEmpty = true;
-}
-const prevS = tSizes[c];
-const nextS = prevS + u.size;
-if (nextS > maxTeamSize) continue;
-let nextLarge = curLarge;
-if (remainder > 0 && prevS <= minTeamSize && nextS > minTeamSize) {
-nextLarge++;
-if (nextLarge > maxLargeTeams) continue;
-}
-const prevG = tGks[c];
-const nextG = prevG + u.gkCount;
-let nextHighGk = curHighGk;
-if (totalGks > 0 && u.gkCount > 0) {
-if (nextG > maxGkPerTeam) continue;
-if (gkRemainder > 0 && prevG < maxGkPerTeam && nextG >= maxGkPerTeam) {
-nextHighGk++;
-if (nextHighGk > maxHighGkTeams) continue;
-}
-}
-let conflict = false;
-for (const nb of u.unitAdj) {
-if (colors[nb] === c) {
-conflict = true;
-break;
-}
-}
-if (conflict) continue;
-colors[u.uIdx] = c;
-tSizes[c] = nextS;
-tGks[c] = nextG;
-if (bt(pos + 1, nextLarge, nextHighGk)) return true;
-tSizes[c] = prevS;
-tGks[c] = prevG;
-colors[u.uIdx] = -1;
-}
-return false;
-}
-if (!bt(0, largeUsed, highGkUsed)) return null;
-const unitTeams = Array.from({ length: teamCount }, () => []);
-const tPower = new Float64Array(teamCount);
-for (const u of orderedConstrained) {
-const c = colors[u.uIdx];
-unitTeams[c].push(u);
-tPower[c] += u.powerSum;
-}
-const orderedFree = shuffle(freeUnits).sort((a, b) => b.powerSum - a.powerSum);
-let curLarge = 0;
-if (remainder > 0) {
-for (let c = 0; c < teamCount; c++) {
-if (tSizes[c] > minTeamSize) curLarge++;
-}
-}
-for (const u of orderedFree) {
-let bestC = -1;
-let bestCost = Infinity;
-for (let c = 0; c < teamCount; c++) {
-if (tSizes[c] + 1 > maxTeamSize) continue;
-if (remainder > 0 && tSizes[c] === minTeamSize && curLarge >= maxLargeTeams) continue;
-const cost = tSizes[c] * 3000 + tPower[c] * 2500 + Math.random() * 1500;
-if (cost < bestCost) {
-bestCost = cost;
-bestC = c;
-}
-}
-if (bestC === -1) return null;
-if (remainder > 0 && tSizes[bestC] === minTeamSize) curLarge++;
-unitTeams[bestC].push(u);
-tSizes[bestC] += 1;
-tPower[bestC] += u.powerSum;
-}
-return unitTeams;
-}
 function polishSolution(unitTeams, currentEval, deadlineMs) {
 let bestE = currentEval;
 const maxPasses = 34 + Math.min(20, strictnessBoost * 6);
-const isBetter = isBetterEval;
+const isBetter = (cand, curr) => {
+if (cand.fairnessScore + 1e-6 < curr.fairnessScore) return true;
+if (Math.abs(cand.fairnessScore - curr.fairnessScore) <= 1e-6 && cand.noveltyPenalty + 1e-6 < curr.noveltyPenalty) {
+return true;
+}
+return false;
+};
 for (let pass = 0; pass < maxPasses; pass++) {
 if (performance.now() > deadlineMs) break;
 let improved = false;
@@ -5702,57 +5311,32 @@ if (!seenCandidateSigs.has(evalRes.sig)) {
 if (topCandidates.length < maxPoolSize) {
 seenCandidateSigs.add(evalRes.sig);
 topCandidates.push({ unitTeams, evalRes });
-topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
+topCandidates.sort((a, b) => (a.evalRes.fairnessScore - b.evalRes.fairnessScore) || (a.evalRes.noveltyPenalty - b.evalRes.noveltyPenalty));
 } else {
 const worst = topCandidates[topCandidates.length - 1];
-if (isBetterEval(evalRes, worst.evalRes)) {
+const beatsWorst = evalRes.fairnessScore < worst.evalRes.fairnessScore
+|| (Math.abs(evalRes.fairnessScore - worst.evalRes.fairnessScore) <= 1e-6 && evalRes.noveltyPenalty < worst.evalRes.noveltyPenalty);
+if (beatsWorst) {
 seenCandidateSigs.delete(worst.evalRes.sig);
 seenCandidateSigs.add(evalRes.sig);
 topCandidates[topCandidates.length - 1] = { unitTeams, evalRes };
-topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
+topCandidates.sort((a, b) => (a.evalRes.fairnessScore - b.evalRes.fairnessScore) || (a.evalRes.noveltyPenalty - b.evalRes.noveltyPenalty));
 }
 }
-}
-}
-const hasZeroViolationCand = topCandidates.some(c => c.evalRes.hardViolations === 0);
-const needsFreshFeasibleSeed = Boolean(
-usedSignatures && usedSignatures.size > 0 && !topCandidates.some(c => c.evalRes.hardViolations === 0 && !c.evalRes.isRepeated)
-);
-if (!hasZeroViolationCand || needsFreshFeasibleSeed) {
-const seedDeadline = performance.now() + 28;
-const seedAttempts = hasZeroViolationCand ? 6 : 10;
-for (let sTry = 0; sTry < seedAttempts; sTry++) {
-if (performance.now() > seedDeadline) break;
-const seedTeams = findFeasibleUnitAssignment(seedDeadline);
-if (!seedTeams) continue;
-const seedEval = evaluateDivision(seedTeams);
-if (!seenCandidateSigs.has(seedEval.sig)) {
-if (topCandidates.length < maxPoolSize) {
-seenCandidateSigs.add(seedEval.sig);
-topCandidates.push({ unitTeams: seedTeams, evalRes: seedEval });
-topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
-} else {
-const worst = topCandidates[topCandidates.length - 1];
-if (isBetterEval(seedEval, worst.evalRes)) {
-seenCandidateSigs.delete(worst.evalRes.sig);
-seenCandidateSigs.add(seedEval.sig);
-topCandidates[topCandidates.length - 1] = { unitTeams: seedTeams, evalRes: seedEval };
-topCandidates.sort((a, b) => compareEval(a.evalRes, b.evalRes));
-}
-}
-}
-if (seedEval.hardViolations === 0 && !seedEval.isRepeated && sTry >= 3) break;
 }
 }
 let bestUnitTeams = null;
-let bestEval = { fairnessScore: Infinity, effectiveScore: Infinity, noveltyPenalty: Infinity, isRepeated: true, hardViolations: Infinity, capViolations: 0, gkViolations: 0, avoidViolations: 0, sizeSpread: 0 };
-const polishDeadline = performance.now() + 65;
+let bestEval = { fairnessScore: Infinity, noveltyPenalty: Infinity, capViolations: 0, gkViolations: 0, avoidViolations: 0, sizeSpread: 0 };
+const polishDeadline = performance.now() + 60;
 for (const cand of topCandidates) {
 const polishedEval = polishSolution(cand.unitTeams, cand.evalRes, polishDeadline);
-const isTied = polishedEval.hardViolations === bestEval.hardViolations
-&& Math.abs(polishedEval.effectiveScore - bestEval.effectiveScore) <= 1e-6
-&& Math.abs(polishedEval.noveltyPenalty - bestEval.noveltyPenalty) <= 1e-6;
-if (isBetterEval(polishedEval, bestEval) || (isTied && Math.random() < 0.5)) {
+const betterFairness = polishedEval.fairnessScore + 1e-6 < bestEval.fairnessScore;
+const sameFairness = Math.abs(polishedEval.fairnessScore - bestEval.fairnessScore) <= 1e-6;
+const betterNovelty = sameFairness && (
+polishedEval.noveltyPenalty + 1e-6 < bestEval.noveltyPenalty
+|| (Math.abs(polishedEval.noveltyPenalty - bestEval.noveltyPenalty) <= 1e-6 && Math.random() < 0.5)
+);
+if (betterFairness || betterNovelty) {
 bestEval = polishedEval;
 bestUnitTeams = cand.unitTeams;
 }
@@ -6280,7 +5864,7 @@ const text = buildDrawShareText(drawIdx);
 if (!text) return;
 if (navigator.share) {
 await navigator.share({
-title: 'قسم والعب ⚽',
+title: 'قسّم والعب ⚽',
 text
 });
 return;
@@ -6425,27 +6009,13 @@ return;
 const firstPlayer = draw[t1][p1];
 draw[t1][p1] = clickedPlayer;
 draw[teamIdx][playerIdx] = firstPlayer;
-const promoteCaptainToTop = (team) => {
-const capIdx = team.findIndex(p => p && p.isCap);
-if (capIdx > 0) {
-const [cap] = team.splice(capIdx, 1);
-team.unshift(cap);
-}
-};
-promoteCaptainToTop(draw[t1]);
-promoteCaptainToTop(draw[teamIdx]);
-const newIdx1 = draw[t1].indexOf(clickedPlayer);
-const newIdx2 = draw[teamIdx].indexOf(firstPlayer);
 lastSwappedKeys = new Set([
-`${drawIdx}-${t1}-${newIdx1 !== -1 ? newIdx1 : p1}`,
-`${drawIdx}-${teamIdx}-${newIdx2 !== -1 ? newIdx2 : playerIdx}`
+`${drawIdx}-${t1}-${p1}`,
+`${drawIdx}-${teamIdx}-${playerIdx}`
 ]);
 swapSelection = null;
 updateSwapHintBar();
 saveGeneratedDrawsState();
-if (firstPlayer.isCap || clickedPlayer.isCap) {
-renderMatchTeamsInputs();
-}
 renderAllResults(false, -2);
 if (isApprovedDrawModalOpen()) renderApprovedDrawModalContent();
 if (firstPlayer.isGk || clickedPlayer.isGk) {
@@ -6478,6 +6048,7 @@ c.querySelectorAll('[data-draw-grid="1"]').forEach(g => grids.push(g));
 });
 if (!grids.length) return;
 const measureRange = typeof document.createRange === 'function' ? document.createRange() : null;
+const SAFE_MARGIN_PX = 3;
 const MIN_CONDENSE_SCALE = 0.80;
 const HARD_MIN_SCALE = 0.76;
 const getInner = (el) => el.querySelector('.team-player-name-inner') || el;
@@ -6498,7 +6069,6 @@ const nameEls = Array.from(grid.querySelectorAll('.team-player-name'));
 if (!nameEls.length) return;
 const basePx = parseFloat(nameEls[0].dataset.baseSize || '12.5');
 const isCompactGrid = basePx <= 13;
-const safeMarginPx = isCompactGrid ? 1.5 : 3;
 const floorPx = isCompactGrid ? 11.25 : 12.5;
 const minOutlierPx = isCompactGrid ? 9 : 10.5;
 nameEls.forEach((el) => {
@@ -6521,7 +6091,7 @@ sizingPool.forEach((el) => {
 const inner = getInner(el);
 const { availW, textW } = measureEl(el, inner);
 if (availW <= 0) return;
-const safeW = Math.max(20, availW - safeMarginPx);
+const safeW = Math.max(20, availW - SAFE_MARGIN_PX);
 if (textW > safeW) {
 const ratio = safeW / textW;
 const needed = Math.max(floorPx, Math.floor(basePx * ratio * 4) / 4);
@@ -6534,7 +6104,7 @@ nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
 const anyOverflow = sizingPool.some(el => {
 const inner = getInner(el);
 const { availW, textW } = measureEl(el, inner);
-return availW > 0 && textW > availW - safeMarginPx;
+return availW > 0 && textW > availW - SAFE_MARGIN_PX;
 });
 if (!anyOverflow || sharedSize <= floorPx) break;
 sharedSize = Math.max(floorPx, Number((sharedSize - 0.25).toFixed(2)));
@@ -6561,7 +6131,7 @@ const raw = (el.dataset.rawName || '').trim();
 const isSwapSelected = el.classList.contains('text-amber-100');
 let m = measureEl(el, inner);
 if (m.availW <= 0) return;
-const safeW = Math.max(20, m.availW - safeMarginPx);
+const safeW = Math.max(20, m.availW - SAFE_MARGIN_PX);
 if (m.textW > safeW) {
 if (raw.includes(' ')) {
 inner.style.wordSpacing = '-0.05em';
@@ -6647,7 +6217,7 @@ const isApprovedHere = !neutralCardBorder && selectedDrawIdx === drawIdx;
 const baseNamePx = isThreeCol ? 12.5 : 14;
 const hasDoubleDigits = teams.some(t => t.length >= 10);
 const numWidthClass = isThreeCol
-? (hasDoubleDigits ? 'w-3.5 text-right' : 'w-2.5 text-right')
+? (hasDoubleDigits ? 'w-4 text-center' : 'w-3 text-center')
 : (hasDoubleDigits ? 'w-5 text-center' : 'w-4 text-center');
 const drawKashidaTargets = computeListKashidaTargets(teams.flat().map(p => p.name), baseNamePx, '800');
 return `
@@ -6668,7 +6238,7 @@ const pAnimClass = animate ? 'draw-player-anim' : '';
 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
 const isJustSwapped = lastSwappedKeys.has(`${drawIdx}-${idx}-${i}`);
-const rowPadClass = isThreeCol ? 'h-7 gap-0.5 team-row-3col' : 'h-8 gap-1.5 px-2';
+const rowPadClass = isThreeCol ? 'h-7 gap-1 px-1' : 'h-8 gap-1.5 px-2';
 const rowStateClass = isSelected
 ? 'bg-amber-500/25 ring-1 ring-amber-400 text-amber-100 scale-[1.02] cursor-pointer'
 : isSwapActive
@@ -7084,11 +6654,11 @@ const maxPlayersAll = Math.max(...draws.flatMap(d => d.map(t => t.length)), 1);
 const numFontStr = refIsThreeCol ? '900 15px Cairo, sans-serif' : '900 17px Cairo, sans-serif';
 ctx.font = numFontStr;
 const refNumSample = maxPlayersAll >= 10 ? `${maxPlayersAll}.` : '8.';
-const fixedNumColW = Math.ceil(ctx.measureText(refNumSample).width) + (refIsThreeCol ? 0 : 2);
-const rowInsetX = refIsThreeCol ? 4 : 5;
-const rowInnerPadR = refIsThreeCol ? 5 : 7;
-const rowInnerPadL = refIsThreeCol ? 6 : 8;
-const numToNameGap = refIsThreeCol ? 3.5 : 6;
+const fixedNumColW = Math.ceil(ctx.measureText(refNumSample).width) + 2;
+const rowInsetX = 5;
+const rowInnerPadR = 7;
+const rowInnerPadL = 8;
+const numToNameGap = 6;
 const maxNameW = Math.max(54, refCardW - rowInsetX * 2 - rowInnerPadR - rowInnerPadL - fixedNumColW - numToNameGap);
 const typography = buildUnifiedDrawTypography(
 ctx,
@@ -7166,13 +6736,8 @@ const rowMidY = rowTop + playerRowH / 2;
 drawRoundedRect(ctx, card.x + rowInsetX, rowTop, card.w - rowInsetX * 2, playerRowH, 8);
 ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.42)';
 ctx.fill();
-if (card.isThreeCol) {
-const numRightX = card.x + card.w - rowInsetX - rowInnerPadR;
-drawCanvasOpticalText(ctx, `${idx + 1}.`, numRightX, rowMidY, numFontStr, '#34d399', 'right', '8.');
-} else {
 const numCenterX = card.x + card.w - rowInsetX - rowInnerPadR - fixedNumColW / 2;
 drawCanvasOpticalText(ctx, `${idx + 1}.`, numCenterX, rowMidY, numFontStr, '#34d399', 'center', '8.');
-}
 const nameRightX = card.x + card.w - rowInsetX - rowInnerPadR - fixedNumColW - numToNameGap;
 const fitted = typography.resolve(p.name);
 drawCanvasOpticalText(
@@ -7317,7 +6882,7 @@ shareFile
 if (canNativeShareFile) {
 try {
 await navigator.share({
-title: 'قسم والعب ⚽',
+title: 'قسّم والعب ⚽',
 files: [shareFile]
 });
 return;
@@ -7401,7 +6966,7 @@ shareFile
 if (canNativeShareFile) {
 try {
 await navigator.share({
-title: 'قسم والعب ⚽',
+title: 'قسّم والعب ⚽',
 files: [shareFile]
 });
 return;
@@ -8036,11 +7601,11 @@ const vidCardW = firstVidLayout ? firstVidLayout.cardW : 216;
 const vidMaxPlayers = Math.max(...draws.flatMap(d => d.map(t => t.length)), 1);
 const vidNumFontStr = vidIsThreeCol ? '900 14.5px Cairo, sans-serif' : '900 16px Cairo, sans-serif';
 ctx.font = vidNumFontStr;
-const vidFixedNumColW = Math.ceil(ctx.measureText(vidMaxPlayers >= 10 ? `${vidMaxPlayers}.` : '8.').width) + (vidIsThreeCol ? 0 : 2);
-const vidRowInsetX = vidIsThreeCol ? 4 : 5;
-const vidRowInnerPadR = vidIsThreeCol ? 5 : 7;
-const vidRowInnerPadL = vidIsThreeCol ? 6 : 8;
-const vidNumToNameGap = vidIsThreeCol ? 3.5 : 6;
+const vidFixedNumColW = Math.ceil(ctx.measureText(vidMaxPlayers >= 10 ? `${vidMaxPlayers}.` : '8.').width) + 2;
+const vidRowInsetX = 5;
+const vidRowInnerPadR = 7;
+const vidRowInnerPadL = 8;
+const vidNumToNameGap = 6;
 const vidMaxNameW = Math.max(52, vidCardW - vidRowInsetX * 2 - vidRowInnerPadR - vidRowInnerPadL - vidFixedNumColW - vidNumToNameGap);
 const vidTypography = buildUnifiedDrawTypography(
 ctx,
@@ -8198,13 +7763,8 @@ drawRoundedRect(ctx, card.x + vidRowInsetX, py, card.w - vidRowInsetX * 2, playe
 ctx.fillStyle = pt.idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.42)';
 ctx.fill();
 const rowMidY = py + playerRowH / 2;
-if (card.isThreeCol) {
-const numRightX = card.x + card.w - vidRowInsetX - vidRowInnerPadR;
-drawCanvasOpticalText(ctx, `${pt.idx + 1}.`, numRightX, rowMidY, vidNumFontStr, '#34d399', 'right', '8.');
-} else {
 const numCenterX = card.x + card.w - vidRowInsetX - vidRowInnerPadR - vidFixedNumColW / 2;
 drawCanvasOpticalText(ctx, `${pt.idx + 1}.`, numCenterX, rowMidY, vidNumFontStr, '#34d399', 'center', '8.');
-}
 const nameRightX = card.x + card.w - vidRowInsetX - vidRowInnerPadR - vidFixedNumColW - vidNumToNameGap;
 const fitted = vidTypography.resolve(pt.player.name);
 drawCanvasOpticalText(
@@ -10749,39 +10309,25 @@ const controlsChanged = forceFull
 || timerUiCache.remainingPositive !== remainingPositive
 || timerUiCache.matchEnded !== matchEnded
 || timerUiCache.winnerSide !== matchWinnerSide;
-if (textChanged || controlsChanged || pctChanged || redChanged) {
+if (textChanged || controlsChanged) {
 const headerBtn = document.getElementById('headerTimerBtn');
 const headerDot = document.getElementById('headerTimerDot');
 const headerLabel = document.getElementById('headerTimerLabel');
-const headerProgress = document.getElementById('headerTimerProgress');
-const showActiveClock = timerRunning || (timerHasStarted && timerRemainingSec < timerDurationSec);
-if (headerLabel && (textChanged || controlsChanged)) {
+if (headerLabel) {
 headerLabel.textContent = matchEnded
 ? 'انتهى'
-: (showActiveClock ? formatted : 'الماتش');
+: ((timerRunning || (timerHasStarted && timerRemainingSec < timerDurationSec)) ? formatted : 'الماتش');
 }
 if (headerBtn && controlsChanged) {
 headerBtn.title = matchEnded ? 'انتهى الماتش • اضغط لاختيار الماتش القادم' : 'تايمر الماتش وعداد الأهداف';
 headerBtn.className = matchEnded
-? 'badge-stable h-8 min-w-[94px] px-3 rounded-xl bg-[#362812] border border-[#855c1c] text-[#fde68a] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5'
-: 'badge-stable h-8 min-w-[94px] px-3 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5';
+? 'badge-stable min-w-[94px] px-3.5 py-1.5 rounded-xl bg-[#362812] border border-[#855c1c] text-[#fde68a] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5'
+: 'badge-stable min-w-[94px] px-3.5 py-1.5 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5';
 }
 if (headerDot && controlsChanged) {
 headerDot.className = matchEnded
 ? 'w-1.5 h-1.5 rounded-full bg-amber-400'
 : (timerRunning ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'hidden w-1.5 h-1.5 rounded-full bg-emerald-400');
-}
-if (headerProgress) {
-if (matchEnded) {
-headerProgress.style.width = '100%';
-headerProgress.className = 'header-timer-progress is-ended';
-} else if (showActiveClock) {
-headerProgress.style.width = `${pct}%`;
-headerProgress.className = isRed ? 'header-timer-progress is-urgent' : 'header-timer-progress';
-} else {
-headerProgress.style.width = '0%';
-headerProgress.className = 'header-timer-progress';
-}
 }
 }
 if (controlsChanged) {
@@ -11149,11 +10695,11 @@ container.innerHTML = '';
 container.classList.remove('hidden');
 container.classList.add('flex');
 const wrap = document.createElement('div');
-wrap.className = 'update-banner-pill pointer-events-auto';
+wrap.className = 'pointer-events-auto inline-flex items-center gap-1.5 max-w-full px-2 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/70 text-emerald-100 text-[11px] font-extrabold shadow-xl whitespace-nowrap';
 const btn = document.createElement('button');
 btn.type = 'button';
-btn.className = 'update-banner-action active:scale-95 transition';
-btn.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg('refresh', 'w-3.5 h-3.5')}</span><span class="truncate">تحديث جديد متاح</span><span class="update-banner-cta">تحديث</span>`;
+btn.className = 'inline-flex items-center gap-1.5 px-1.5 py-0.5 active:scale-95 transition';
+btn.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg('refresh', 'w-3.5 h-3.5')}</span><span>تحديث جديد جاهز • اضغط للتحديث</span>`;
 btn.onclick = () => {
 if (typeof onActivate === 'function') onActivate();
 saveActiveMatchState();
@@ -11296,18 +10842,6 @@ console.warn('Service Worker registration skipped:', err);
 }
 function initApp() {
 syncSystemStatusBarColor(true);
-const appShellEl = document.getElementById('appShell');
-const fixedHeaderEl = document.getElementById('appFixedHeader');
-if (appShellEl && fixedHeaderEl) {
-let headerScrolled = false;
-appShellEl.addEventListener('scroll', () => {
-const next = appShellEl.scrollTop > 4;
-if (next !== headerScrolled) {
-headerScrolled = next;
-fixedHeaderEl.classList.toggle('is-scrolled', next);
-}
-}, { passive: true });
-}
 try {
 const lightMq = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
 if (lightMq) {
