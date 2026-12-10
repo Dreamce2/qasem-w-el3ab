@@ -148,6 +148,13 @@ overscroll-behavior-y: contain;
 touch-action: pan-y;
 scroll-padding-top: 0.5rem;
 padding-top: 0.5rem;
+scrollbar-width: none;
+-ms-overflow-style: none;
+}
+.app-shell::-webkit-scrollbar {
+display: none;
+width: 0;
+height: 0;
 }
 .app-shell::after {
 content: '';
@@ -415,11 +422,10 @@ border: 1px solid #34d399;
 background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 48%), linear-gradient(180deg, #0b1120 0%, #131c31 50%, #0b1120 100%);
 border: 1px solid rgba(52, 211, 153, 0.28);
 }
-.team-header-0 { background: linear-gradient(90deg, #047857, #0d9468); }
+.team-header-0 { background: linear-gradient(90deg, #047857, #059669); }
 .team-header-1 { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
-.team-header-2 { background: linear-gradient(90deg, #b45309, #d97706); }
+.team-header-2 { background: linear-gradient(90deg, #c2410c, #ea580c); }
 .team-header-3 { background: linear-gradient(90deg, #6d28d9, #7c3aed); }
-.team-header-title { text-shadow: 0 1px 2px rgba(2, 6, 23, 0.45); }
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: #0b1120; }
 ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
@@ -6772,7 +6778,7 @@ const cardAnimStyle = animate ? `style="animation-delay: ${cardDelay}ms;"` : '';
 return `
 <div class="${cardAnimClass} min-w-0 rounded-[13px] bg-[#0f172a]/95 border ${isSwapActive ? 'border-amber-400/50' : (isApprovedHere ? 'border-emerald-400/50' : 'border-slate-700/75')} overflow-hidden flex flex-col shadow-lg" ${cardAnimStyle}>
 <div class="team-header-${idx % 4} py-1 px-1 text-center">
-<h3 class="team-header-title ${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
+<h3 class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
 </div>
 <div class="${isThreeCol ? 'p-0.5 space-y-1' : 'p-1.5 space-y-1'} flex-1">
 ${team.map((p, i) => {
@@ -7102,9 +7108,9 @@ const rulesH = wrappedRuleGroups.length
 ? Math.max(88, 54 + totalRuleLines * ruleLineStep + Math.max(0, wrappedRuleGroups.length - 1) * ruleItemGap + 14)
 : 80;
 const teamHeaderColors = [
-['#047857', '#0d9468'],
+['#047857', '#059669'],
 ['#1d4ed8', '#2563eb'],
-['#b45309', '#d97706'],
+['#c2410c', '#ea580c'],
 ['#6d28d9', '#7c3aed']
 ];
 let cursorY = outerPadTop + cardPadY + headerH + 16;
@@ -7272,12 +7278,7 @@ ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
 ctx.fillRect(card.x, card.y + teamHeaderH - 1, card.w, 1);
 ctx.restore();
 const teamTitleFont = card.isThreeCol ? '900 20px Cairo, sans-serif' : '900 22px Cairo, sans-serif';
-ctx.save();
-ctx.shadowColor = 'rgba(2, 6, 23, 0.45)';
-ctx.shadowBlur = 3;
-ctx.shadowOffsetY = 1;
 drawCanvasOpticalText(ctx, teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2, teamTitleFont, '#ffffff', 'center', 'الفريق الأول');
-ctx.restore();
 card.team.forEach((p, idx) => {
 const rowTop = card.y + teamHeaderH + cardPadTop + idx * playerRowStep;
 const rowMidY = rowTop + playerRowH / 2;
@@ -8066,9 +8067,9 @@ const rulesH = wrappedVideoRules.length
 ? Math.max(76, 46 + totalVidRuleLines * vidRuleLineStep + Math.max(0, wrappedVideoRules.length - 1) * vidRuleItemGap + 12)
 : 74;
 const teamHeaderColors = [
-['#047857', '#0d9468'],
+['#047857', '#059669'],
 ['#1d4ed8', '#2563eb'],
-['#b45309', '#d97706'],
+['#c2410c', '#ea580c'],
 ['#6d28d9', '#7c3aed']
 ];
 let cursorY = topSafePad + headerH + 6;
@@ -8298,12 +8299,7 @@ ctx.restore();
 const teamTitleFont = card.isThreeCol
 ? (isCompactThree ? '900 18px Cairo, sans-serif' : '900 19.5px Cairo, sans-serif')
 : '900 21px Cairo, sans-serif';
-ctx.save();
-ctx.shadowColor = 'rgba(2, 6, 23, 0.45)';
-ctx.shadowBlur = 3;
-ctx.shadowOffsetY = 1;
 drawCanvasOpticalText(ctx, teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2, teamTitleFont, '#ffffff', 'center', 'الفريق الأول');
-ctx.restore();
 for (const pt of card.playersTiming) {
 if (elapsed < pt.startMs) continue;
 const pT = Math.min(1, (elapsed - pt.startMs) / 200);
