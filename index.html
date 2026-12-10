@@ -10750,8 +10750,7 @@ note = ' (تعادل)';
 }
 lines.push(`${idx + 1}. ${rec.teamAName} ${rec.scoreA} - ${rec.scoreB} ${rec.teamBName}${note}`);
 });
-return lines.join('
-');
+return lines.join('\n');
 }
 async function copyMatchSessionSummary() {
 const text = buildMatchSessionSummaryText();
@@ -11027,13 +11026,13 @@ const showActiveClock = timerRunning || (timerHasStarted && timerRemainingSec < 
 const isPaused = !timerRunning && timerHasStarted && !matchEnded && timerRemainingSec < timerDurationSec;
 const hasScore = matchScoreA > 0 || matchScoreB > 0;
 if (headerLabel) {
-headerLabel.textContent = matchEnded
-? 'انتهى'
-: (showActiveClock ? formatted : 'الماتش');
+const nextLabel = matchEnded ? 'انتهى' : (showActiveClock ? formatted : 'الماتش');
+if (headerLabel.textContent !== nextLabel) headerLabel.textContent = nextLabel;
 }
 if (headerScore) {
 if (matchEnded || hasScore) {
-headerScore.textContent = `${matchScoreA}-${matchScoreB}`;
+const nextScore = `${matchScoreA}-${matchScoreB}`;
+if (headerScore.textContent !== nextScore) headerScore.textContent = nextScore;
 headerScore.classList.remove('hidden');
 } else {
 headerScore.classList.add('hidden');
@@ -11041,44 +11040,46 @@ headerScore.classList.add('hidden');
 }
 if (headerBtn) {
 const baseBtn = 'badge-stable h-8 min-w-[94px] px-2.5 rounded-xl font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5 border';
+let nextTitle = 'تايمر الماتش وعداد الأهداف';
+let nextBtnCls = `${baseBtn} bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]`;
 if (matchEnded) {
-headerBtn.title = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
-headerBtn.className = `${baseBtn} bg-[#362812] border-[#855c1c] text-[#fde68a]`;
+nextTitle = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
+nextBtnCls = `${baseBtn} bg-[#362812] border-[#855c1c] text-[#fde68a]`;
 } else if (isRed && showActiveClock) {
-headerBtn.title = isPaused ? 'آخر 10 ثواني (موقوف مؤقتاً)' : 'آخر 10 ثواني في الماتش!';
-headerBtn.className = `${baseBtn} bg-[#3b1523] border-[#882d46] text-[#fecdd3]`;
+nextTitle = isPaused ? 'آخر 10 ثواني (موقوف مؤقتاً)' : 'آخر 10 ثواني في الماتش!';
+nextBtnCls = `${baseBtn} bg-[#3b1523] border-[#882d46] text-[#fecdd3]`;
 } else if (isPaused) {
-headerBtn.title = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
-headerBtn.className = `${baseBtn} bg-[#362812] border-[#855c1c] text-[#fde68a]`;
-} else {
-headerBtn.title = 'تايمر الماتش وعداد الأهداف';
-headerBtn.className = `${baseBtn} bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]`;
+nextTitle = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
+nextBtnCls = `${baseBtn} bg-[#362812] border-[#855c1c] text-[#fde68a]`;
 }
+if (headerBtn.title !== nextTitle) headerBtn.title = nextTitle;
+if (headerBtn.className !== nextBtnCls) headerBtn.className = nextBtnCls;
 }
 if (headerDot) {
+let nextDotCls = 'hidden w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
 if (matchEnded || isPaused) {
-headerDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+nextDotCls = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
 } else if (timerRunning && isRed) {
-headerDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
+nextDotCls = 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
 } else if (timerRunning || hasScore) {
-headerDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
-} else {
-headerDot.className = 'hidden w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
+nextDotCls = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
 }
+if (headerDot.className !== nextDotCls) headerDot.className = nextDotCls;
 }
 if (headerProgress) {
+let nextW = '0%';
+let nextProgCls = 'header-timer-progress';
 if (matchEnded) {
-headerProgress.style.width = '100%';
-headerProgress.className = 'header-timer-progress is-ended';
+nextW = '100%';
+nextProgCls = 'header-timer-progress is-ended';
 } else if (showActiveClock) {
-headerProgress.style.width = `${pct}%`;
-headerProgress.className = isRed
+nextW = `${pct}%`;
+nextProgCls = isRed
 ? 'header-timer-progress is-urgent'
 : (isPaused ? 'header-timer-progress is-paused' : 'header-timer-progress');
-} else {
-headerProgress.style.width = '0%';
-headerProgress.className = 'header-timer-progress';
 }
+if (headerProgress.style.width !== nextW) headerProgress.style.width = nextW;
+if (headerProgress.className !== nextProgCls) headerProgress.className = nextProgCls;
 }
 }
 function updateMatchTimerUI(forceFull = false) {
