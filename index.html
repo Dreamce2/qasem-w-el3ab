@@ -33,7 +33,7 @@ word-break: normal;
 overflow-wrap: break-word;
 }
 :root {
---app-header-top-gap: 8px;
+--app-header-top-gap: 11px;
 --app-header-h: 50px;
 --app-header-total: calc(env(safe-area-inset-top, 0px) + var(--app-header-top-gap) + var(--app-header-h));
 }
@@ -99,7 +99,7 @@ background-color: #0b1120;
 transition: box-shadow 0.2s ease;
 }
 .app-fixed-header.is-scrolled {
-box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.72);
+box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.28);
 }
 .app-header-row {
 height: calc(var(--app-header-h) - 2px);
@@ -191,7 +191,7 @@ border-bottom-style: solid;
 transform: translateY(-105%);
 opacity: 0.92;
 transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
-box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.48);
+box-shadow: 0 3px 8px -4px rgba(0, 0, 0, 0.20);
 will-change: transform;
 }
 .toast-matte-bar.is-open {
@@ -680,8 +680,17 @@ white-space: nowrap;
 transform-origin: right center;
 }
 .team-row-3col {
+gap: 1px;
 padding-left: 2.5px;
 padding-right: 3px;
+}
+.team-num-3col-1 {
+width: 8px;
+text-align: right;
+}
+.team-num-3col-2 {
+width: 12.5px;
+text-align: right;
 }
 .approved-quick-bar {
 display: flex;
@@ -6673,8 +6682,8 @@ const isApprovedHere = !neutralCardBorder && selectedDrawIdx === drawIdx;
 const baseNamePx = isThreeCol ? 12.5 : 14;
 const hasDoubleDigits = teams.some(t => t.length >= 10);
 const numWidthClass = isThreeCol
-? (hasDoubleDigits ? 'w-3.5 text-right' : 'w-2.5 text-right')
-: (hasDoubleDigits ? 'w-5 text-center' : 'w-4 text-center');
+? (hasDoubleDigits ? 'team-num-3col-2' : 'team-num-3col-1')
+: (hasDoubleDigits ? 'w-4 text-right' : 'w-3 text-right');
 const drawKashidaTargets = computeListKashidaTargets(teams.flat().map(p => p.name), baseNamePx, '800');
 return `
 <div data-draw-grid="1" class="${gridClass} items-stretch">
@@ -6694,7 +6703,7 @@ const pAnimClass = animate ? 'draw-player-anim' : '';
 const pAnimStyle = animate ? `style="animation-delay: ${playerDelay}ms;"` : '';
 const isSelected = isSwapActive && swapSelection && swapSelection.drawIdx === drawIdx && swapSelection.teamIdx === idx && swapSelection.playerIdx === i;
 const isJustSwapped = lastSwappedKeys.has(`${drawIdx}-${idx}-${i}`);
-const rowPadClass = isThreeCol ? 'h-7 gap-0.5 team-row-3col' : 'h-8 gap-1.5 px-2';
+const rowPadClass = isThreeCol ? 'h-7 team-row-3col' : 'h-8 gap-1 px-2';
 const rowStateClass = isSelected
 ? 'bg-amber-500/25 ring-1 ring-amber-400 text-amber-100 scale-[1.02] cursor-pointer'
 : isSwapActive
@@ -7110,11 +7119,11 @@ const maxPlayersAll = Math.max(...draws.flatMap(d => d.map(t => t.length)), 1);
 const numFontStr = refIsThreeCol ? '900 15px Cairo, sans-serif' : '900 17px Cairo, sans-serif';
 ctx.font = numFontStr;
 const refNumSample = maxPlayersAll >= 10 ? `${maxPlayersAll}.` : '8.';
-const fixedNumColW = Math.ceil(ctx.measureText(refNumSample).width) + (refIsThreeCol ? 0 : 2);
+const fixedNumColW = Math.ceil(ctx.measureText(refNumSample).width);
 const rowInsetX = refIsThreeCol ? 4 : 5;
 const rowInnerPadR = refIsThreeCol ? 5 : 7;
 const rowInnerPadL = refIsThreeCol ? 6 : 8;
-const numToNameGap = refIsThreeCol ? 3.5 : 6;
+const numToNameGap = refIsThreeCol ? 2 : 3.5;
 const maxNameW = Math.max(54, refCardW - rowInsetX * 2 - rowInnerPadR - rowInnerPadL - fixedNumColW - numToNameGap);
 const typography = buildUnifiedDrawTypography(
 ctx,
@@ -7192,13 +7201,8 @@ const rowMidY = rowTop + playerRowH / 2;
 drawRoundedRect(ctx, card.x + rowInsetX, rowTop, card.w - rowInsetX * 2, playerRowH, 8);
 ctx.fillStyle = idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.42)';
 ctx.fill();
-if (card.isThreeCol) {
 const numRightX = card.x + card.w - rowInsetX - rowInnerPadR;
 drawCanvasOpticalText(ctx, `${idx + 1}.`, numRightX, rowMidY, numFontStr, '#34d399', 'right', '8.');
-} else {
-const numCenterX = card.x + card.w - rowInsetX - rowInnerPadR - fixedNumColW / 2;
-drawCanvasOpticalText(ctx, `${idx + 1}.`, numCenterX, rowMidY, numFontStr, '#34d399', 'center', '8.');
-}
 const nameRightX = card.x + card.w - rowInsetX - rowInnerPadR - fixedNumColW - numToNameGap;
 const fitted = typography.resolve(p.name);
 drawCanvasOpticalText(
@@ -8062,11 +8066,11 @@ const vidCardW = firstVidLayout ? firstVidLayout.cardW : 216;
 const vidMaxPlayers = Math.max(...draws.flatMap(d => d.map(t => t.length)), 1);
 const vidNumFontStr = vidIsThreeCol ? '900 14.5px Cairo, sans-serif' : '900 16px Cairo, sans-serif';
 ctx.font = vidNumFontStr;
-const vidFixedNumColW = Math.ceil(ctx.measureText(vidMaxPlayers >= 10 ? `${vidMaxPlayers}.` : '8.').width) + (vidIsThreeCol ? 0 : 2);
+const vidFixedNumColW = Math.ceil(ctx.measureText(vidMaxPlayers >= 10 ? `${vidMaxPlayers}.` : '8.').width);
 const vidRowInsetX = vidIsThreeCol ? 4 : 5;
 const vidRowInnerPadR = vidIsThreeCol ? 5 : 7;
 const vidRowInnerPadL = vidIsThreeCol ? 6 : 8;
-const vidNumToNameGap = vidIsThreeCol ? 3.5 : 6;
+const vidNumToNameGap = vidIsThreeCol ? 2 : 3.5;
 const vidMaxNameW = Math.max(52, vidCardW - vidRowInsetX * 2 - vidRowInnerPadR - vidRowInnerPadL - vidFixedNumColW - vidNumToNameGap);
 const vidTypography = buildUnifiedDrawTypography(
 ctx,
@@ -8224,13 +8228,8 @@ drawRoundedRect(ctx, card.x + vidRowInsetX, py, card.w - vidRowInsetX * 2, playe
 ctx.fillStyle = pt.idx % 2 === 1 ? 'rgba(30, 41, 59, 0.80)' : 'rgba(30, 41, 59, 0.42)';
 ctx.fill();
 const rowMidY = py + playerRowH / 2;
-if (card.isThreeCol) {
 const numRightX = card.x + card.w - vidRowInsetX - vidRowInnerPadR;
 drawCanvasOpticalText(ctx, `${pt.idx + 1}.`, numRightX, rowMidY, vidNumFontStr, '#34d399', 'right', '8.');
-} else {
-const numCenterX = card.x + card.w - vidRowInsetX - vidRowInnerPadR - vidFixedNumColW / 2;
-drawCanvasOpticalText(ctx, `${pt.idx + 1}.`, numCenterX, rowMidY, vidNumFontStr, '#34d399', 'center', '8.');
-}
 const nameRightX = card.x + card.w - vidRowInsetX - vidRowInnerPadR - vidFixedNumColW - vidNumToNameGap;
 const fitted = vidTypography.resolve(pt.player.name);
 drawCanvasOpticalText(
