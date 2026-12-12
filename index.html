@@ -207,97 +207,80 @@ z-index: 110;
 overflow: hidden;
 pointer-events: none;
 }
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer {
-top: auto;
-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
-padding-left: 12px;
-padding-right: 12px;
+body.power-saver-active #toastContainer {
+top: max(3.9rem, calc(env(safe-area-inset-top, 0px) + 3.4rem));
+padding-left: 16px;
+padding-right: 16px;
 display: flex;
 justify-content: center;
 overflow: visible;
 }
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer.hidden {
+body.power-saver-active #toastContainer.hidden {
 display: none;
 }
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar {
-width: auto;
-max-width: min(26rem, calc(100vw - 24px));
-padding: 5px 13px 6px;
-border-radius: 9999px;
-border-width: 1px;
-border-style: solid;
-transform: translateY(10px) scale(0.96);
-opacity: 0;
-overflow: hidden;
-box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55);
-}
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.is-open {
-transform: translateY(0) scale(1);
-opacity: 1;
-}
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-success { border-color: rgba(16, 185, 129, 0.52); }
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-warn { border-color: rgba(245, 158, 11, 0.55); }
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-error { border-color: rgba(244, 63, 94, 0.55); }
-body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-info { border-color: rgba(56, 189, 248, 0.5); }
-body.power-saver-active #toastContainer {
-top: max(3.6rem, calc(env(safe-area-inset-top, 0px) + 3.1rem));
-}
-.match-modal-toast-slot {
+.modal-top-toast-slot {
 position: absolute;
 left: 0;
 right: 0;
 bottom: calc(100% + 6px);
-z-index: 30;
-display: flex;
-justify-content: center;
+z-index: 35;
+overflow: hidden;
+border-radius: 11px;
 pointer-events: none;
 }
-.match-modal-toast-slot.hidden {
+.modal-top-toast-slot.hidden {
 display: none;
 }
-.match-modal-toast-pill {
+.modal-top-toast-slot.is-pinned-top {
+position: fixed;
+top: max(8px, calc(env(safe-area-inset-top, 0px) + 6px));
+bottom: auto;
+right: auto;
+z-index: 115;
+}
+.modal-top-toast-bar {
 position: relative;
+width: 100%;
 overflow: hidden;
-max-width: 100%;
-display: inline-flex;
+display: flex;
 align-items: center;
 justify-content: center;
 gap: 6px;
 padding: 4.5px 12px 5.5px;
-border-radius: 9999px;
+border-radius: 11px;
 border-width: 1px;
 border-style: solid;
 font-size: 11px;
 font-weight: 800;
 line-height: 1.3;
-box-shadow: 0 6px 18px -5px rgba(0, 0, 0, 0.6);
-transform: translateY(6px) scale(0.96);
+box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.52);
+transform: translateY(112%);
 opacity: 0;
-transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
 will-change: transform, opacity;
 }
-.match-modal-toast-pill.is-open {
-transform: translateY(0) scale(1);
+.modal-top-toast-bar.is-open {
+transform: translateY(0);
 opacity: 1;
 }
-.match-modal-toast-pill.tone-success {
+.modal-top-toast-bar.tone-success {
 background-color: #0b2421;
-border-color: rgba(16, 185, 129, 0.55);
+border-color: rgba(16, 185, 129, 0.5);
 color: #a7f3d0;
 }
-.match-modal-toast-pill.tone-warn {
+.modal-top-toast-bar.tone-warn {
 background-color: #24190c;
-border-color: rgba(245, 158, 11, 0.58);
+border-color: rgba(245, 158, 11, 0.52);
 color: #fde68a;
 }
-.match-modal-toast-pill.tone-error {
+.modal-top-toast-bar.tone-error {
 background-color: #260d17;
-border-color: rgba(244, 63, 94, 0.58);
+border-color: rgba(244, 63, 94, 0.52);
 color: #fecdd3;
 }
-.match-modal-toast-pill.tone-info {
+.modal-top-toast-bar.tone-info {
 background-color: #101b30;
-border-color: rgba(56, 189, 248, 0.52);
+border-color: rgba(56, 189, 248, 0.48);
 color: #e2e8f0;
 }
 .timer-inline-input::-webkit-outer-spin-button,
@@ -350,8 +333,60 @@ border-bottom-color: rgba(56, 189, 248, 0.42);
 color: #e2e8f0;
 }
 body.power-saver-active .toast-matte-bar {
-background-color: #0a0a0a;
+width: auto;
+max-width: min(22rem, calc(100vw - 32px));
+padding: 4.5px 13px 5.5px;
+border-radius: 9999px;
+border-width: 1px;
+border-style: solid;
+background-color: #000000;
 box-shadow: none;
+transform: translateY(-8px) scale(0.97);
+opacity: 0;
+overflow: hidden;
+}
+body.power-saver-active .toast-matte-bar.is-open {
+transform: translateY(0) scale(1);
+opacity: 1;
+}
+body.power-saver-active .toast-matte-bar.tone-success {
+border-color: rgba(6, 95, 70, 0.85);
+color: #7fb8a0;
+}
+body.power-saver-active .toast-matte-bar.tone-warn {
+border-color: rgba(146, 64, 14, 0.85);
+color: #c4a166;
+}
+body.power-saver-active .toast-matte-bar.tone-error {
+border-color: rgba(136, 19, 55, 0.85);
+color: #cf7a7a;
+}
+body.power-saver-active .toast-matte-bar.tone-info {
+border-color: rgba(38, 38, 38, 0.95);
+color: #8fa69c;
+}
+body.power-saver-active.power-saver-bright .toast-matte-bar.tone-success {
+border-color: rgba(16, 185, 129, 0.72);
+color: #a7f3d0;
+}
+body.power-saver-active.power-saver-bright .toast-matte-bar.tone-warn {
+border-color: rgba(217, 119, 6, 0.78);
+color: #fde68a;
+}
+body.power-saver-active.power-saver-bright .toast-matte-bar.tone-error {
+border-color: rgba(225, 29, 72, 0.78);
+color: #fecdd3;
+}
+body.power-saver-active.power-saver-bright .toast-matte-bar.tone-info {
+border-color: rgba(100, 116, 139, 0.65);
+color: #cbd5e1;
+}
+body.power-saver-active .toast-matte-bar svg {
+opacity: 0.75;
+}
+body.power-saver-active .toast-matte-life {
+height: 1px;
+opacity: 0.45;
 }
 .toast-matte-inner {
 width: 100%;
@@ -698,6 +733,18 @@ border-color: rgba(251, 191, 36, 0.95);
 }
 .ps-lock-pulse {
 animation: psLockPulse 0.45s ease-out 1 !important;
+}
+#powerSaverLockHintBtn.is-armed {
+border-color: rgba(217, 119, 6, 0.92);
+color: #e2bf7f;
+}
+#matchPowerSaverOverlay.ps-bright #powerSaverLockHintBtn {
+border-color: rgba(217, 119, 6, 0.72);
+color: #e2bf7f;
+}
+#matchPowerSaverOverlay.ps-bright #powerSaverLockHintBtn.is-armed {
+border-color: rgba(251, 191, 36, 0.92);
+color: #fde68a;
 }
 #timerDisplay {
 font-size: clamp(4.35rem, 19vw, 5.35rem);
@@ -1394,8 +1441,9 @@ border-color: rgba(52, 211, 153, 0.72);
 </footer>
 </div>
 </div>
-<div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto">
-<div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
+<div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto" style="padding-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 2.2rem));">
+<div id="approvedDrawModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
+<div id="approvedModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90 shrink-0">
 <div class="flex items-center gap-1.5 min-w-0">
 <span class="approved-quick-icon shrink-0" aria-hidden="true">
@@ -1798,8 +1846,9 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
-<div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-3 overflow-y-auto">
+<div id="matchTimerModal" onclick="if(event.target===this) closeMatchTimerModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-3 overflow-y-auto" style="padding-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 2.2rem));">
 <div id="matchTimerModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-3 max-w-sm w-full my-auto flex flex-col shadow-2xl">
+<div id="matchModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
 <div id="matchEndFlashOverlay" class="hidden match-ended-veil absolute inset-0 rounded-2xl pointer-events-none z-20" aria-hidden="true"></div>
 <div class="flex items-center justify-between pb-2 border-b border-slate-800/90 shrink-0">
 <div class="flex items-center gap-2 min-w-0">
@@ -1879,8 +1928,6 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="btnIncTargetGoals" onclick="changeTargetGoals(1)" aria-label="زيادة أهداف الفوز" class="badge-stable w-6 h-full rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none shrink-0">+</button>
 </div>
 </div>
-<div class="relative">
-<div id="matchModalToastSlot" class="match-modal-toast-slot hidden" aria-live="polite"></div>
 <div class="flex items-center gap-1">
 <button type="button" id="timerStartPauseBtn" onclick="toggleMatchTimer()" class="badge-stable flex-1 min-w-0 h-8 px-2 rounded-lg bg-[#10b981] border border-[#34d399] text-[#020617] font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap active:scale-[0.97] shadow-sm">
 <span id="timerStartPauseIcon" class="flex items-center justify-center shrink-0">
@@ -1903,7 +1950,6 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span id="powerSaverQuickLabel">توفير تلقائي</span>
 </button>
-</div>
 </div>
 </div>
 <div class="rounded-2xl bg-slate-950/75 border border-slate-800 p-2 space-y-1.5">
@@ -2208,7 +2254,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
 </svg>
-<span id="powerSaverLockHintText">اضغط مرتين على القفل أو هنا للفتح</span>
+<span id="powerSaverLockHintText">الشاشة مقفولة • اضغط مرتين للفتح</span>
 </button>
 </div>
 <div id="powerSaverNextPicker" onclick="if(event.target===this) dismissNextMatchModal(true)" class="fixed inset-0 z-30 bg-black/95 hidden items-center justify-center p-4">
@@ -2381,7 +2427,6 @@ if (!navLayerStack.length) return false;
 const topId = navLayerStack[navLayerStack.length - 1];
 if (topId === 'powerSaver' && powerSaverLocked) {
 pulsePowerSaverLockHint();
-showToast('اضغط مرتين على القفل للفتح', 'warn', 1300);
 if (fromPopstate) armNavGuard();
 return true;
 }
@@ -2714,7 +2759,6 @@ try {
 localStorage.removeItem(LAST_ROSTER_STORAGE_KEY);
 } catch (err) {}
 renderPlayers();
-showToast('تم مسح النسخة الاحتياطية', 'trash', 1500);
 }
 function updateSavedSquadBadge() {
 const headerCount = document.getElementById('savedSquadHeaderCount');
@@ -3298,7 +3342,6 @@ item.name = newName;
 editingSavedSquadId = null;
 persistSavedSquad();
 renderSavedSquadList();
-showToast('تم تعديل الاسم', '✅', 1500);
 }
 function renderSavedSquadList() {
 const container = document.getElementById('savedSquadListContainer');
@@ -3451,9 +3494,7 @@ showToast(`أُضيف ${added} • ${skipped} مكرر • أُلغي ${demotedC
 showToast(`أُضيف ${added} • أُلغي ${demotedCaps} كابتن زائد`, '⚠️', 2400);
 } else if (added > 0 && skipped > 0) {
 showToast(`تم إضافة ${added} (تجاهل ${skipped} مكرر)`, '✅', 2000);
-} else if (added > 0) {
-showToast(`تم إضافة ${added} لاعب`, '✅', 1800);
-} else {
+} else if (added === 0) {
 showToast('المختارون مضافون بالفعل', 'ℹ️', 1800);
 }
 }
@@ -3626,7 +3667,6 @@ localStorage.setItem(MATCH_RULES_STORAGE_KEY, matchRulesText);
 } catch (err) {}
 renderMatchRulesUI();
 closeMatchRulesModal();
-showToast('تم حفظ نظام اللعب', '🏆', 1800);
 }
 function escapeHtml(str) {
 return String(str ?? '')
@@ -3638,6 +3678,12 @@ return String(str ?? '')
 }
 let activeToastTimer = null;
 let activeToastCleanupTimer = null;
+function resetModalToastSlotPin(el) {
+if (!el) return;
+el.classList.remove('is-pinned-top');
+el.style.left = '';
+el.style.width = '';
+}
 function dismissActiveToast() {
 if (activeToastTimer) {
 clearTimeout(activeToastTimer);
@@ -3647,25 +3693,52 @@ if (activeToastCleanupTimer) {
 clearTimeout(activeToastCleanupTimer);
 activeToastCleanupTimer = null;
 }
-['toastContainer', 'matchModalToastSlot'].forEach(id => {
+['toastContainer', 'matchModalToastSlot', 'approvedModalToastSlot'].forEach(id => {
 const el = document.getElementById(id);
 if (el) {
 el.innerHTML = '';
 el.classList.add('hidden');
+resetModalToastSlotPin(el);
 }
 });
 }
-function isMatchModalToastContext() {
-if (typeof powerSaverActive !== 'undefined' && powerSaverActive) return false;
+function resolveActiveModalToastTarget() {
+if (typeof powerSaverActive !== 'undefined' && powerSaverActive) return null;
 const matchModal = document.getElementById('matchTimerModal');
-return Boolean(matchModal && !matchModal.classList.contains('hidden'));
+if (matchModal && !matchModal.classList.contains('hidden')) {
+return {
+slot: document.getElementById('matchModalToastSlot'),
+card: document.getElementById('matchTimerModalCard')
+};
+}
+const approvedModal = document.getElementById('approvedDrawModal');
+if (approvedModal && !approvedModal.classList.contains('hidden')) {
+return {
+slot: document.getElementById('approvedModalToastSlot'),
+card: document.getElementById('approvedDrawModalCard')
+};
+}
+return null;
+}
+function positionModalToastSlot(slot, card) {
+if (!slot || !card) return;
+resetModalToastSlotPin(slot);
+const rect = card.getBoundingClientRect();
+if (rect.width > 0 && rect.top < 36) {
+slot.classList.add('is-pinned-top');
+slot.style.left = `${Math.round(rect.left)}px`;
+slot.style.width = `${Math.round(rect.width)}px`;
+}
 }
 function showToast(message, icon = 'ℹ️', duration = 1800) {
-const useMatchSlot = isMatchModalToastContext();
-const targetContainer = document.getElementById(useMatchSlot ? 'matchModalToastSlot' : 'toastContainer');
+const modalTarget = resolveActiveModalToastTarget();
+const useModalSlot = Boolean(modalTarget && modalTarget.slot);
+const targetContainer = useModalSlot ? modalTarget.slot : document.getElementById('toastContainer');
 if (!targetContainer) return;
 dismissActiveToast();
-if (!useMatchSlot) {
+if (useModalSlot) {
+positionModalToastSlot(targetContainer, modalTarget.card);
+} else {
 syncToastAnchorPosition();
 }
 targetContainer.classList.remove('hidden');
@@ -3680,8 +3753,8 @@ const toneClass = isError
 ? 'tone-success'
 : 'tone-info';
 const toast = document.createElement('div');
-if (useMatchSlot) {
-toast.className = `match-modal-toast-pill ${toneClass}`;
+if (useModalSlot) {
+toast.className = `modal-top-toast-bar ${toneClass}`;
 toast.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3 h-3')}</span><span class="toast-matte-text">${escapeHtml(message)}</span><span class="toast-matte-life" aria-hidden="true"></span>`;
 } else {
 toast.className = `toast-matte-bar ${toneClass}`;
@@ -3704,6 +3777,7 @@ activeToastCleanupTimer = setTimeout(() => {
 toast.remove();
 if (!targetContainer.childElementCount) {
 targetContainer.classList.add('hidden');
+resetModalToastSlotPin(targetContainer);
 }
 activeToastCleanupTimer = null;
 }, 210);
@@ -3943,7 +4017,6 @@ updateRoleButtons();
 selectSkill(1);
 saveData();
 renderPlayers();
-showToast('تم إضافة اللاعب', '✅', 1600);
 nameInput.focus();
 }
 function updateBulkCount(textarea) {
@@ -3983,8 +4056,6 @@ if (addedCount > 0 && duplicates.length > 0) {
 showToast(`أُضيف ${addedCount} وتُجوهل ${duplicates.length} مكرر`, '⚠️', 2200);
 } else if (addedCount === 0 && duplicates.length > 0) {
 showToast('كل الأسماء مكررة', '⚠️', 1800);
-} else {
-showToast(`تم إضافة ${addedCount} لاعب`, '✅', 1800);
 }
 }
 function removePlayer(id) {
@@ -4065,7 +4136,6 @@ renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
 saveData();
 renderPlayers();
-showToast('تم مسح القائمة', '🗑️', 1600);
 };
 if (instant) {
 doClear();
@@ -4186,7 +4256,6 @@ delete player.prevSkillBeforeCap;
 saveData();
 renderPlayers();
 closeEditPlayerModal();
-showToast('تم حفظ التعديلات', '✅', 1600);
 }
 function openRandomNamesModal() {
 const modal = document.getElementById('randomNamesModal');
@@ -4270,7 +4339,6 @@ added++;
 saveData();
 renderPlayers();
 closeRandomNamesModal();
-showToast(replaceCurrent ? `تم توليد ${added} لاعب` : `تم إضافة ${added} لاعب`, '🎲', 1800);
 }
 function getPickerPlaceholder(key) {
 return key === 'ruleP1' ? 'اللاعب الأول' : 'اللاعب الثاني';
@@ -4686,7 +4754,6 @@ constraints = [];
 resetDrawHistory();
 saveData();
 renderConstraints();
-showToast('تم مسح كل الشروط', '🗑️', 1600);
 }
 function updateClearConstraintsBtnUI() {
 const btn = document.getElementById('btnClearAllConstraints');
@@ -6287,15 +6354,9 @@ if (isMultiDrawing || isSingleDrawing) return;
 if (!canGenerateTeams()) return;
 redrawStrictnessLevel = Math.min(4, redrawStrictnessLevel + 1);
 if (lastDrawMode === 'multi' && allGeneratedDraws.length > 1) {
-const res = await generateTeamsMultiple(allGeneratedDraws.length, redrawStrictnessLevel);
-if (res && res.ok && !res.hasWarnings) {
-showToast('تم إعادة التقسيم', '🔄', 1500);
-}
+await generateTeamsMultiple(allGeneratedDraws.length, redrawStrictnessLevel);
 } else {
-const res = await generateTeams(false, redrawStrictnessLevel);
-if (res && res.ok && !res.hasWarnings) {
-showToast('تم إعادة التقسيم', '🔄', 1500);
-}
+await generateTeams(false, redrawStrictnessLevel);
 }
 }
 function getPrimaryDraw() {
@@ -6576,7 +6637,6 @@ setApprovedModalExportButtonsDisabled(false);
 function toggleSelectApprovedDraw(drawIdx) {
 if (isDrawingBusy(true)) return;
 if (drawIdx < 0 || drawIdx >= allGeneratedDraws.length) return;
-const isMulti = allGeneratedDraws.length > 1;
 if (selectedDrawIdx === drawIdx) {
 selectedDrawIdx = null;
 saveGeneratedDrawsState();
@@ -6589,7 +6649,6 @@ scoreTeamBIdx = 1;
 syncIdleScoreboardWithTeamInputs(true);
 }
 renderMatchTeamsInputs();
-showToast('تم إلغاء اعتماد التشكيلة', 'info', 1600);
 return;
 }
 selectedDrawIdx = drawIdx;
@@ -6597,11 +6656,6 @@ saveGeneratedDrawsState();
 renderAllResults(false, -2);
 syncMatchTeamsFromApprovedDraw(true);
 renderMatchTeamsInputs();
-showToast(
-isMulti ? `تم اعتماد التشكيلة ${drawIdx + 1} للماتش` : 'تم اعتماد التشكيلة للماتش',
-'success',
-1800
-);
 }
 function clearGeneratedTeams() {
 if (isMultiDrawing || isSingleDrawing) return;
@@ -6647,12 +6701,10 @@ updateApprovedDrawQuickBar();
 renderMatchTeamsInputs();
 if (grid) grid.innerHTML = '';
 if (wrapper) wrapper.classList.add('hidden');
-showToast('تم مسح التقسيمة', '🗑️', 1500);
 return;
 }
 renderAllResults(false, -2);
 renderMatchTeamsInputs();
-showToast('تم مسح التقسيمة', '🗑️', 1500);
 }
 function buildDrawShareText(drawIdx, customTitle = '') {
 const teams = allGeneratedDraws[drawIdx];
@@ -6867,16 +6919,12 @@ renderMatchTeamsInputs();
 }
 renderAllResults(false, -2);
 if (isApprovedDrawModalOpen()) renderApprovedDrawModalContent();
-if (firstPlayer.isGk || clickedPlayer.isGk) {
-showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
-} else {
+if (!firstPlayer.isGk && !clickedPlayer.isGk) {
 const skillDiff = Math.abs(normalizeSkillLevel(firstPlayer.skill) - normalizeSkillLevel(clickedPlayer.skill));
 if (skillDiff >= 2) {
 showToast(`تم التبديل • فرق مستوى كبير (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, 'warn', 2500);
 } else if (skillDiff === 1) {
 showToast(`تم التبديل • فرق مستوى بسيط (${getSkillMeta(firstPlayer.skill).label} ↔ ${getSkillMeta(clickedPlayer.skill).label})`, '⇄', 2100);
-} else {
-showToast(`تم تبديل ${firstPlayer.name} ↔ ${clickedPlayer.name}`, '⇄', 1800);
 }
 }
 if (swapFlashTimer) {
@@ -9185,6 +9233,7 @@ const btn = document.getElementById('btnPowerSaverBrightness');
 if (overlay) {
 overlay.classList.toggle('ps-bright', powerSaverBright);
 }
+document.body.classList.toggle('power-saver-bright', powerSaverBright);
 if (btn) {
 btn.innerHTML = powerSaverBright ? PS_SUN_BRIGHT_SVG : PS_SUN_DIM_SVG;
 btn.className = powerSaverBright
@@ -9199,7 +9248,6 @@ try {
 localStorage.setItem(POWER_SAVER_BRIGHT_STORAGE_KEY, powerSaverBright ? '1' : '0');
 } catch (err) {}
 updatePowerSaverBrightnessUI();
-showToast(powerSaverBright ? 'سطوع واضح' : 'سطوع خافت', 'info', 1200);
 }
 function cancelPowerSaverLockHold() {
 if (powerSaverLockHoldTimer) {
@@ -9216,6 +9264,15 @@ void el.offsetWidth;
 el.classList.add('ps-lock-pulse');
 });
 }
+let powerSaverLockArmTimer = null;
+function clearPowerSaverLockArmState() {
+if (powerSaverLockArmTimer) {
+clearTimeout(powerSaverLockArmTimer);
+powerSaverLockArmTimer = null;
+}
+const hintBtn = document.getElementById('powerSaverLockHintBtn');
+if (hintBtn) hintBtn.classList.remove('is-armed');
+}
 function handlePowerSaverOverlayTap(event) {
 if (!powerSaverActive || !powerSaverLocked) return;
 const target = event?.target;
@@ -9223,18 +9280,19 @@ if (target && target.closest && target.closest('#btnPowerSaverLock, #powerSaverL
 return;
 }
 pulsePowerSaverLockHint();
-showToast('اضغط مرتين على القفل للفتح', 'warn', 1200);
 }
 function syncPowerSaverLockHintText() {
 const hintText = document.getElementById('powerSaverLockHintText');
 if (!hintText) return;
+if (powerSaverLockArmTimer) return;
 const isEnded = matchEnded || Boolean(matchWinnerSide) || (!timerRunning && timerRemainingSec <= 0);
 hintText.textContent = isEnded
-? 'انتهى الماتش • اضغط مرتين على القفل أو هنا للفتح'
-: 'اضغط مرتين على القفل أو هنا للفتح';
+? 'انتهى الماتش • اضغط مرتين للفتح'
+: 'الشاشة مقفولة • اضغط مرتين للفتح';
 }
 function setPowerSaverLocked(locked, silent = false) {
 cancelPowerSaverLockHold();
+clearPowerSaverLockArmState();
 powerSaverLocked = Boolean(locked);
 powerSaverLastLockTapMs = 0;
 const overlay = document.getElementById('matchPowerSaverOverlay');
@@ -9251,11 +9309,11 @@ btn.className = powerSaverLocked
 : 'w-8 h-8 rounded-xl bg-black border border-neutral-800 text-neutral-500 flex items-center justify-center active:opacity-75';
 }
 if (!silent) {
-showToast(
-powerSaverLocked ? 'تم القفل' : 'تم الفتح',
-powerSaverLocked ? 'warn' : 'success',
-1200
-);
+if (powerSaverLocked) {
+pulsePowerSaverLockHint();
+} else {
+try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+}
 }
 }
 function onPowerSaverLockPointerDown() {
@@ -9279,12 +9337,21 @@ setPowerSaverLocked(true);
 return;
 }
 const now = Date.now();
-if (now - powerSaverLastLockTapMs <= 550) {
+if (now - powerSaverLastLockTapMs <= 620) {
 setPowerSaverLocked(false);
 } else {
 powerSaverLastLockTapMs = now;
+clearPowerSaverLockArmState();
+const hintBtn = document.getElementById('powerSaverLockHintBtn');
+const hintText = document.getElementById('powerSaverLockHintText');
+if (hintBtn) hintBtn.classList.add('is-armed');
+if (hintText) hintText.textContent = 'اضغط مرة تانية للفتح';
 pulsePowerSaverLockHint();
-showToast('اضغط مرة أخرى للفتح', 'warn', 1100);
+powerSaverLockArmTimer = setTimeout(() => {
+powerSaverLockArmTimer = null;
+if (hintBtn) hintBtn.classList.remove('is-armed');
+if (powerSaverLocked) syncPowerSaverLockHintText();
+}, 680);
 }
 }
 function stopPowerSaverRealClock() {
@@ -9318,7 +9385,6 @@ try {
 localStorage.setItem(POWER_SAVER_AUTO_STORAGE_KEY, powerSaverAuto ? '1' : '0');
 } catch (err) {}
 updatePowerSaverAutoUI();
-showToast(powerSaverAuto ? 'التلقائي: مفعّل' : 'التلقائي: متوقف', 'info', 1300);
 }
 function updatePowerSaverUI(clockOnly = false) {
 if (!powerSaverActive) return;
@@ -10573,7 +10639,6 @@ closeNextMatchTeamsModal();
 closePowerSaverNextPicker();
 if (autoStart) {
 startNewMatch(keepPowerSaver);
-showToast(`${scoreTeamAText} × ${scoreTeamBText}`, 'trophy', 2000);
 } else {
 stopTimerTicker();
 timerRunning = false;
@@ -10592,7 +10657,6 @@ timerWasRunningBeforeGoalEnd = false;
 updateScoreboardUI();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
-showToast(`تم التجهيز: ${scoreTeamAText} × ${scoreTeamBText}`, 'success', 2000);
 }
 }
 function getTeamCaptainName(idx) {
@@ -10648,16 +10712,6 @@ updateScoreboardUI();
 function changeMatchScore(side, delta) {
 const isUndoingGoalWin = matchEnded && matchEndReason === 'goals' && delta < 0 && matchWinnerSide === side;
 if (matchEnded && !isUndoingGoalWin) return;
-if (!timerRunning && !timerHasStarted && !matchEnded && matchScoreA === 0 && matchScoreB === 0 && delta > 0) {
-showToast('اضغط «ابدأ الماتش» أولاً', 'info', 1500);
-const startBtn = document.getElementById(powerSaverActive ? 'powerSaverPlayPauseBtn' : 'timerStartPauseBtn');
-if (startBtn) {
-startBtn.classList.remove('score-pop-anim');
-void startBtn.offsetWidth;
-startBtn.classList.add('score-pop-anim');
-}
-return;
-}
 if (side === 'A') {
 matchScoreA = Math.max(0, matchScoreA + delta);
 } else {
@@ -10977,7 +11031,6 @@ openNextMatchTeamsModal();
 }
 } else {
 if (clearedCurrentMatchStat) saveActiveMatchState();
-showToast('تم التراجع عن آخر نتيجة', 'refresh', 1700);
 }
 }, 'warn', 'تراجع');
 }
@@ -11056,7 +11109,6 @@ matchSessionHistory = [];
 lastRecordedMatchId = null;
 saveMatchSessionStats();
 renderMatchSessionStatsUI();
-showToast('تم مسح جدول الانتصارات', 'trash', 1600);
 }, 'warn', 'مسح الجدول');
 }
 function handleMatchGoalVictory(side) {
@@ -11281,7 +11333,6 @@ updateScoreboardUI();
 updateMatchTimerUI(true);
 renderMatchSessionStatsUI();
 requestAnimationFrame(resizeVisibleMatchNameFields);
-showToast(restoredFromApproved ? 'تم التصفير مع الإبقاء على الكباتن' : 'تم تصفير إدارة الماتش', 'trash', 1700);
 }
 function formatClockTime(totalSec) {
 const safe = Math.max(0, Math.floor(totalSec));
@@ -11495,9 +11546,6 @@ if (timerMinHoldIntervalId) {
 clearInterval(timerMinHoldIntervalId);
 timerMinHoldIntervalId = null;
 }
-if (!suppressSummary && timerMinHoldLiveTouched && (timerRunning || timerHasStarted) && !matchEnded) {
-showToast(`تم تعديل الوقت إلى ${formatClockTime(timerRemainingSec)}`, 'clock', 1400);
-}
 timerMinHoldLiveTouched = false;
 }
 function startTimerMinHold(deltaMin) {
@@ -11577,7 +11625,6 @@ closeTimerInlineEdit();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-showToast(`تم ضبط المدة على ${mins} دقيقة`, 'clock', 1400);
 }
 function adjustTimerMinutes(deltaMin, silent = false) {
 if (matchEnded) return;
@@ -11614,7 +11661,6 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-if (!silent) showToast('تم إضافة دقيقة بدل ضايع', 'clock', 1400);
 } else if (deltaMin < 0) {
 if (timerRemainingSec <= 60) return;
 const subSec = Math.min(60 * Math.abs(deltaMin), timerRemainingSec - 1);
@@ -11627,7 +11673,6 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-if (!silent) showToast('تم تقليل دقيقة', 'clock', 1300);
 }
 }
 function syncRunningTimerTick() {
@@ -11729,11 +11774,6 @@ updateScoreboardUI();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-if (shouldResetScores) {
-showToast('تمت إعادة الماتش والأهداف', 'refresh', 1600);
-} else if (matchScoreA > 0 || matchScoreB > 0) {
-showToast('تمت إعادة الوقت فقط', 'refresh', 1600);
-}
 }
 function toggleTimerSound() {
 timerSoundEnabled = !timerSoundEnabled;
@@ -11741,7 +11781,6 @@ try {
 localStorage.setItem(TIMER_SOUND_STORAGE_KEY, timerSoundEnabled ? '1' : '0');
 } catch (err) {}
 updateMatchTimerUI(true);
-showToast(timerSoundEnabled ? 'الصفارة: مفعّلة' : 'الصفارة: مكتومة', 'info', 1200);
 }
 const IS_IOS_WEBKIT = /iP(?:hone|ad|od)/i.test(navigator.userAgent || '')
 || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
@@ -11984,10 +12023,7 @@ wasOfflineInSession = true;
 showToast('أنت بدون إنترنت • التطبيق يعمل أوفلاين', 'info', 2200);
 });
 window.addEventListener('online', () => {
-if (wasOfflineInSession) {
 wasOfflineInSession = false;
-showToast('عاد الاتصال بالإنترنت', 'success', 1600);
-}
 triggerSafeSwUpdateCheck(false);
 });
 document.addEventListener('visibilitychange', () => {
@@ -12052,7 +12088,6 @@ const markOfflineReady = () => {
 try {
 if (localStorage.getItem(SW_READY_STORAGE_KEY) !== '1') {
 localStorage.setItem(SW_READY_STORAGE_KEY, '1');
-showToast('التطبيق جاهز للعمل بدون إنترنت', 'success', 2200);
 }
 } catch (err) {}
 };
@@ -12145,9 +12180,6 @@ scheduleAudioAutoSuspend(180);
 }
 };
 window.addEventListener('pointerdown', rearmOnFirstInteraction, { once: true, passive: true });
-showToast('تم استكمال الماتش الجاري', 'clock', 2000);
-} else if (timerHasStarted || matchScoreA > 0 || matchScoreB > 0) {
-showToast('تم استعادة حالة الماتش', 'clock', 2000);
 }
 }
 ['savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
