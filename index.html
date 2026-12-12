@@ -903,10 +903,7 @@ padding: 5px 8px;
 }
 .match-end-drawer-veil {
 position: fixed;
-top: var(--app-header-total);
-left: 0;
-right: 0;
-bottom: 0;
+inset: 0;
 pointer-events: none;
 z-index: 20;
 }
@@ -10595,8 +10592,16 @@ scoreTeamBText = chosen.name;
 scoreTeamBManual = chosen.manual;
 }
 }
+const prevOrder = new Map(
+(Array.isArray(matchWaitingQueue) ? matchWaitingQueue : []).map((q, i) => [q.idx, i])
+);
 matchWaitingQueue = candidates
 .filter(c => c.idx !== scoreTeamAIdx && c.idx !== scoreTeamBIdx)
+.sort((a, b) => {
+const pa = prevOrder.has(a.idx) ? prevOrder.get(a.idx) : 999;
+const pb = prevOrder.has(b.idx) ? prevOrder.get(b.idx) : 999;
+return pa - pb || a.idx - b.idx;
+})
 .map(c => ({ idx: c.idx, name: c.name, manual: c.manual }));
 updateScoreboardUI();
 }
@@ -11415,8 +11420,10 @@ updatePowerSaverUI(false);
 startMatchEndFlashSequence();
 playRefereeWhistle(true);
 try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
+if (!powerSaverActive) {
 const summary = getMatchEndSummary();
 showToast(summary.fullText, 'trophy', 3000);
+}
 }
 function handleMatchTimeExpired() {
 timerRunning = false;
@@ -11443,8 +11450,10 @@ updatePowerSaverUI(false);
 startMatchEndFlashSequence();
 playRefereeWhistle(true);
 try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 420]); } catch (e) {}
+if (!powerSaverActive) {
 const summary = getMatchEndSummary();
 showToast(summary.fullText, summary.isDraw ? 'clock' : 'trophy', 3000);
+}
 }
 function startNewMatch(keepPowerSaver = false) {
 clearMatchEndFlashTimer();
@@ -12251,20 +12260,34 @@ const activeTeams = getActiveMatchTeams();
 if (activeTeams.length < 3) return [];
 const activeByIdx = new Map(activeTeams.map(t => [t.idx, t]));
 const ordered = [];
-const seen = new Set([scoreTeamAIdx, scoreTeamBIdx]);
+const seenIdx = new Set([scoreTeamAIdx, scoreTeamBIdx]);
+const playingNormNames = new Set(
+[
+scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx),
+scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx)
+]
+.map(n => normalizeName(n))
+.filter(Boolean)
+);
+const canInclude = (team) => {
+if (!team || seenIdx.has(team.idx)) return false;
+const norm = normalizeName(team.name);
+if (norm && playingNormNames.has(norm)) return false;
+return true;
+};
 if (Array.isArray(matchWaitingQueue)) {
 matchWaitingQueue.forEach(item => {
-if (!item || seen.has(item.idx)) return;
+if (!item || seenIdx.has(item.idx)) return;
 const live = activeByIdx.get(item.idx);
-if (live) {
-seen.add(live.idx);
+if (canInclude(live)) {
+seenIdx.add(live.idx);
 ordered.push(live);
 }
 });
 }
 activeTeams.forEach(team => {
-if (!seen.has(team.idx)) {
-seen.add(team.idx);
+if (canInclude(team)) {
+seenIdx.add(team.idx);
 ordered.push(team);
 }
 });
