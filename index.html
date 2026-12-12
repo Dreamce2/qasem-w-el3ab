@@ -746,6 +746,105 @@ color: #e2bf7f;
 border-color: rgba(251, 191, 36, 0.92);
 color: #fde68a;
 }
+/* OLED Notice Band directly above Scoreboard (v78) */
+.ps-notice-band {
+position: relative;
+width: 100%;
+min-height: 28px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.ps-inline-toast-slot {
+position: absolute;
+inset: 0;
+z-index: 30;
+display: flex;
+align-items: center;
+justify-content: center;
+pointer-events: none;
+}
+.ps-inline-toast-slot.hidden {
+display: none;
+}
+.ps-oled-toast-pill {
+position: relative;
+overflow: hidden;
+max-width: 100%;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+padding: 4px 13px 5px;
+border-radius: 9999px;
+border-width: 1px;
+border-style: solid;
+background-color: #000000;
+font-size: 11px;
+font-weight: 800;
+line-height: 1.3;
+transform: translateY(6px) scale(0.96);
+opacity: 0;
+transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+will-change: transform, opacity;
+}
+.ps-oled-toast-pill.is-open {
+transform: translateY(0) scale(1);
+opacity: 1;
+}
+.ps-oled-toast-pill.tone-success {
+border-color: rgba(6, 95, 70, 0.88);
+color: #7fb8a0;
+}
+.ps-oled-toast-pill.tone-warn {
+border-color: rgba(146, 64, 14, 0.88);
+color: #c4a166;
+}
+.ps-oled-toast-pill.tone-error {
+border-color: rgba(136, 19, 55, 0.88);
+color: #cf7a7a;
+}
+.ps-oled-toast-pill.tone-info {
+border-color: rgba(56, 66, 82, 0.9);
+color: #8fa69c;
+}
+#matchPowerSaverOverlay.ps-bright .ps-oled-toast-pill.tone-success {
+border-color: rgba(16, 185, 129, 0.78);
+color: #a7f3d0;
+}
+#matchPowerSaverOverlay.ps-bright .ps-oled-toast-pill.tone-warn {
+border-color: rgba(217, 119, 6, 0.82);
+color: #fde68a;
+}
+#matchPowerSaverOverlay.ps-bright .ps-oled-toast-pill.tone-error {
+border-color: rgba(225, 29, 72, 0.82);
+color: #fecdd3;
+}
+#matchPowerSaverOverlay.ps-bright .ps-oled-toast-pill.tone-info {
+border-color: rgba(100, 116, 139, 0.72);
+color: #cbd5e1;
+}
+.ps-oled-toast-pill svg {
+opacity: 0.78;
+}
+.ps-oled-toast-pill .toast-matte-life {
+height: 1px;
+opacity: 0.45;
+}
+/* 1-second Action Confirm Flash for Reset / Clear Buttons (v78) */
+@keyframes btnActionConfirmPulse {
+0% { transform: scale(0.94); }
+40% { transform: scale(1.04); }
+100% { transform: scale(1); }
+}
+.btn-action-flash {
+background-color: #0d352d !important;
+border-color: #34d399 !important;
+color: #a7f3d0 !important;
+box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.34) !important;
+opacity: 1 !important;
+animation: btnActionConfirmPulse 0.34s cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
+}
 #timerDisplay {
 font-size: clamp(4.35rem, 19vw, 5.35rem);
 line-height: 0.92;
@@ -971,7 +1070,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <span id="headerTimerLabel" class="tabular-nums text-xs leading-none whitespace-nowrap">الماتش</span>
 <span id="headerTimerScore" dir="ltr" class="hidden header-score-chip tabular-nums">0-0</span>
 </button>
-<button type="button" onclick="clearAllPlayers(false)" title="تصفير القائمة وإعادة الضبط" aria-label="تصفير القائمة" class="badge-stable w-8 h-8 rounded-xl bg-[#131c31] border border-slate-700/80 text-slate-400 hover:text-rose-300 flex items-center justify-center shrink-0 active:scale-95">
+<button type="button" id="headerClearAllBtn" data-icon-only="1" onclick="clearAllPlayers(false)" title="تصفير القائمة وإعادة الضبط" aria-label="تصفير القائمة" class="badge-stable w-8 h-8 rounded-xl bg-[#3b1523] border border-[#882d46] text-[#fecdd3] flex items-center justify-center shrink-0 active:scale-95">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polyline points="3 6 5 6 21 6"/>
 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -1170,7 +1269,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span class="leading-none">عشوائي</span>
 </button>
-<button type="button" onclick="clearAllPlayers(true)" class="badge-stable h-[34px] px-1.5 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[9.5px] sm:text-[10px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden active:scale-95">
+<button type="button" id="rosterClearAllBtn" onclick="clearAllPlayers(true)" class="badge-stable h-[34px] px-1.5 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[9.5px] sm:text-[10px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden active:scale-95">
 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polyline points="3 6 5 6 21 6"/>
 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -1862,7 +1961,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <h3 class="text-xs font-black text-white truncate">إدارة الماتش</h3>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<button type="button" onclick="resetAllMatchManager()" title="تصفير وإعادة تعيين كل بيانات إدارة الماتش" class="badge-stable h-7 px-2 rounded-lg bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold text-[11px] flex items-center gap-1 active:scale-95">
+<button type="button" id="matchResetAllBtn" onclick="resetAllMatchManager()" title="تصفير وإعادة تعيين كل بيانات إدارة الماتش" class="badge-stable h-7 px-2.5 rounded-xl bg-[#3b1523] border border-[#882d46] text-[#fecdd3] font-extrabold text-[11px] flex items-center justify-center gap-1 active:scale-95">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polyline points="3 6 5 6 21 6"/>
 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -1962,7 +2061,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span class="truncate">عداد الأهداف <span class="text-[9.5px] font-bold text-slate-500">(اضغط للزيادة)</span></span>
 </span>
-<button type="button" id="resetMatchScoresBtn" onclick="resetMatchScores()" class="badge-stable text-[10px] font-extrabold text-[#cbd5e1] px-2 py-0.5 rounded-md bg-[#1e293b] border border-[#334155] whitespace-nowrap shrink-0 active:scale-95 disabled:opacity-40 disabled:pointer-events-none">تصفير الأهداف</button>
+<button type="button" id="resetMatchScoresBtn" onclick="resetMatchScores()" class="badge-stable text-[10px] font-extrabold text-[#fecdd3] px-2.5 py-0.5 rounded-lg bg-[#3b1523] border border-[#882d46] whitespace-nowrap shrink-0 flex items-center justify-center gap-1 active:scale-95 disabled:opacity-40 disabled:pointer-events-none">تصفير الأهداف</button>
 </div>
 <div id="matchWinnerBanner" class="hidden items-center justify-between gap-2 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/45 text-amber-100">
 <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -2199,10 +2298,22 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 </div>
-<div id="powerSaverMainContent" class="relative z-20 flex-1 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-4 py-3">
-<div class="text-center space-y-2 w-full">
+<div id="powerSaverMainContent" class="relative z-20 flex-1 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-2 py-2">
+<div class="text-center space-y-1.5 w-full">
 <div id="powerSaverClock" class="font-black text-[#8fa69c] tabular-nums whitespace-nowrap">15:00</div>
 <div id="powerSaverStatusLine" class="text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2">أهداف الفوز: 3 أهداف</div>
+</div>
+<div id="powerSaverNoticeBand" class="ps-notice-band">
+<div id="powerSaverLockHint" class="hidden w-full text-center">
+<button type="button" id="powerSaverLockHintBtn" onclick="handlePowerSaverLockClick()" onpointerdown="onPowerSaverLockPointerDown()" onpointerup="cancelPowerSaverLockHold()" onpointerleave="cancelPowerSaverLockHold()" onpointercancel="cancelPowerSaverLockHold()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black border border-amber-900/80 text-[10.5px] font-extrabold text-[#c4a166] active:opacity-75">
+<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+</svg>
+<span id="powerSaverLockHintText">الشاشة مقفولة • اضغط مرتين للفتح</span>
+</button>
+</div>
+<div id="powerSaverToastSlot" class="ps-inline-toast-slot hidden" aria-live="polite"></div>
 </div>
 <div class="w-full grid grid-cols-11 items-stretch gap-2">
 <div class="ps-score-card col-span-5 rounded-2xl bg-black/80 border border-neutral-800/90 px-2 py-3 flex flex-col items-center justify-between gap-2">
@@ -2247,15 +2358,6 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 </button>
 </div>
-</div>
-<div id="powerSaverLockHint" class="hidden relative z-20 w-full max-w-md mx-auto text-center pb-1 shrink-0">
-<button type="button" id="powerSaverLockHintBtn" onclick="handlePowerSaverLockClick()" onpointerdown="onPowerSaverLockPointerDown()" onpointerup="cancelPowerSaverLockHold()" onpointerleave="cancelPowerSaverLockHold()" onpointercancel="cancelPowerSaverLockHold()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black border border-amber-900/80 text-[10.5px] font-extrabold text-[#c4a166] active:opacity-75">
-<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-<path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-</svg>
-<span id="powerSaverLockHintText">الشاشة مقفولة • اضغط مرتين للفتح</span>
-</button>
 </div>
 <div id="powerSaverNextPicker" onclick="if(event.target===this) dismissNextMatchModal(true)" class="fixed inset-0 z-30 bg-black/95 hidden items-center justify-center p-4">
 <div id="psNextPickerCard" class="bg-black border border-neutral-800 rounded-2xl p-3 max-w-[310px] w-full space-y-2.5">
@@ -3667,6 +3769,7 @@ localStorage.setItem(MATCH_RULES_STORAGE_KEY, matchRulesText);
 } catch (err) {}
 renderMatchRulesUI();
 closeMatchRulesModal();
+showToast('تم حفظ نظام اللعب', 'trophy', 1500);
 }
 function escapeHtml(str) {
 return String(str ?? '')
@@ -3693,7 +3796,7 @@ if (activeToastCleanupTimer) {
 clearTimeout(activeToastCleanupTimer);
 activeToastCleanupTimer = null;
 }
-['toastContainer', 'matchModalToastSlot', 'approvedModalToastSlot'].forEach(id => {
+['toastContainer', 'matchModalToastSlot', 'approvedModalToastSlot', 'powerSaverToastSlot'].forEach(id => {
 const el = document.getElementById(id);
 if (el) {
 el.innerHTML = '';
@@ -3703,10 +3806,21 @@ resetModalToastSlotPin(el);
 });
 }
 function resolveActiveModalToastTarget() {
-if (typeof powerSaverActive !== 'undefined' && powerSaverActive) return null;
+if (typeof powerSaverActive !== 'undefined' && powerSaverActive) {
+const psPicker = document.getElementById('powerSaverNextPicker');
+const isPickerOpen = Boolean(psPicker && !psPicker.classList.contains('hidden'));
+if (!isPickerOpen) {
+const psSlot = document.getElementById('powerSaverToastSlot');
+if (psSlot) {
+return { mode: 'oled', slot: psSlot, card: null };
+}
+}
+return null;
+}
 const matchModal = document.getElementById('matchTimerModal');
 if (matchModal && !matchModal.classList.contains('hidden')) {
 return {
+mode: 'modal',
 slot: document.getElementById('matchModalToastSlot'),
 card: document.getElementById('matchTimerModalCard')
 };
@@ -3714,6 +3828,7 @@ card: document.getElementById('matchTimerModalCard')
 const approvedModal = document.getElementById('approvedDrawModal');
 if (approvedModal && !approvedModal.classList.contains('hidden')) {
 return {
+mode: 'modal',
 slot: document.getElementById('approvedModalToastSlot'),
 card: document.getElementById('approvedDrawModalCard')
 };
@@ -3730,15 +3845,41 @@ slot.style.left = `${Math.round(rect.left)}px`;
 slot.style.width = `${Math.round(rect.width)}px`;
 }
 }
+const actionBtnFlashTimers = new WeakMap();
+function flashActionButton(elOrId, doneText = null, durationMs = 1000) {
+const btn = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+if (!btn) return;
+const prev = actionBtnFlashTimers.get(btn);
+if (prev) {
+clearTimeout(prev.timer);
+btn.innerHTML = prev.origHtml;
+btn.classList.remove('btn-action-flash');
+}
+const origHtml = btn.innerHTML;
+btn.classList.remove('btn-action-flash');
+void btn.offsetWidth;
+btn.classList.add('btn-action-flash');
+if (doneText !== null) {
+btn.innerHTML = `${CHECK_ICON_SVG}<span>${escapeHtml(doneText)}</span>`;
+} else if (btn.dataset.iconOnly === '1') {
+btn.innerHTML = CHECK_ICON_SVG;
+}
+const timer = setTimeout(() => {
+btn.classList.remove('btn-action-flash');
+btn.innerHTML = origHtml;
+actionBtnFlashTimers.delete(btn);
+}, durationMs);
+actionBtnFlashTimers.set(btn, { timer, origHtml });
+}
 function showToast(message, icon = 'ℹ️', duration = 1800) {
 const modalTarget = resolveActiveModalToastTarget();
-const useModalSlot = Boolean(modalTarget && modalTarget.slot);
-const targetContainer = useModalSlot ? modalTarget.slot : document.getElementById('toastContainer');
+const toastMode = modalTarget && modalTarget.slot ? modalTarget.mode : 'global';
+const targetContainer = toastMode !== 'global' ? modalTarget.slot : document.getElementById('toastContainer');
 if (!targetContainer) return;
 dismissActiveToast();
-if (useModalSlot) {
+if (toastMode === 'modal') {
 positionModalToastSlot(targetContainer, modalTarget.card);
-} else {
+} else if (toastMode === 'global') {
 syncToastAnchorPosition();
 }
 targetContainer.classList.remove('hidden');
@@ -3753,7 +3894,10 @@ const toneClass = isError
 ? 'tone-success'
 : 'tone-info';
 const toast = document.createElement('div');
-if (useModalSlot) {
+if (toastMode === 'oled') {
+toast.className = `ps-oled-toast-pill ${toneClass}`;
+toast.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3 h-3')}</span><span class="toast-matte-text">${escapeHtml(message)}</span><span class="toast-matte-life" aria-hidden="true"></span>`;
+} else if (toastMode === 'modal') {
 toast.className = `modal-top-toast-bar ${toneClass}`;
 toast.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3 h-3')}</span><span class="toast-matte-text">${escapeHtml(message)}</span><span class="toast-matte-life" aria-hidden="true"></span>`;
 } else {
@@ -4136,6 +4280,12 @@ renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
 saveData();
 renderPlayers();
+if (instant) {
+flashActionButton('rosterClearAllBtn', 'تم المسح', 1000);
+} else {
+flashActionButton('headerClearAllBtn', null, 1000);
+}
+showToast('تم مسح القائمة', 'trash', 1600);
 };
 if (instant) {
 doClear();
@@ -4754,6 +4904,7 @@ constraints = [];
 resetDrawHistory();
 saveData();
 renderConstraints();
+showToast('تم مسح كل الشروط', 'trash', 1500);
 }
 function updateClearConstraintsBtnUI() {
 const btn = document.getElementById('btnClearAllConstraints');
@@ -6637,6 +6788,7 @@ setApprovedModalExportButtonsDisabled(false);
 function toggleSelectApprovedDraw(drawIdx) {
 if (isDrawingBusy(true)) return;
 if (drawIdx < 0 || drawIdx >= allGeneratedDraws.length) return;
+const isMulti = allGeneratedDraws.length > 1;
 if (selectedDrawIdx === drawIdx) {
 selectedDrawIdx = null;
 saveGeneratedDrawsState();
@@ -6649,6 +6801,7 @@ scoreTeamBIdx = 1;
 syncIdleScoreboardWithTeamInputs(true);
 }
 renderMatchTeamsInputs();
+showToast('تم إلغاء اعتماد التشكيلة', 'info', 1500);
 return;
 }
 selectedDrawIdx = drawIdx;
@@ -6656,6 +6809,11 @@ saveGeneratedDrawsState();
 renderAllResults(false, -2);
 syncMatchTeamsFromApprovedDraw(true);
 renderMatchTeamsInputs();
+showToast(
+isMulti ? `تم اعتماد التشكيلة ${drawIdx + 1} للماتش` : 'تم اعتماد التشكيلة للماتش',
+'success',
+1700
+);
 }
 function clearGeneratedTeams() {
 if (isMultiDrawing || isSingleDrawing) return;
@@ -6677,6 +6835,8 @@ saveGeneratedDrawsState();
 renderMatchTeamsInputs();
 if (grid) grid.innerHTML = '';
 if (wrapper) wrapper.classList.add('hidden');
+flashActionButton('btnClearDraw', 'تم المسح', 1000);
+showToast('تم مسح التقسيمات', 'trash', 1500);
 }
 function deleteSingleDraw(drawIdx) {
 if (isMultiDrawing || isSingleDrawing) return;
@@ -11031,6 +11191,7 @@ openNextMatchTeamsModal();
 }
 } else {
 if (clearedCurrentMatchStat) saveActiveMatchState();
+showToast('تم التراجع عن آخر نتيجة', 'refresh', 1600);
 }
 }, 'warn', 'تراجع');
 }
@@ -11109,6 +11270,7 @@ matchSessionHistory = [];
 lastRecordedMatchId = null;
 saveMatchSessionStats();
 renderMatchSessionStatsUI();
+showToast('تم مسح جدول الانتصارات', 'trash', 1600);
 }, 'warn', 'مسح الجدول');
 }
 function handleMatchGoalVictory(side) {
@@ -11333,6 +11495,8 @@ updateScoreboardUI();
 updateMatchTimerUI(true);
 renderMatchSessionStatsUI();
 requestAnimationFrame(resizeVisibleMatchNameFields);
+flashActionButton('matchResetAllBtn', 'تم', 1000);
+showToast(restoredFromApproved ? 'تم التصفير مع الإبقاء على الكباتن' : 'تم تصفير إدارة الماتش', 'trash', 1700);
 }
 function formatClockTime(totalSec) {
 const safe = Math.max(0, Math.floor(totalSec));
@@ -11774,6 +11938,14 @@ updateScoreboardUI();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
+flashActionButton('timerResetBtn', 'تم', 950);
+if (shouldResetScores) {
+showToast('تمت إعادة الماتش والأهداف', 'refresh', 1500);
+} else if (matchScoreA > 0 || matchScoreB > 0) {
+showToast('تمت إعادة الوقت فقط', 'refresh', 1500);
+} else {
+showToast('تمت إعادة الوقت', 'refresh', 1400);
+}
 }
 function toggleTimerSound() {
 timerSoundEnabled = !timerSoundEnabled;
@@ -11781,6 +11953,7 @@ try {
 localStorage.setItem(TIMER_SOUND_STORAGE_KEY, timerSoundEnabled ? '1' : '0');
 } catch (err) {}
 updateMatchTimerUI(true);
+showToast(timerSoundEnabled ? 'الصفارة: مفعّلة' : 'الصفارة: مكتومة', 'info', 1200);
 }
 const IS_IOS_WEBKIT = /iP(?:hone|ad|od)/i.test(navigator.userAgent || '')
 || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
@@ -11882,12 +12055,17 @@ console.error('Whistle audio error:', err);
 }
 function resetMatchScores() {
 if (matchEnded) return;
+const hadScores = matchScoreA > 0 || matchScoreB > 0;
 matchScoreA = 0;
 matchScoreB = 0;
 matchWinnerSide = null;
 updateScoreboardUI();
 updatePowerSaverUI(false);
 saveActiveMatchState();
+flashActionButton('resetMatchScoresBtn', 'تم', 950);
+if (hadScores) {
+showToast('تم تصفير الأهداف', 'refresh', 1400);
+}
 }
 function updateScoreboardUI(deferSave = false) {
 const valA = document.getElementById('scoreTeamAVal');
@@ -12180,6 +12358,7 @@ scheduleAudioAutoSuspend(180);
 }
 };
 window.addEventListener('pointerdown', rearmOnFirstInteraction, { once: true, passive: true });
+showToast('تم استكمال الماتش الجاري', 'clock', 1800);
 }
 }
 ['savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
