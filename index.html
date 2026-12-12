@@ -36,6 +36,7 @@ overflow-wrap: break-word;
 --app-header-top-gap: 13px;
 --app-header-h: 50px;
 --app-header-total: calc(env(safe-area-inset-top, 0px) + var(--app-header-top-gap) + var(--app-header-h));
+--app-toast-slot-h: 26px;
 }
 html {
 width: 100%;
@@ -169,8 +170,8 @@ overflow-x: hidden;
 overscroll-behavior-y: contain;
 -webkit-overflow-scrolling: touch;
 touch-action: pan-y;
-scroll-padding-top: 0.5rem;
-padding-top: 0.5rem;
+scroll-padding-top: calc(var(--app-toast-slot-h) + 4px);
+padding-top: calc(var(--app-toast-slot-h) + 4px);
 scrollbar-width: none;
 -ms-overflow-style: none;
 }
@@ -207,10 +208,110 @@ overflow: hidden;
 pointer-events: none;
 }
 body.fullscreen-modal-open:not(.power-saver-active) #toastContainer {
-top: calc(env(safe-area-inset-top, 0px) + var(--app-header-top-gap));
+top: auto;
+bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+padding-left: 12px;
+padding-right: 12px;
+display: flex;
+justify-content: center;
+overflow: visible;
 }
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer.hidden {
+display: none;
+}
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar {
+width: auto;
+max-width: min(26rem, calc(100vw - 24px));
+padding: 5px 13px 6px;
+border-radius: 9999px;
+border-width: 1px;
+border-style: solid;
+transform: translateY(10px) scale(0.96);
+opacity: 0;
+overflow: hidden;
+box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55);
+}
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.is-open {
+transform: translateY(0) scale(1);
+opacity: 1;
+}
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-success { border-color: rgba(16, 185, 129, 0.52); }
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-warn { border-color: rgba(245, 158, 11, 0.55); }
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-error { border-color: rgba(244, 63, 94, 0.55); }
+body.fullscreen-modal-open:not(.power-saver-active) #toastContainer .toast-matte-bar.tone-info { border-color: rgba(56, 189, 248, 0.5); }
 body.power-saver-active #toastContainer {
 top: max(3.6rem, calc(env(safe-area-inset-top, 0px) + 3.1rem));
+}
+.match-modal-toast-slot {
+position: absolute;
+left: 0;
+right: 0;
+bottom: calc(100% + 6px);
+z-index: 30;
+display: flex;
+justify-content: center;
+pointer-events: none;
+}
+.match-modal-toast-slot.hidden {
+display: none;
+}
+.match-modal-toast-pill {
+position: relative;
+overflow: hidden;
+max-width: 100%;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+padding: 4.5px 12px 5.5px;
+border-radius: 9999px;
+border-width: 1px;
+border-style: solid;
+font-size: 11px;
+font-weight: 800;
+line-height: 1.3;
+box-shadow: 0 6px 18px -5px rgba(0, 0, 0, 0.6);
+transform: translateY(6px) scale(0.96);
+opacity: 0;
+transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+will-change: transform, opacity;
+}
+.match-modal-toast-pill.is-open {
+transform: translateY(0) scale(1);
+opacity: 1;
+}
+.match-modal-toast-pill.tone-success {
+background-color: #0b2421;
+border-color: rgba(16, 185, 129, 0.55);
+color: #a7f3d0;
+}
+.match-modal-toast-pill.tone-warn {
+background-color: #24190c;
+border-color: rgba(245, 158, 11, 0.58);
+color: #fde68a;
+}
+.match-modal-toast-pill.tone-error {
+background-color: #260d17;
+border-color: rgba(244, 63, 94, 0.58);
+color: #fecdd3;
+}
+.match-modal-toast-pill.tone-info {
+background-color: #101b30;
+border-color: rgba(56, 189, 248, 0.52);
+color: #e2e8f0;
+}
+.timer-inline-input::-webkit-outer-spin-button,
+.timer-inline-input::-webkit-inner-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+.timer-inline-input {
+-moz-appearance: textfield;
+}
+.score-team-name-fit {
+display: inline-block;
+max-width: 100%;
+transform-origin: center center;
 }
 .toast-matte-bar {
 position: relative;
@@ -1742,17 +1843,25 @@ border-color: rgba(52, 211, 153, 0.72);
 <div class="mt-2 space-y-2">
 <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-2 text-center">
 <div class="flex items-center justify-between gap-1 py-1">
-<button type="button" id="btnIncTimerMin" onclick="adjustTimerMinutes(1)" title="زيادة دقيقة" aria-label="زيادة دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
+<button type="button" id="btnIncTimerMin" onclick="onTimerMinBtnClick(1)" onpointerdown="startTimerMinHold(1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="زيادة دقيقة (اضغط مطولاً للتسريع)" aria-label="زيادة دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="12" y1="5" x2="12" y2="19"/>
 <line x1="5" y1="12" x2="19" y2="12"/>
 </svg>
 </button>
-<div id="timerDisplay" class="font-black text-white tabular-nums whitespace-nowrap flex-1 text-center">15:00</div>
-<button type="button" id="btnDecTimerMin" onclick="adjustTimerMinutes(-1)" title="تقليل دقيقة" aria-label="تقليل دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
+<div id="timerDisplay" onclick="openTimerInlineEdit()" title="اضغط لتعديل الدقائق مباشرة" class="font-black text-white tabular-nums whitespace-nowrap flex-1 text-center cursor-pointer">15:00</div>
+<button type="button" id="btnDecTimerMin" onclick="onTimerMinBtnClick(-1)" onpointerdown="startTimerMinHold(-1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="تقليل دقيقة (اضغط مطولاً للتسريع)" aria-label="تقليل دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="5" y1="12" x2="19" y2="12"/>
 </svg>
+</button>
+</div>
+<div id="timerInlineEditBar" class="hidden items-center justify-center gap-1.5 pb-1">
+<span class="text-[10.5px] font-extrabold text-slate-400 whitespace-nowrap">المدة (دقيقة):</span>
+<input type="number" id="timerMinutesDirectInput" min="1" max="90" inputmode="numeric" aria-label="مدة الماتش بالدقائق" onkeydown="if(event.key==='Enter'){event.preventDefault();applyTimerInlineEdit();}else if(event.key==='Escape'){event.stopPropagation();closeTimerInlineEdit();}" class="timer-inline-input w-12 h-7 rounded-lg bg-slate-900 border border-emerald-500 text-center text-xs font-black text-white tabular-nums focus:outline-none focus:border-emerald-500" />
+<button type="button" onclick="applyTimerInlineEdit()" class="badge-stable h-7 px-2.5 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-black active:scale-95">تطبيق</button>
+<button type="button" onclick="closeTimerInlineEdit()" aria-label="إلغاء" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
+<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -1770,6 +1879,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="btnIncTargetGoals" onclick="changeTargetGoals(1)" aria-label="زيادة أهداف الفوز" class="badge-stable w-6 h-full rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none shrink-0">+</button>
 </div>
 </div>
+<div class="relative">
+<div id="matchModalToastSlot" class="match-modal-toast-slot hidden" aria-live="polite"></div>
 <div class="flex items-center gap-1">
 <button type="button" id="timerStartPauseBtn" onclick="toggleMatchTimer()" class="badge-stable flex-1 min-w-0 h-8 px-2 rounded-lg bg-[#10b981] border border-[#34d399] text-[#020617] font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap active:scale-[0.97] shadow-sm">
 <span id="timerStartPauseIcon" class="flex items-center justify-center shrink-0">
@@ -1792,6 +1903,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span id="powerSaverQuickLabel">توفير تلقائي</span>
 </button>
+</div>
 </div>
 </div>
 <div class="rounded-2xl bg-slate-950/75 border border-slate-800 p-2 space-y-1.5">
@@ -1825,8 +1937,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <span class="text-[8.5px] font-black tracking-wider text-slate-300">VS</span>
 </div>
 <div class="w-full rounded-xl bg-[#0a2620] border border-[#1c6b57] overflow-hidden flex flex-col">
-<button type="button" id="scoreTeamAHeader" onclick="cycleScoreTeamSide('A')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الأول" class="badge-stable relative w-full h-9 flex items-center justify-center bg-[#0a2620] border-b border-[#1c6b57]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
-<span id="scoreTeamAName" class="w-full text-[13px] font-black text-emerald-100 text-center leading-normal py-0.5 whitespace-nowrap overflow-hidden text-ellipsis">الفريق الأول</span>
+<button type="button" id="scoreTeamAHeader" onclick="cycleScoreTeamSide('A')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الأول" class="badge-stable relative w-full h-9 overflow-hidden flex items-center justify-center bg-[#0a2620] border-b border-[#1c6b57]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
+<span id="scoreTeamAName" class="score-team-name-fit text-[13px] font-black text-emerald-100 text-center leading-normal py-0.5 whitespace-nowrap">الفريق الأول</span>
 <span id="scoreTeamASwapIcon" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#0f382f] border border-[#247a64] text-emerald-200 flex items-center justify-center">
 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="m7 15 5 5 5-5"/>
@@ -1844,8 +1956,8 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 <div class="w-full rounded-xl bg-[#092032] border border-[#1f628c] overflow-hidden flex flex-col">
-<button type="button" id="scoreTeamBHeader" onclick="cycleScoreTeamSide('B')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الثاني" class="badge-stable relative w-full h-9 flex items-center justify-center bg-[#092032] border-b border-[#1f628c]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
-<span id="scoreTeamBName" class="w-full text-[13px] font-black text-sky-100 text-center leading-normal py-0.5 whitespace-nowrap overflow-hidden text-ellipsis">الفريق الثاني</span>
+<button type="button" id="scoreTeamBHeader" onclick="cycleScoreTeamSide('B')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الثاني" class="badge-stable relative w-full h-9 overflow-hidden flex items-center justify-center bg-[#092032] border-b border-[#1f628c]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
+<span id="scoreTeamBName" class="score-team-name-fit text-[13px] font-black text-sky-100 text-center leading-normal py-0.5 whitespace-nowrap">الفريق الثاني</span>
 <span id="scoreTeamBSwapIcon" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#0f334d] border border-[#2974a3] text-sky-200 flex items-center justify-center">
 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="m7 15 5 5 5-5"/>
@@ -3419,11 +3531,27 @@ modal?.classList.add('hidden');
 modal?.classList.remove('flex');
 popNavLayer('editMatchRulesModal');
 }
-function closeCustomModal() {
+let confirmPausedTimerRemainingMs = null;
+function resumeTimerAfterConfirmIfNeeded(remMs) {
+if (remMs === null || remMs === undefined) return;
+if (typeof timerRunning !== 'undefined' && timerRunning && !matchEnded) {
+timerEndTimestamp = Date.now() + remMs;
+timerRemainingSec = Math.max(1, Math.ceil(remMs / 1000));
+timerLastRenderedSec = -1;
+updateMatchTimerUI(false);
+scheduleNextTimerTick();
+}
+}
+function closeCustomModal(fromConfirmAction = false) {
 const modal = document.getElementById('customModal');
 modal?.classList.add('hidden');
 modal?.classList.remove('flex');
 popNavLayer('customModal');
+if (!fromConfirmAction && confirmPausedTimerRemainingMs !== null) {
+const remMs = confirmPausedTimerRemainingMs;
+confirmPausedTimerRemainingMs = null;
+resumeTimerAfterConfirmIfNeeded(remMs);
+}
 }
 function showAlert(message, icon = '⚠️', title = 'تنبيه') {
 const modal = document.getElementById('customModal');
@@ -3439,7 +3567,7 @@ if (msgEl) msgEl.textContent = message;
 if (cancelBtn) cancelBtn.classList.add('hidden');
 if (confirmBtn) {
 confirmBtn.textContent = 'حسناً';
-confirmBtn.onclick = () => closeCustomModal();
+confirmBtn.onclick = () => closeCustomModal(false);
 }
 modal.classList.remove('hidden');
 modal.classList.add('flex');
@@ -3453,18 +3581,27 @@ const msgEl = document.getElementById('modalMessage');
 const confirmBtn = document.getElementById('modalConfirmBtn');
 const cancelBtn = document.getElementById('modalCancelBtn');
 if (!modal) return;
+if (typeof timerRunning !== 'undefined' && timerRunning && !matchEnded && confirmPausedTimerRemainingMs === null) {
+confirmPausedTimerRemainingMs = Math.max(1000, timerEndTimestamp - Date.now());
+stopTimerTicker();
+}
 if (iconEl) iconEl.innerHTML = getUnifiedIconSvg(icon, 'w-4 h-4');
 if (titleEl) titleEl.textContent = title;
 if (msgEl) msgEl.textContent = message;
 if (cancelBtn) {
 cancelBtn.classList.remove('hidden');
-cancelBtn.onclick = () => closeCustomModal();
+cancelBtn.onclick = () => closeCustomModal(false);
 }
 if (confirmBtn) {
 confirmBtn.textContent = 'تأكيد';
 confirmBtn.onclick = () => {
-closeCustomModal();
+const pausedMs = confirmPausedTimerRemainingMs;
+confirmPausedTimerRemainingMs = null;
+closeCustomModal(true);
 if (typeof onConfirm === 'function') onConfirm();
+if (pausedMs !== null && typeof timerRunning !== 'undefined' && timerRunning && !matchEnded && !timerIntervalId) {
+resumeTimerAfterConfirmIfNeeded(pausedMs);
+}
 };
 }
 modal.classList.remove('hidden');
@@ -3501,10 +3638,7 @@ return String(str ?? '')
 }
 let activeToastTimer = null;
 let activeToastCleanupTimer = null;
-function showToast(message, icon = 'ℹ️', duration = 1800) {
-const container = document.getElementById('toastContainer');
-if (!container) return;
-syncToastAnchorPosition();
+function dismissActiveToast() {
 if (activeToastTimer) {
 clearTimeout(activeToastTimer);
 activeToastTimer = null;
@@ -3513,8 +3647,28 @@ if (activeToastCleanupTimer) {
 clearTimeout(activeToastCleanupTimer);
 activeToastCleanupTimer = null;
 }
-container.innerHTML = '';
-container.classList.remove('hidden');
+['toastContainer', 'matchModalToastSlot'].forEach(id => {
+const el = document.getElementById(id);
+if (el) {
+el.innerHTML = '';
+el.classList.add('hidden');
+}
+});
+}
+function isMatchModalToastContext() {
+if (typeof powerSaverActive !== 'undefined' && powerSaverActive) return false;
+const matchModal = document.getElementById('matchTimerModal');
+return Boolean(matchModal && !matchModal.classList.contains('hidden'));
+}
+function showToast(message, icon = 'ℹ️', duration = 1800) {
+const useMatchSlot = isMatchModalToastContext();
+const targetContainer = document.getElementById(useMatchSlot ? 'matchModalToastSlot' : 'toastContainer');
+if (!targetContainer) return;
+dismissActiveToast();
+if (!useMatchSlot) {
+syncToastAnchorPosition();
+}
+targetContainer.classList.remove('hidden');
 const isError = icon === '🚫' || icon === 'block';
 const isWarn = icon === '⚠️' || icon === 'warn';
 const isSuccess = ['✅', '⭐', '📸', '🎬', '📋', '⇄', '🔄', '🏆', 'success', 'star', 'image', 'video', 'copy', 'swap', 'refresh', 'trophy'].includes(icon);
@@ -3526,9 +3680,14 @@ const toneClass = isError
 ? 'tone-success'
 : 'tone-info';
 const toast = document.createElement('div');
+if (useMatchSlot) {
+toast.className = `match-modal-toast-pill ${toneClass}`;
+toast.innerHTML = `<span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3 h-3')}</span><span class="toast-matte-text">${escapeHtml(message)}</span><span class="toast-matte-life" aria-hidden="true"></span>`;
+} else {
 toast.className = `toast-matte-bar ${toneClass}`;
 toast.innerHTML = `<div class="toast-matte-inner"><span class="shrink-0 flex items-center justify-center">${getUnifiedIconSvg(icon, 'w-3 h-3')}</span><span class="toast-matte-text">${escapeHtml(message)}</span></div><span class="toast-matte-life" aria-hidden="true"></span>`;
-container.appendChild(toast);
+}
+targetContainer.appendChild(toast);
 const lifeEl = toast.querySelector('.toast-matte-life');
 requestAnimationFrame(() => {
 void toast.offsetWidth;
@@ -3543,8 +3702,8 @@ toast.classList.remove('is-open');
 activeToastTimer = null;
 activeToastCleanupTimer = setTimeout(() => {
 toast.remove();
-if (!container.childElementCount) {
-container.classList.add('hidden');
+if (!targetContainer.childElementCount) {
+targetContainer.classList.add('hidden');
 }
 activeToastCleanupTimer = null;
 }, 210);
@@ -6299,6 +6458,7 @@ syncSystemStatusBarColor(true);
 renderApprovedDrawModalContent();
 }
 function closeApprovedDrawModal() {
+dismissActiveToast();
 const modal = document.getElementById('approvedDrawModal');
 if (modal) {
 modal.classList.add('hidden');
@@ -6421,6 +6581,13 @@ if (selectedDrawIdx === drawIdx) {
 selectedDrawIdx = null;
 saveGeneratedDrawsState();
 renderAllResults(false, -2);
+if (matchTeamsAutoFilled && !isMatchInProgress() && !matchEnded) {
+matchTeamInputs = Array.from({ length: Math.max(2, Math.min(8, teamCount)) }, () => '');
+matchTeamsAutoFilled = false;
+scoreTeamAIdx = 0;
+scoreTeamBIdx = 1;
+syncIdleScoreboardWithTeamInputs(true);
+}
 renderMatchTeamsInputs();
 showToast('تم إلغاء اعتماد التشكيلة', 'info', 1600);
 return;
@@ -6428,6 +6595,7 @@ return;
 selectedDrawIdx = drawIdx;
 saveGeneratedDrawsState();
 renderAllResults(false, -2);
+syncMatchTeamsFromApprovedDraw(true);
 renderMatchTeamsInputs();
 showToast(
 isMulti ? `تم اعتماد التشكيلة ${drawIdx + 1} للماتش` : 'تم اعتماد التشكيلة للماتش',
@@ -8760,20 +8928,51 @@ function fitScoreTeamNameInput(el) {
 if (!el) return;
 const raw = (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') ? el.value : el.textContent;
 const text = String(raw || '').trim();
+el.style.transform = '';
+el.style.fontSize = '13px';
+const parent = el.parentElement;
+let availW = 0;
+if (parent && parent.clientWidth > 0) {
+const cs = window.getComputedStyle(parent);
+const padL = parseFloat(cs.paddingLeft) || 0;
+const padR = parseFloat(cs.paddingRight) || 0;
+availW = Math.max(48, parent.clientWidth - padL - padR - 2);
+} else {
+availW = Math.max(58, (el.clientWidth || 104) - 4);
+}
+if (!text) return;
+let size = 13;
+const isVisibleInDom = Boolean(parent && parent.clientWidth > 0 && el.scrollWidth > 0);
+if (isVisibleInDom) {
+let guard = 0;
+while (size > 8.5 && el.scrollWidth > availW + 0.5 && guard < 16) {
+size = Math.max(8.5, Number((size - 0.5).toFixed(1)));
+el.style.fontSize = `${size}px`;
+guard++;
+}
+if (el.scrollWidth > availW + 0.5) {
+const scale = Math.max(0.76, Math.min(1, availW / el.scrollWidth));
+el.style.transform = `scaleX(${scale.toFixed(3)})`;
+}
+} else {
 if (!scoreNameMeasureCtx) {
 const c = document.createElement('canvas');
 scoreNameMeasureCtx = c.getContext('2d');
 }
-const availW = Math.max(58, (el.clientWidth || 100) - 4);
-let size = 13;
-if (scoreNameMeasureCtx && text) {
+if (scoreNameMeasureCtx) {
 scoreNameMeasureCtx.font = `900 ${size}px Cairo, system-ui, sans-serif`;
-while (size > 9 && scoreNameMeasureCtx.measureText(text).width > availW) {
-size = Number((size - 0.5).toFixed(1));
+while (size > 8.5 && scoreNameMeasureCtx.measureText(text).width > availW) {
+size = Math.max(8.5, Number((size - 0.5).toFixed(1)));
 scoreNameMeasureCtx.font = `900 ${size}px Cairo, system-ui, sans-serif`;
 }
-}
+const measured = scoreNameMeasureCtx.measureText(text).width;
 el.style.fontSize = `${size}px`;
+if (measured > availW + 0.5) {
+const scale = Math.max(0.76, Math.min(1, availW / measured));
+el.style.transform = `scaleX(${scale.toFixed(3)})`;
+}
+}
+}
 }
 function resizeVisibleMatchNameFields() {
 fitScoreTeamNameInput(document.getElementById('scoreTeamAName'));
@@ -8861,6 +9060,12 @@ const el = document.getElementById(id);
 if (el) el.disabled = matchEnded && !canUndoGoalB;
 });
 const timeLocked = timerRunning || timerHasStarted || matchEnded;
+const timerDispEl = document.getElementById('timerDisplay');
+if (timerDispEl) {
+timerDispEl.classList.toggle('cursor-pointer', !timeLocked);
+timerDispEl.title = timeLocked ? '' : 'اضغط لتعديل الدقائق مباشرة';
+}
+if (timeLocked) closeTimerInlineEdit();
 const presetIds = ['preset-5', 'preset-10', 'preset-15'];
 presetIds.forEach(id => {
 const el = document.getElementById(id);
@@ -9263,6 +9468,7 @@ setDocumentThemeColor(targetColor, forceRefresh);
 }
 function enterPowerSaverMode() {
 if (powerSaverActive) return;
+dismissActiveToast();
 syncMatchCaptainNames();
 powerSaverActive = true;
 psClockLastIsRed = null;
@@ -9280,6 +9486,7 @@ requestMatchWakeLock();
 }
 function exitPowerSaverMode() {
 if (!powerSaverActive) return;
+dismissActiveToast();
 setPowerSaverLocked(false, true);
 stopPowerSaverRealClock();
 closePowerSaverNextPicker();
@@ -9511,6 +9718,7 @@ return false;
 function pauseBackgroundActivities(isClosing = false) {
 saveActiveMatchState();
 stopTimerTicker();
+stopTimerMinHold(true);
 stopPowerSaverRealClock();
 cancelPowerSaverLockHold();
 releaseMatchWakeLock();
@@ -9570,7 +9778,7 @@ syncSystemStatusBarColor(true);
 if (powerSaverActive) {
 startPowerSaverRealClock();
 }
-if (timerRunning) {
+if (timerRunning && confirmPausedTimerRemainingMs === null) {
 syncRunningTimerTick();
 if (timerRunning) {
 requestMatchWakeLock();
@@ -9747,7 +9955,44 @@ matchWaitingQueue = activeTeams
 .map(t => ({ idx: t.idx, name: t.name, manual: t.manual }));
 updateScoreboardUI(deferSave);
 }
+let matchTeamsAutoFilled = false;
+function getApprovedDrawCaptains() {
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) {
+return null;
+}
+const approvedDraw = allGeneratedDraws[selectedDrawIdx];
+if (!Array.isArray(approvedDraw) || approvedDraw.length < 2) return null;
+const slotCount = Math.min(8, approvedDraw.length);
+const caps = [];
+const seen = new Set();
+for (let i = 0; i < slotCount; i++) {
+const cap = getTeamCaptainName(i);
+const norm = normalizeName(cap);
+if (cap && norm && !seen.has(norm)) {
+seen.add(norm);
+caps.push(cap);
+} else {
+caps.push('');
+}
+}
+return seen.size > 0 ? caps : null;
+}
+function syncMatchTeamsFromApprovedDraw(forceReplace = false) {
+if (timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || matchEnded) return false;
+const approvedCaps = getApprovedDrawCaptains();
+if (!approvedCaps) return false;
+const allEmpty = matchTeamInputs.every(v => !String(v || '').trim());
+if (!forceReplace && !allEmpty && !matchTeamsAutoFilled) return false;
+matchTeamInputs = Array.from({ length: Math.max(2, Math.min(8, approvedCaps.length)) }, (_, i) => approvedCaps[i] || '');
+matchTeamsAutoFilled = true;
+scoreTeamAIdx = 0;
+scoreTeamBIdx = 1;
+syncIdleScoreboardWithTeamInputs(true);
+requestAnimationFrame(resizeVisibleMatchNameFields);
+return true;
+}
 function onMatchTeamInput(idx, val) {
+matchTeamsAutoFilled = false;
 matchTeamInputs[idx] = String(val || '').replace(/[\r\n]+/g, ' ');
 updateMatchTeamsAutoCountUI();
 const isIdle = !timerRunning && !timerHasStarted && matchScoreA === 0 && matchScoreB === 0 && !matchEnded;
@@ -9778,6 +10023,7 @@ scheduleSaveActiveMatchState(350);
 }
 function addMatchTeamInput() {
 if (matchTeamInputs.length >= 8) return;
+matchTeamsAutoFilled = false;
 matchTeamInputs.push('');
 renderMatchTeamsInputs();
 syncIdleScoreboardWithTeamInputs();
@@ -9790,6 +10036,7 @@ input?.focus();
 }
 function removeMatchTeamInput(idx) {
 if (matchTeamInputs.length <= 2) return;
+matchTeamsAutoFilled = false;
 if (idx < 0 || idx >= matchTeamInputs.length) return;
 if (isMatchInProgress() && (idx === scoreTeamAIdx || idx === scoreTeamBIdx)) {
 showToast('لا يمكن حذف فريق أثناء اللعب', 'warn', 1800);
@@ -9863,11 +10110,13 @@ scoreTeamAIdx = 0;
 scoreTeamBIdx = 1;
 if (!powerSaverActive) releaseMatchWakeLock();
 }
+matchTeamsAutoFilled = Boolean(fromApprovedDraw);
 renderMatchTeamsInputs();
 syncIdleScoreboardWithTeamInputs();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
+requestAnimationFrame(resizeVisibleMatchNameFields);
 showToast(fromApprovedDraw ? 'تم جلب الكباتن من التقسيمة المعتمدة' : 'تم جلب أسماء الكباتن', '✅', 1800);
 }
 function autofillMatchTeamsFromRoster() {
@@ -10399,6 +10648,16 @@ updateScoreboardUI();
 function changeMatchScore(side, delta) {
 const isUndoingGoalWin = matchEnded && matchEndReason === 'goals' && delta < 0 && matchWinnerSide === side;
 if (matchEnded && !isUndoingGoalWin) return;
+if (!timerRunning && !timerHasStarted && !matchEnded && matchScoreA === 0 && matchScoreB === 0 && delta > 0) {
+showToast('اضغط «ابدأ الماتش» أولاً', 'info', 1500);
+const startBtn = document.getElementById(powerSaverActive ? 'powerSaverPlayPauseBtn' : 'timerStartPauseBtn');
+if (startBtn) {
+startBtn.classList.remove('score-pop-anim');
+void startBtn.offsetWidth;
+startBtn.classList.add('score-pop-anim');
+}
+return;
+}
 if (side === 'A') {
 matchScoreA = Math.max(0, matchScoreA + delta);
 } else {
@@ -10726,6 +10985,11 @@ function buildMatchSessionSummaryText() {
 if (!matchSessionHistory.length) return '';
 const standings = computeMatchSessionStandings();
 const medals = ['🥇', '🥈', '🥉'];
+const stripKashida = (name) => String(name || '').replace(/\u0640+/g, '').trim();
+const shortTeamName = (name) => {
+const clean = stripKashida(name);
+return clean.replace(/^فريق\s+/, '').trim() || clean;
+};
 const lines = [];
 lines.push(`🏆 *ملخص ماتشات اليوم* (${formatMatchCountLabel(matchSessionHistory.length)})`);
 if (standings.length) {
@@ -10733,22 +10997,26 @@ lines.push('');
 lines.push('📊 *جدول الترتيب:*');
 standings.forEach((row, idx) => {
 const medal = idx < medals.length ? `${medals[idx]} ` : `${idx + 1}. `;
-const drawPart = row.draws > 0 ? ` | ${row.draws} تعادل` : '';
-lines.push(`${medal}*${row.name}* — ${row.wins} فوز | ${row.losses} خسارة${drawPart} | أهداف ${row.gf}:${row.ga}`);
+const drawPart = row.draws > 0 ? ` • ${row.draws} تعادل` : '';
+const cleanName = stripKashida(row.name);
+lines.push(`${medal}*${cleanName}*`);
+lines.push(`   ${row.wins} فوز • ${row.losses} خسارة${drawPart} | له ${row.gf} • عليه ${row.ga}`);
 });
 }
 lines.push('');
 lines.push('⚽ *نتائج الماتشات:*');
 matchSessionHistory.forEach((rec, idx) => {
+const nameA = shortTeamName(rec.teamAName);
+const nameB = shortTeamName(rec.teamBName);
 let note = '';
 if (rec.winnerSide === 'A') {
-note = rec.reason === 'penalties' ? ` (فوز ${rec.teamAName} بضربات الجزاء)` : ` (فوز ${rec.teamAName})`;
+note = rec.reason === 'penalties' ? ` (جزاء: ${nameA})` : ` (فوز ${nameA})`;
 } else if (rec.winnerSide === 'B') {
-note = rec.reason === 'penalties' ? ` (فوز ${rec.teamBName} بضربات الجزاء)` : ` (فوز ${rec.teamBName})`;
+note = rec.reason === 'penalties' ? ` (جزاء: ${nameB})` : ` (فوز ${nameB})`;
 } else {
 note = ' (تعادل)';
 }
-lines.push(`${idx + 1}. ${rec.teamAName} ${rec.scoreA} - ${rec.scoreB} ${rec.teamBName}${note}`);
+lines.push(`${idx + 1}. ${nameA} ${rec.scoreA} - ${rec.scoreB} ${nameB}${note}`);
 });
 return lines.join('\n');
 }
@@ -10875,6 +11143,8 @@ saveActiveMatchState();
 scheduleNextTimerTick();
 }
 function openMatchTimerModal() {
+closeTimerInlineEdit();
+syncMatchTeamsFromApprovedDraw(false);
 syncMatchCaptainNames();
 renderMatchTeamsInputs();
 updateTargetGoalsUI();
@@ -10890,6 +11160,9 @@ syncSystemStatusBarColor(true);
 requestAnimationFrame(resizeVisibleMatchNameFields);
 }
 function closeMatchTimerModal() {
+stopTimerMinHold(true);
+closeTimerInlineEdit();
+dismissActiveToast();
 clearMatchEndFlashTimer();
 syncMatchLockControls();
 closeNextMatchTeamsModal();
@@ -10989,13 +11262,17 @@ scoreTeamAIdx = 0;
 scoreTeamBIdx = 1;
 scoreTeamAManual = false;
 scoreTeamBManual = false;
-matchTeamInputs = ['', '', ''];
+matchTeamInputs = Array.from({ length: Math.max(2, Math.min(8, teamCount)) }, () => '');
+matchTeamsAutoFilled = false;
 matchWaitingQueue = [];
 matchSessionHistory = [];
 lastRecordedMatchId = null;
 saveMatchSessionStats();
 clearActiveMatchState();
+const restoredFromApproved = syncMatchTeamsFromApprovedDraw(true);
+if (!restoredFromApproved) {
 syncMatchCaptainNames();
+}
 const btnToss = document.getElementById('btnRunTeamToss');
 if (btnToss) btnToss.disabled = false;
 renderMatchTeamsInputs();
@@ -11003,7 +11280,8 @@ updateTargetGoalsUI();
 updateScoreboardUI();
 updateMatchTimerUI(true);
 renderMatchSessionStatsUI();
-showToast('تم تصفير إدارة الماتش', 'trash', 1700);
+requestAnimationFrame(resizeVisibleMatchNameFields);
+showToast(restoredFromApproved ? 'تم التصفير مع الإبقاء على الكباتن' : 'تم تصفير إدارة الماتش', 'trash', 1700);
 }
 function formatClockTime(totalSec) {
 const safe = Math.max(0, Math.floor(totalSec));
@@ -11194,6 +11472,7 @@ updatePowerSaverUI(!forceFull && !controlsChanged);
 }
 function setTimerPreset(mins) {
 if (timerRunning || timerHasStarted || matchEnded) return;
+closeTimerInlineEdit();
 const safeMins = Math.min(90, Math.max(1, parseInt(mins, 10) || 15));
 timerDurationSec = safeMins * 60;
 timerRemainingSec = timerDurationSec;
@@ -11203,12 +11482,111 @@ updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
 }
-function adjustTimerMinutes(deltaMin) {
+let timerMinHoldDelayId = null;
+let timerMinHoldIntervalId = null;
+let timerMinHoldDidRepeat = false;
+let timerMinHoldLiveTouched = false;
+function stopTimerMinHold(suppressSummary = false) {
+if (timerMinHoldDelayId) {
+clearTimeout(timerMinHoldDelayId);
+timerMinHoldDelayId = null;
+}
+if (timerMinHoldIntervalId) {
+clearInterval(timerMinHoldIntervalId);
+timerMinHoldIntervalId = null;
+}
+if (!suppressSummary && timerMinHoldLiveTouched && (timerRunning || timerHasStarted) && !matchEnded) {
+showToast(`تم تعديل الوقت إلى ${formatClockTime(timerRemainingSec)}`, 'clock', 1400);
+}
+timerMinHoldLiveTouched = false;
+}
+function startTimerMinHold(deltaMin) {
+stopTimerMinHold(true);
 if (matchEnded) return;
+timerMinHoldDidRepeat = false;
+const isLive = timerRunning || timerHasStarted;
+const repeatMs = isLive ? 240 : 85;
+timerMinHoldDelayId = setTimeout(() => {
+timerMinHoldDelayId = null;
+timerMinHoldDidRepeat = true;
+if (isLive) timerMinHoldLiveTouched = true;
+adjustTimerMinutes(deltaMin, true);
+timerMinHoldIntervalId = setInterval(() => {
+if (matchEnded) {
+stopTimerMinHold(true);
+return;
+}
+const liveNow = timerRunning || timerHasStarted;
+if (deltaMin < 0 && (liveNow ? timerRemainingSec <= 60 : timerDurationSec <= 60)) {
+stopTimerMinHold(false);
+return;
+}
+if (deltaMin > 0 && (liveNow ? (timerRemainingSec + 60 > 90 * 60) : (timerDurationSec >= 90 * 60))) {
+stopTimerMinHold(false);
+return;
+}
+if (liveNow) timerMinHoldLiveTouched = true;
+adjustTimerMinutes(deltaMin, true);
+}, repeatMs);
+}, 360);
+}
+function onTimerMinBtnClick(deltaMin) {
+if (timerMinHoldDidRepeat) {
+timerMinHoldDidRepeat = false;
+return;
+}
+adjustTimerMinutes(deltaMin, false);
+}
+function openTimerInlineEdit() {
+if (timerRunning || timerHasStarted || matchEnded) return;
+const bar = document.getElementById('timerInlineEditBar');
+const input = document.getElementById('timerMinutesDirectInput');
+if (!bar || !input) return;
+if (!bar.classList.contains('hidden')) {
+closeTimerInlineEdit();
+return;
+}
+input.value = String(Math.max(1, Math.min(90, Math.round(timerDurationSec / 60))));
+bar.classList.remove('hidden');
+bar.classList.add('flex');
+requestAnimationFrame(() => {
+input.focus();
+input.select();
+});
+}
+function closeTimerInlineEdit() {
+const bar = document.getElementById('timerInlineEditBar');
+if (!bar) return;
+bar.classList.add('hidden');
+bar.classList.remove('flex');
+}
+function applyTimerInlineEdit() {
+const input = document.getElementById('timerMinutesDirectInput');
+const mins = parseInt(input?.value, 10);
+if (isNaN(mins) || mins < 1 || mins > 90) {
+showToast('اكتب مدة بين 1 و 90 دقيقة', 'warn', 1600);
+input?.focus();
+input?.select();
+return;
+}
+timerDurationSec = mins * 60;
+timerRemainingSec = timerDurationSec;
+twoMinAlertPlayed = timerRemainingSec <= 120;
+timerLastRenderedSec = -1;
+closeTimerInlineEdit();
+updateMatchTimerUI(true);
+updatePowerSaverUI(false);
+saveActiveMatchState();
+showToast(`تم ضبط المدة على ${mins} دقيقة`, 'clock', 1400);
+}
+function adjustTimerMinutes(deltaMin, silent = false) {
+if (matchEnded) return;
+closeTimerInlineEdit();
 const isLive = timerRunning || timerHasStarted;
 if (!isLive) {
 const currentMins = Math.round(timerDurationSec / 60);
 const nextMins = Math.min(90, Math.max(1, currentMins + deltaMin));
+if (nextMins === currentMins) return;
 timerDurationSec = nextMins * 60;
 timerRemainingSec = timerDurationSec;
 twoMinAlertPlayed = timerRemainingSec <= 120;
@@ -11236,7 +11614,7 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-showToast('تم إضافة دقيقة بدل ضايع', 'clock', 1400);
+if (!silent) showToast('تم إضافة دقيقة بدل ضايع', 'clock', 1400);
 } else if (deltaMin < 0) {
 if (timerRemainingSec <= 60) return;
 const subSec = Math.min(60 * Math.abs(deltaMin), timerRemainingSec - 1);
@@ -11249,7 +11627,7 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-showToast('تم تقليل دقيقة', 'clock', 1300);
+if (!silent) showToast('تم تقليل دقيقة', 'clock', 1300);
 }
 }
 function syncRunningTimerTick() {
@@ -11275,6 +11653,7 @@ updateMatchTimerUI(false);
 scheduleNextTimerTick();
 }
 function toggleMatchTimer() {
+closeTimerInlineEdit();
 if (matchEnded) {
 if (powerSaverActive) {
 openPowerSaverNextPicker(true);
