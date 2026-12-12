@@ -2166,7 +2166,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="scoreTeamAPlusBtn" onclick="changeMatchScore('A', 1)" title="اضغط لإضافة هدف" class="badge-stable w-full py-2 bg-[#0a2620] flex items-center justify-center active:scale-95 select-none disabled:opacity-45 disabled:pointer-events-none">
 <span id="scoreTeamAVal" class="text-3xl font-black text-white tabular-nums leading-none">0</span>
 </button>
-<button type="button" id="scoreTeamAMinusBtn" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1c6b57]/75 text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-40 disabled:pointer-events-none">
+<button type="button" id="scoreTeamAMinusBtn" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1c6b57]/75 text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-25 disabled:pointer-events-none">
 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
 <line x1="6" y1="12" x2="18" y2="12"></line>
 </svg>
@@ -2185,7 +2185,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="scoreTeamBPlusBtn" onclick="changeMatchScore('B', 1)" title="اضغط لإضافة هدف" class="badge-stable w-full py-2 bg-[#092032] flex items-center justify-center active:scale-95 select-none disabled:opacity-45 disabled:pointer-events-none">
 <span id="scoreTeamBVal" class="text-3xl font-black text-white tabular-nums leading-none">0</span>
 </button>
-<button type="button" id="scoreTeamBMinusBtn" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1f628c]/75 text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-40 disabled:pointer-events-none">
+<button type="button" id="scoreTeamBMinusBtn" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="badge-stable w-full h-6 bg-[#020617] border-t border-[#1f628c]/75 text-[#cbd5e1] flex items-center justify-center active:opacity-80 disabled:opacity-25 disabled:pointer-events-none">
 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
 <line x1="6" y1="12" x2="18" y2="12"></line>
 </svg>
@@ -2219,13 +2219,6 @@ border-color: rgba(52, 211, 153, 0.72);
 <div class="flex items-center gap-1 shrink-0">
 <button type="button" id="matchTeamsAutofillBtn" onclick="autofillMatchTeamsFromRoster()" class="badge-stable hidden h-7 px-2 rounded-lg bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-extrabold items-center gap-1 active:scale-95">
 <span>جلب الكباتن</span>
-</button>
-<button type="button" id="btnAddMatchTeam" onclick="addMatchTeamInput()" title="إضافة فريق جديد" class="badge-stable h-7 px-2 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] text-[10.5px] font-extrabold flex items-center justify-center gap-0.5 active:scale-95 disabled:opacity-35 disabled:pointer-events-none">
-<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<line x1="12" y1="5" x2="12" y2="19"/>
-<line x1="5" y1="12" x2="19" y2="12"/>
-</svg>
-<span>فريق</span>
 </button>
 <button type="button" id="btnRunTeamToss" onclick="runTeamOrderToss()" title="سحب قرعة عشوائية لأول فريقين" class="badge-stable h-7 px-2.5 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-black text-[11px] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-45">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9346,11 +9339,11 @@ resetScoresBtn.disabled = matchEnded || (matchScoreA === 0 && matchScoreB === 0)
 }
 ['scoreTeamAMinusBtn', 'powerSaverScoreAMinusBtn'].forEach(id => {
 const el = document.getElementById(id);
-if (el) el.disabled = matchEnded && !canUndoGoalA;
+if (el) el.disabled = matchScoreA <= 0 || (matchEnded && !canUndoGoalA);
 });
 ['scoreTeamBMinusBtn', 'powerSaverScoreBMinusBtn'].forEach(id => {
 const el = document.getElementById(id);
-if (el) el.disabled = matchEnded && !canUndoGoalB;
+if (el) el.disabled = matchScoreB <= 0 || (matchEnded && !canUndoGoalB);
 });
 const timeLocked = timerRunning || timerHasStarted || matchEnded;
 const timerDispEl = document.getElementById('timerDisplay');
@@ -10114,37 +10107,21 @@ let matchSessionHistory = [];
 let lastRecordedMatchId = null;
 let isTossingTeams = false;
 let tossTickInterval = null;
-function getMatchCaptainKashidaTargets() {
-const peerNames = matchTeamInputs
-.map(raw => String(raw || '').trim().replace(/\s+/g, ' '))
-.map(s => s.replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim())
-.filter(Boolean);
-if (peerNames.length >= 2) {
-const rawT = computeListKashidaTargets(peerNames, 12, '800');
-const targetW = Math.max(12 * 3.35, Math.min(12 * 3.8, rawT.targetW));
-return { targetW, maxW: targetW + 12 * 0.25 };
-}
-return { targetW: 12 * 3.6, maxW: 12 * 3.9 };
-}
-function applyTeamNameKashida(name) {
-const t = getMatchCaptainKashidaTargets();
-return fitArabicNameToWidth(name, t.targetW, t.maxW, 12, '800');
-}
 function formatCaptainTeamLabel(rawName, idx) {
 const fallback = teamNames[idx] || `الفريق ${idx + 1}`;
-const clean = String(rawName || '').trim().replace(/\s+/g, ' ');
+const clean = cleanPlayerName(rawName);
 if (!clean) return fallback;
 if (teamNames.includes(clean) || /^الفريق\s+\S+/.test(clean)) {
 const afterDash = clean.replace(/^الفريق\s*[-–—:]\s*/, '').trim();
 if (afterDash !== clean) {
-return afterDash ? `فريق ${applyTeamNameKashida(afterDash)}` : fallback;
+return afterDash ? `فريق ${afterDash}` : fallback;
 }
 return clean;
 }
 if (/^(?:ال)?فريق\s*[-–—:]?$/.test(clean)) return fallback;
 const stripped = clean.replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim();
 if (!stripped) return fallback;
-return `فريق ${applyTeamNameKashida(stripped)}`;
+return `فريق ${stripped}`;
 }
 function getActiveMatchTeams() {
 const allEntries = matchTeamInputs.map((raw, idx) => {
@@ -10159,49 +10136,97 @@ manual: trimmed.length > 0
 const filled = allEntries.filter(entry => entry.manual);
 return filled.length >= 2 ? filled : allEntries;
 }
-function updateMatchTeamsAutoCountUI() {
-const badge = document.getElementById('matchTeamsAutoCount');
-const addBtn = document.getElementById('btnAddMatchTeam');
-const activeCount = getActiveMatchTeams().length;
-if (badge) {
-badge.textContent = activeCount === 2 ? 'فريقين' : `${activeCount} فرق`;
-}
-if (addBtn) {
-addBtn.disabled = matchTeamInputs.length >= 8;
-}
-}
-function renderMatchTeamsInputs() {
-const container = document.getElementById('matchTeamsInputsContainer');
-const autofillBtn = document.getElementById('matchTeamsAutofillBtn');
-if (autofillBtn) {
-const primaryDraw = getPrimaryDraw();
-const hasDrawCaps = Boolean(primaryDraw && primaryDraw.some(t => Array.isArray(t) && t.some(p => p.isCap)));
-const hasRosterCaps = players.some(p => p.isCap) || hasDrawCaps;
-autofillBtn.classList.toggle('hidden', !hasRosterCaps);
-autofillBtn.classList.toggle('flex', hasRosterCaps);
-}
-updateMatchTeamsAutoCountUI();
-if (!container) return;
-const accentBorders = [
+const MATCH_TEAM_ACCENT_BORDERS = [
 'border-emerald-500/35 focus-within:border-emerald-400',
 'border-sky-500/35 focus-within:border-sky-400',
 'border-amber-500/35 focus-within:border-amber-400',
 'border-purple-500/35 focus-within:border-purple-400'
 ];
-const accentBadges = [
+const MATCH_TEAM_ACCENT_BADGES = [
 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]',
 'bg-[#0e2c42] border-[#1f628c] text-[#bae6fd]',
 'bg-[#362812] border-[#855c1c] text-[#fde68a]',
 'bg-[#281b40] border-[#64419c] text-[#e9d5ff]'
 ];
+function getMatchCaptainsSource() {
+const liveCaps = players.filter(p => p.isCap && cleanPlayerName(p.name));
+const primaryDraw = getPrimaryDraw();
+const hasDraw = Boolean(primaryDraw && primaryDraw.length > 0);
+const isFromApproved = Boolean(hasDraw && selectedDrawIdx !== null && primaryDraw === allGeneratedDraws[selectedDrawIdx]);
+let caps = [];
+const seen = new Set();
+if (hasDraw) {
+const slotCount = Math.min(8, primaryDraw.length);
+for (let i = 0; i < slotCount; i++) {
+const cap = getTeamCaptainName(i);
+const norm = normalizeName(cap);
+if (cap && norm && !seen.has(norm)) {
+seen.add(norm);
+caps.push(cap);
+} else {
+caps.push('');
+}
+}
+}
+if (!seen.size && liveCaps.length) {
+caps = [];
+liveCaps.slice(0, 8).forEach(p => {
+const norm = normalizeName(p.name);
+if (norm && !seen.has(norm)) {
+seen.add(norm);
+caps.push(p.name);
+}
+});
+}
+return { caps, hasCaps: seen.size > 0, isFromApproved };
+}
+function updateAutofillMatchTeamsBtnUI() {
+const autofillBtn = document.getElementById('matchTeamsAutofillBtn');
+if (!autofillBtn) return;
+const { caps, hasCaps } = getMatchCaptainsSource();
+if (!hasCaps) {
+autofillBtn.classList.add('hidden');
+autofillBtn.classList.remove('flex');
+return;
+}
+const currentSet = new Set(
+matchTeamInputs
+.map(v => normalizeName(String(v || '').replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '')))
+.filter(Boolean)
+);
+const targetNorms = caps.map(c => normalizeName(c)).filter(Boolean);
+const alreadyPopulated = targetNorms.length > 0 && targetNorms.every(c => currentSet.has(c));
+autofillBtn.classList.toggle('hidden', alreadyPopulated);
+autofillBtn.classList.toggle('flex', !alreadyPopulated);
+}
+function updateMatchTeamsAutoCountUI() {
+const badge = document.getElementById('matchTeamsAutoCount');
+const activeCount = getActiveMatchTeams().length;
+if (badge) {
+badge.textContent = activeCount === 2 ? 'فريقين' : `${activeCount} فرق`;
+}
+}
+function buildMatchTeamQuickAddTileHTML(teamCountNow) {
+const spanCls = teamCountNow % 2 === 0 ? 'col-span-2' : '';
+return `
+<div id="matchTeamAddTile" class="${spanCls} flex items-center gap-1 h-8 px-1.5 rounded-lg bg-slate-950/70 border border-dashed border-slate-700/80 transition-colors focus-within:border-emerald-400 focus-within:bg-slate-900">
+<span class="w-[15px] h-[15px] rounded border border-dashed border-slate-600 text-slate-400 text-[10px] font-black flex items-center justify-center shrink-0 leading-none select-none">+</span>
+<input type="text" id="matchTeamQuickAddInput" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="إضافة فريق..." oninput="onQuickAddMatchTeamInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] placeholder:text-[10px] placeholder:font-bold font-extrabold text-white placeholder-slate-500 focus:outline-none" />
+</div>
+`;
+}
+function renderMatchTeamsInputs() {
+const container = document.getElementById('matchTeamsInputsContainer');
+updateAutofillMatchTeamsBtnUI();
+updateMatchTeamsAutoCountUI();
+if (!container) return;
 const canRemove = matchTeamInputs.length > 2;
-const isOddCount = matchTeamInputs.length % 2 === 1;
+const canAdd = matchTeamInputs.length < 8;
 const inputsHtml = matchTeamInputs.map((val, idx) => {
 const genericTitle = teamNames[idx] || `الفريق ${idx + 1}`;
-const spanCls = (isOddCount && idx === matchTeamInputs.length - 1) ? 'col-span-2' : '';
 return `
-<div id="matchTeamCard-${idx}" class="${spanCls} flex items-center gap-1 h-8 px-1.5 rounded-lg bg-slate-900/95 border transition-colors focus-within:bg-slate-900 ${accentBorders[idx % 4]}">
-<span class="badge-stable w-[15px] h-[15px] rounded border text-[9px] font-black flex items-center justify-center shrink-0 tabular-nums ${accentBadges[idx % 4]}">${idx + 1}</span>
+<div id="matchTeamCard-${idx}" class="flex items-center gap-1 h-8 px-1.5 rounded-lg bg-slate-900/95 border transition-colors focus-within:bg-slate-900 ${MATCH_TEAM_ACCENT_BORDERS[idx % 4]}">
+<span class="badge-stable w-[15px] h-[15px] rounded border text-[9px] font-black flex items-center justify-center shrink-0 tabular-nums ${MATCH_TEAM_ACCENT_BADGES[idx % 4]}">${idx + 1}</span>
 <input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(val)}" oninput="onMatchTeamInput(${idx}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const next=document.getElementById('matchTeamInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="matchTeamInput-${idx}" placeholder="${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] placeholder:text-[10px] placeholder:font-bold font-extrabold text-white placeholder-slate-500 focus:outline-none" />
 ${canRemove ? `
 <button type="button" id="matchTeamRemoveBtn-${idx}" onclick="removeMatchTeamInput(${idx})" title="حذف الفريق" aria-label="حذف الفريق" class="badge-stable w-3.5 h-3.5 rounded text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-90 disabled:opacity-25 disabled:pointer-events-none">
@@ -10211,7 +10236,8 @@ ${CLOSE_ICON_SVG}
 </div>
 `;
 }).join('');
-container.innerHTML = inputsHtml;
+const addTileHtml = canAdd ? buildMatchTeamQuickAddTileHTML(matchTeamInputs.length) : '';
+container.innerHTML = inputsHtml + addTileHtml;
 attachScrollIsolation(container);
 updateMatchTeamsPlayingHighlights();
 }
@@ -10293,6 +10319,7 @@ function onMatchTeamInput(idx, val) {
 matchTeamsAutoFilled = false;
 matchTeamInputs[idx] = String(val || '').replace(/[\r\n]+/g, ' ');
 updateMatchTeamsAutoCountUI();
+updateAutofillMatchTeamsBtnUI();
 const isIdle = !timerRunning && !timerHasStarted && matchScoreA === 0 && matchScoreB === 0 && !matchEnded;
 if (isIdle) {
 syncIdleScoreboardWithTeamInputs(true);
@@ -10320,18 +10347,66 @@ scheduleSaveActiveMatchState(350);
 }
 }
 }
-function addMatchTeamInput() {
-if (matchTeamInputs.length >= 8) return;
+function onQuickAddMatchTeamInput(inputEl) {
+if (!inputEl || matchTeamInputs.length >= 8) return;
+const raw = String(inputEl.value || '').replace(/[\r\n]+/g, ' ');
+if (!raw.trim()) return;
+const prevCount = matchTeamInputs.length;
+const newIdx = prevCount;
 matchTeamsAutoFilled = false;
-matchTeamInputs.push('');
-renderMatchTeamsInputs();
-syncIdleScoreboardWithTeamInputs();
-saveActiveMatchState();
-const newIdx = matchTeamInputs.length - 1;
-requestAnimationFrame(() => {
-const input = document.getElementById(`matchTeamInput-${newIdx}`);
-input?.focus();
+matchTeamInputs.push(raw);
+const tile = document.getElementById('matchTeamAddTile');
+const container = document.getElementById('matchTeamsInputsContainer');
+if (tile && container) {
+const genericTitle = teamNames[newIdx] || `الفريق ${newIdx + 1}`;
+tile.id = `matchTeamCard-${newIdx}`;
+tile.className = `flex items-center gap-1 h-8 px-1.5 rounded-lg bg-slate-900/95 border transition-colors focus-within:bg-slate-900 ${MATCH_TEAM_ACCENT_BORDERS[newIdx % 4]}`;
+const badge = tile.querySelector('span');
+if (badge) {
+badge.className = `badge-stable w-[15px] h-[15px] rounded border text-[9px] font-black flex items-center justify-center shrink-0 tabular-nums ${MATCH_TEAM_ACCENT_BADGES[newIdx % 4]}`;
+badge.textContent = String(newIdx + 1);
+}
+inputEl.id = `matchTeamInput-${newIdx}`;
+inputEl.placeholder = genericTitle;
+inputEl.setAttribute('oninput', `onMatchTeamInput(${newIdx}, this.value)`);
+inputEl.setAttribute('onkeydown', `if(event.key==='Enter'){event.preventDefault();const next=document.getElementById('matchTeamInput-${newIdx + 1}'); if(next){next.focus();}else{this.blur();}}`);
+const appendRemoveBtn = (cardEl, cardIdx) => {
+if (!cardEl || document.getElementById(`matchTeamRemoveBtn-${cardIdx}`)) return;
+const rmBtn = document.createElement('button');
+rmBtn.type = 'button';
+rmBtn.id = `matchTeamRemoveBtn-${cardIdx}`;
+rmBtn.title = 'حذف الفريق';
+rmBtn.setAttribute('aria-label', 'حذف الفريق');
+rmBtn.className = 'badge-stable w-3.5 h-3.5 rounded text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-90 disabled:opacity-25 disabled:pointer-events-none';
+rmBtn.setAttribute('onclick', `removeMatchTeamInput(${cardIdx})`);
+rmBtn.innerHTML = CLOSE_ICON_SVG;
+cardEl.appendChild(rmBtn);
+};
+if (prevCount === 2) {
+appendRemoveBtn(document.getElementById('matchTeamCard-0'), 0);
+appendRemoveBtn(document.getElementById('matchTeamCard-1'), 1);
+}
+appendRemoveBtn(tile, newIdx);
+if (matchTeamInputs.length < 8) {
+container.insertAdjacentHTML('beforeend', buildMatchTeamQuickAddTileHTML(matchTeamInputs.length));
+}
+}
+updateMatchTeamsAutoCountUI();
+updateAutofillMatchTeamsBtnUI();
+const isIdle = !timerRunning && !timerHasStarted && matchScoreA === 0 && matchScoreB === 0 && !matchEnded;
+if (isIdle) {
+syncIdleScoreboardWithTeamInputs(true);
+} else {
+const trimmed = raw.trim();
+matchWaitingQueue.push({
+idx: newIdx,
+name: formatCaptainTeamLabel(trimmed, newIdx),
+manual: trimmed.length > 0
 });
+updateMatchTeamsPlayingHighlights();
+updateUpNextQueueUI();
+scheduleSaveActiveMatchState(350);
+}
 }
 function removeMatchTeamInput(idx) {
 if (matchTeamInputs.length <= 2) return;
@@ -10419,36 +10494,8 @@ requestAnimationFrame(resizeVisibleMatchNameFields);
 showToast(fromApprovedDraw ? 'تم جلب الكباتن من التقسيمة المعتمدة' : 'تم جلب أسماء الكباتن', '✅', 1800);
 }
 function autofillMatchTeamsFromRoster() {
-const liveCaps = players.filter(p => p.isCap && cleanPlayerName(p.name));
-const primaryDraw = getPrimaryDraw();
-const hasDraw = Boolean(primaryDraw && primaryDraw.length > 0);
-const isFromApproved = Boolean(hasDraw && selectedDrawIdx !== null && primaryDraw === allGeneratedDraws[selectedDrawIdx]);
-let rosterCaps = [];
-const seenCaps = new Set();
-if (hasDraw) {
-const slotCount = Math.min(8, primaryDraw.length);
-for (let i = 0; i < slotCount; i++) {
-const cap = getTeamCaptainName(i);
-const norm = normalizeName(cap);
-if (cap && norm && !seenCaps.has(norm)) {
-seenCaps.add(norm);
-rosterCaps.push(cap);
-} else {
-rosterCaps.push('');
-}
-}
-}
-if (!seenCaps.size && liveCaps.length) {
-rosterCaps = [];
-liveCaps.slice(0, 8).forEach(p => {
-const norm = normalizeName(p.name);
-if (norm && !seenCaps.has(norm)) {
-seenCaps.add(norm);
-rosterCaps.push(p.name);
-}
-});
-}
-if (!seenCaps.size) {
+const { caps: rosterCaps, hasCaps, isFromApproved } = getMatchCaptainsSource();
+if (!hasCaps) {
 showToast('لا يوجد كباتن في القائمة', '⚠️', 1700);
 return;
 }
