@@ -878,6 +878,74 @@ border-color: #1c6b57 !important;
 color: #a7f3d0 !important;
 opacity: 1 !important;
 }
+@keyframes btnTrashRedPulse {
+0% {
+background-color: #5c1328;
+border-color: #f43f5e;
+color: #ffe4e6;
+box-shadow: 0 0 12px rgba(244, 63, 94, 0.42);
+}
+65% {
+background-color: #4c1122;
+border-color: #e11d48;
+color: #fecdd3;
+box-shadow: 0 0 7px rgba(244, 63, 94, 0.22);
+}
+100% {
+background-color: #2b141d;
+border-color: #6d283d;
+color: #ebaab7;
+box-shadow: none;
+}
+}
+.btn-action-flash-rose {
+background-color: #4c1122 !important;
+border-color: #e11d48 !important;
+color: #ffe4e6 !important;
+animation: btnTrashRedPulse 0.72s ease-out forwards !important;
+opacity: 1 !important;
+}
+.header-btn-calm-emerald {
+background-color: #10242a;
+border-color: #214e4b;
+color: #9ed4c1;
+}
+.header-btn-calm-amber {
+background-color: #261d13;
+border-color: #614722;
+color: #e3c88d;
+}
+.header-btn-calm-rose {
+background-color: #2b141d;
+border-color: #6d283d;
+color: #ebaab7;
+}
+.timer-bar-ended {
+background: linear-gradient(to left, #d97706, #fbbf24);
+}
+.timer-bar-paused {
+background: linear-gradient(to left, #b45309, #fbbf24);
+opacity: 0.78;
+}
+.score-card-winner {
+border-color: rgba(251, 191, 36, 0.72) !important;
+box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.28), 0 8px 18px -10px rgba(251, 191, 36, 0.32);
+}
+.score-card-winner #scoreTeamAPlusBtn:disabled,
+.score-card-winner #scoreTeamBPlusBtn:disabled {
+opacity: 1 !important;
+}
+.score-card-draw #scoreTeamAPlusBtn:disabled,
+.score-card-draw #scoreTeamBPlusBtn:disabled {
+opacity: 0.9 !important;
+}
+.score-card-loser {
+opacity: 0.56;
+}
+.score-card-loser #scoreTeamAPlusBtn:disabled,
+.score-card-loser #scoreTeamBPlusBtn:disabled {
+opacity: 0.88 !important;
+}
 /* Slide-Down Full-Height Match Page directly beneath Fixed Header (v81) */
 .match-drawer-panel {
 position: fixed;
@@ -895,7 +963,7 @@ overscroll-behavior-y: contain;
 -webkit-overflow-scrolling: touch;
 touch-action: pan-y;
 padding-top: calc(var(--app-toast-slot-h) + 2px);
-padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom, 0px) + 0.9rem));
+padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.15rem));
 transform: translateY(-100%);
 opacity: 0.94;
 transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
@@ -925,12 +993,6 @@ margin-left: auto;
 margin-right: auto;
 flex: 1 0 auto;
 }
-.match-drawer-footer {
-margin-top: auto;
-padding-top: 0.5rem;
-padding-bottom: 0.25rem;
-text-align: center;
-}
 .match-upnext-bar {
 background-color: #0b1324;
 border: 1px solid rgba(51, 65, 85, 0.72);
@@ -942,18 +1004,6 @@ transition: transform 0.22s ease;
 }
 .header-match-chevron.is-open {
 transform: rotate(180deg);
-}
-#headerTimerBtn.is-drawer-open,
-#headerClearAllBtn.is-drawer-open {
-box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45);
-}
-#headerTimerBtn.is-drawer-open.is-tone-amber,
-#headerClearAllBtn.is-drawer-open.is-tone-amber {
-box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
-}
-#headerTimerBtn.is-drawer-open.is-tone-rose,
-#headerClearAllBtn.is-drawer-open.is-tone-rose {
-box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.5);
 }
 #timerDisplay {
 font-size: clamp(4.35rem, 19vw, 5.35rem);
@@ -2188,7 +2238,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-slate-950 border border-slate-700/85 shadow-md flex items-center justify-center">
 <span class="text-[8.5px] font-black tracking-wider text-slate-300">VS</span>
 </div>
-<div class="w-full rounded-xl bg-[#0a2620] border border-[#1c6b57] overflow-hidden flex flex-col">
+<div id="scoreTeamACard" class="w-full rounded-xl bg-[#0a2620] border border-[#1c6b57] overflow-hidden flex flex-col">
 <button type="button" id="scoreTeamAHeader" onclick="cycleScoreTeamSide('A')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الأول" class="badge-stable relative w-full h-9 overflow-hidden flex items-center justify-center bg-[#0a2620] border-b border-[#1c6b57]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
 <span id="scoreTeamAName" class="score-team-name-fit text-[13px] font-black text-emerald-100 text-center leading-normal py-0.5 whitespace-nowrap">الفريق الأول</span>
 <span id="scoreTeamASwapIcon" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#0f382f] border border-[#247a64] text-emerald-200 flex items-center justify-center">
@@ -2207,7 +2257,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 </button>
 </div>
-<div class="w-full rounded-xl bg-[#092032] border border-[#1f628c] overflow-hidden flex flex-col">
+<div id="scoreTeamBCard" class="w-full rounded-xl bg-[#092032] border border-[#1f628c] overflow-hidden flex flex-col">
 <button type="button" id="scoreTeamBHeader" onclick="cycleScoreTeamSide('B')" title="اضغط لتبديل الفريق" aria-label="تبديل الفريق الثاني" class="badge-stable relative w-full h-9 overflow-hidden flex items-center justify-center bg-[#092032] border-b border-[#1f628c]/45 pl-7 pr-2 active:opacity-85 disabled:pointer-events-none">
 <span id="scoreTeamBName" class="score-team-name-fit text-[13px] font-black text-sky-100 text-center leading-normal py-0.5 whitespace-nowrap">الفريق الثاني</span>
 <span id="scoreTeamBSwapIcon" class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#0f334d] border border-[#2974a3] text-sky-200 flex items-center justify-center">
@@ -2325,9 +2375,6 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
-<footer class="match-drawer-footer select-none">
-<span class="signature-font text-xs text-slate-400/55">تطبيق من تصميم الموجي</span>
-</footer>
 </div>
 </div>
 <div id="nextMatchTeamsModal" onclick="if(event.target===this) dismissNextMatchModal(false)" class="fixed inset-0 bg-[#050914]/90 hidden items-center justify-center z-[96] p-4">
@@ -3957,17 +4004,19 @@ slot.style.width = `${Math.round(rect.width)}px`;
 }
 }
 const actionBtnFlashTimers = new WeakMap();
-function flashActionButton(elOrId, durationMs = 900) {
+function flashActionButton(elOrId, durationMs = 900, tone = 'emerald') {
 const btn = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
 if (!btn) return;
+const flashCls = tone === 'rose' ? 'btn-action-flash-rose' : 'btn-action-flash';
 const prevTimer = actionBtnFlashTimers.get(btn);
 if (prevTimer) {
 clearTimeout(prevTimer);
-btn.classList.remove('btn-action-flash');
+btn.classList.remove('btn-action-flash', 'btn-action-flash-rose');
 }
-btn.classList.add('btn-action-flash');
+void btn.offsetWidth;
+btn.classList.add(flashCls);
 const timer = setTimeout(() => {
-btn.classList.remove('btn-action-flash');
+btn.classList.remove('btn-action-flash', 'btn-action-flash-rose');
 actionBtnFlashTimers.delete(btn);
 }, durationMs);
 actionBtnFlashTimers.set(btn, timer);
@@ -4389,7 +4438,7 @@ renderPlayers();
 if (instant) {
 flashActionButton('rosterClearAllBtn', 900);
 } else {
-flashActionButton('headerClearAllBtn', 900);
+flashActionButton('headerClearAllBtn', 720, 'rose');
 }
 showToast('تم مسح القائمة', 'trash', 1600);
 };
@@ -6495,8 +6544,25 @@ bestUnitTeams = cand.unitTeams;
 const bestTeams = (bestUnitTeams || []).map(units => units.flatMap(u => u.members));
 const orderedTeams = shuffle(bestTeams).map(t => {
 const caps = t.filter(p => p.isCap);
-const others = shuffle(t.filter(p => !p.isCap));
-return [...caps, ...others].map(snapshotPlayer);
+const pool = shuffle(t.filter(p => !p.isCap));
+const featuredSlots = caps.length > 0 ? 1 : 2;
+const featured = [];
+for (let s = 0; s < featuredSlots; s++) {
+let bestIdx = -1;
+let bestSkill = 1;
+for (let i = 0; i < pool.length; i++) {
+const cand = pool[i];
+if (cand.isGk) continue;
+const lvl = normalizeSkillLevel(cand.skill);
+if (lvl > bestSkill) {
+bestSkill = lvl;
+bestIdx = i;
+}
+}
+if (bestIdx === -1) break;
+featured.push(pool.splice(bestIdx, 1)[0]);
+}
+return [...caps, ...featured, ...pool].map(snapshotPlayer);
 });
 const warnings = [];
 if (bestEval.capViolations > 0) warnings.push('تعارض شروط: اجتماع كابتنين');
@@ -9217,6 +9283,7 @@ const timerUiCache = {
 formatted: '',
 pct: -1,
 isRed: null,
+barTone: null,
 running: null,
 hasStarted: null,
 remainingPositive: null,
@@ -11592,6 +11659,7 @@ resetBtn.setAttribute('aria-label', matchDrawerOpen ? 'تصفير الماتش' 
 updateHeaderMatchButtonUI();
 }
 function handleHeaderResetClick() {
+flashActionButton('headerClearAllBtn', 720, 'rose');
 if (isMatchDrawerOpen()) {
 resetAllMatchManager();
 } else {
@@ -11767,7 +11835,7 @@ updateScoreboardUI();
 updateMatchTimerUI(true);
 renderMatchSessionStatsUI();
 requestAnimationFrame(resizeVisibleMatchNameFields);
-flashActionButton('headerClearAllBtn', 900);
+flashActionButton('headerClearAllBtn', 720, 'rose');
 showToast(restoredFromApproved ? 'تم التصفير مع الإبقاء على الكباتن' : 'تم تصفير إدارة الماتش', 'trash', 1700);
 }
 function formatClockTime(totalSec) {
@@ -11805,40 +11873,34 @@ headerScore.classList.add('hidden');
 }
 const resetBtn = document.getElementById('headerClearAllBtn');
 const isMatchActiveInBg = matchEnded || showActiveClock || hasScore;
-let activeTone = 'neutral';
 let toneCls = 'bg-[#131c31] border-slate-700/80 text-slate-300';
 let nextTitle = 'تايمر الماتش وعداد الأهداف';
 if (matchEnded) {
-activeTone = 'amber';
 nextTitle = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
-toneCls = 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+toneCls = 'header-btn-calm-amber';
 } else if (isRed && showActiveClock) {
-activeTone = 'rose';
 nextTitle = isPaused ? 'آخر 10 ثواني (موقوف مؤقتاً)' : 'آخر 10 ثواني في الماتش!';
-toneCls = 'bg-[#3b1523] border-[#882d46] text-[#fecdd3]';
+toneCls = 'header-btn-calm-rose';
 } else if (isPaused) {
-activeTone = 'amber';
 nextTitle = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
-toneCls = 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+toneCls = 'header-btn-calm-amber';
 } else if (matchDrawerOpen || isMatchActiveInBg) {
-activeTone = 'emerald';
-toneCls = 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]';
+toneCls = 'header-btn-calm-emerald';
 }
-const drawerRingCls = matchDrawerOpen
-? (activeTone === 'amber' ? ' is-drawer-open is-tone-amber' : (activeTone === 'rose' ? ' is-drawer-open is-tone-rose' : ' is-drawer-open'))
-: '';
 if (headerBtn) {
 const baseBtn = 'badge-stable h-8 min-w-[94px] px-2.5 rounded-xl font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5 border';
-const nextBtnCls = `${baseBtn} ${toneCls}${drawerRingCls}`;
+const nextBtnCls = `${baseBtn} ${toneCls}`;
 if (headerBtn.title !== nextTitle) headerBtn.title = nextTitle;
 if (headerBtn.className !== nextBtnCls) headerBtn.className = nextBtnCls;
 }
 if (resetBtn) {
-const hasFlash = resetBtn.classList.contains('btn-action-flash');
+const activeFlashCls = resetBtn.classList.contains('btn-action-flash-rose')
+? ' btn-action-flash-rose'
+: (resetBtn.classList.contains('btn-action-flash') ? ' btn-action-flash' : '');
 const baseReset = 'badge-stable w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 active:scale-95';
 const nextResetCls = matchDrawerOpen
-? `${baseReset} ${toneCls}${drawerRingCls}${hasFlash ? ' btn-action-flash' : ''}`
-: `${baseReset} bg-[#131c31] border-slate-700/80 text-slate-400 hover:text-rose-300${hasFlash ? ' btn-action-flash' : ''}`;
+? `${baseReset} ${toneCls}${activeFlashCls}`
+: `${baseReset} bg-[#131c31] border-slate-700/80 text-slate-400 hover:text-rose-300${activeFlashCls}`;
 if (resetBtn.className !== nextResetCls) resetBtn.className = nextResetCls;
 }
 if (headerDot) {
@@ -11890,15 +11952,23 @@ displayEl.className = isRed
 }
 }
 }
+const isPausedNow = !timerRunning && timerHasStarted && !matchEnded && timerRemainingSec < timerDurationSec;
+const barTone = matchEnded ? 'ended' : (isRed ? 'urgent' : (isPausedNow ? 'paused' : 'normal'));
+const barToneChanged = forceFull || timerUiCache.barTone !== barTone;
 const pctChanged = forceFull || timerUiCache.pct !== pct;
-if (pctChanged || redChanged) {
+if (pctChanged || barToneChanged) {
 const bar = document.getElementById('timerProgressBar');
 if (bar) {
-if (pctChanged) bar.style.width = `${pct}%`;
-if (redChanged) {
-bar.className = isRed
+const nextBarWidth = matchEnded ? '100%' : `${pct}%`;
+if (bar.style.width !== nextBarWidth) bar.style.width = nextBarWidth;
+if (barToneChanged) {
+bar.className = barTone === 'ended'
+? 'h-full timer-bar-ended transition-all duration-300'
+: (barTone === 'urgent'
 ? 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300'
-: 'h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300';
+: (barTone === 'paused'
+? 'h-full timer-bar-paused transition-all duration-300'
+: 'h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300'));
 }
 }
 }
@@ -11964,6 +12034,7 @@ btn.className = isSelected
 timerUiCache.formatted = formatted;
 timerUiCache.pct = pct;
 timerUiCache.isRed = isRed;
+timerUiCache.barTone = barTone;
 timerUiCache.running = timerRunning;
 timerUiCache.hasStarted = timerHasStarted;
 timerUiCache.remainingPositive = remainingPositive;
@@ -12465,6 +12536,22 @@ banner.classList.add('flex');
 banner.classList.add('hidden');
 banner.classList.remove('flex');
 }
+}
+const cardA = document.getElementById('scoreTeamACard');
+const cardB = document.getElementById('scoreTeamBCard');
+const isEndedState = Boolean(matchEnded || matchWinnerSide);
+const winA = isEndedState && matchWinnerSide === 'A';
+const winB = isEndedState && matchWinnerSide === 'B';
+const isDrawEnd = isEndedState && !winA && !winB;
+if (cardA) {
+cardA.classList.toggle('score-card-winner', winA);
+cardA.classList.toggle('score-card-loser', winB);
+cardA.classList.toggle('score-card-draw', isDrawEnd);
+}
+if (cardB) {
+cardB.classList.toggle('score-card-winner', winB);
+cardB.classList.toggle('score-card-loser', winA);
+cardB.classList.toggle('score-card-draw', isDrawEnd);
 }
 syncMatchLockControls();
 updateMatchTeamsPlayingHighlights();
