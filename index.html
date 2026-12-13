@@ -913,8 +913,17 @@ transition: transform 0.22s ease;
 .header-match-chevron.is-open {
 transform: rotate(180deg);
 }
-#headerTimerBtn.is-drawer-open {
+#headerTimerBtn.is-drawer-open,
+#headerClearAllBtn.is-drawer-open {
 box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45);
+}
+#headerTimerBtn.is-drawer-open.is-tone-amber,
+#headerClearAllBtn.is-drawer-open.is-tone-amber {
+box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+}
+#headerTimerBtn.is-drawer-open.is-tone-rose,
+#headerClearAllBtn.is-drawer-open.is-tone-rose {
+box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.5);
 }
 #timerDisplay {
 font-size: clamp(4.35rem, 19vw, 5.35rem);
@@ -1131,7 +1140,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <h1 class="text-lg font-black tracking-tight text-white whitespace-nowrap">قسم والعب</h1>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="headerTimerBtn" onclick="toggleMatchTimerModal()" aria-expanded="false" title="تايمر الماتش وعداد الأهداف" class="badge-stable h-8 min-w-[94px] px-2.5 rounded-xl bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5">
+<button type="button" id="headerTimerBtn" onclick="toggleMatchTimerModal()" aria-expanded="false" title="تايمر الماتش وعداد الأهداف" class="badge-stable h-8 min-w-[94px] px-2.5 rounded-xl bg-[#131c31] border border-slate-700/80 text-slate-300 font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5">
 <span id="headerTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="10" y1="2" x2="14" y2="2"/>
@@ -2020,16 +2029,15 @@ border-color: rgba(52, 211, 153, 0.72);
 <div id="matchTimerModal" class="match-drawer-panel hidden px-2.5">
 <div id="matchEndFlashOverlay" class="hidden match-ended-veil match-end-drawer-veil" aria-hidden="true"></div>
 <div class="match-drawer-stack">
-<div class="flex items-center justify-between gap-2 px-1">
+<div id="matchTimerModalCard" class="pro-card-bg rounded-[14px] overflow-hidden shadow-2xl">
+<div class="section-bar-head py-2 px-2.5 bg-[#0e2226] border-b border-emerald-500/25 flex items-center justify-between gap-2 select-none">
 <div class="flex items-center gap-1.5 min-w-0">
-<span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="12" cy="12" r="9"/>
 <polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/>
 <path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/>
 </svg>
-</span>
-<h3 class="text-xs font-black text-white truncate">إدارة الماتش</h3>
+<h3 class="text-xs font-extrabold text-emerald-200 tracking-tight truncate">إدارة الماتش</h3>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
 <button type="button" id="matchApprovedDrawBtn" onclick="openApprovedDrawModal()" title="عرض التشكيلة المعتمدة" class="badge-stable hidden h-7 px-2 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[10.5px] font-extrabold items-center gap-1 active:scale-95">
@@ -2051,7 +2059,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 </div>
-<div id="matchTimerModalCard" class="glass-card border border-emerald-500/25 p-2.5 space-y-2 text-center">
+<div class="p-2.5 space-y-2 text-center border-b border-slate-800/80">
 <div class="flex items-center justify-between gap-1 py-0.5">
 <button type="button" id="btnIncTimerMin" onclick="onTimerMinBtnClick(1)" onpointerdown="startTimerMinHold(1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="زيادة دقيقة (اضغط مطولاً للتسريع)" aria-label="زيادة دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2113,7 +2121,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 </div>
-<div class="glass-card border border-slate-700/70 p-2.5 space-y-2">
+<div class="p-2.5 space-y-2 bg-slate-950/55 border-b border-slate-800/80">
 <div class="flex items-center justify-between gap-2 px-0.5">
 <span class="text-[11px] font-black text-slate-300 flex items-center gap-1.5 min-w-0">
 <svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2201,7 +2209,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
-<div class="glass-card border border-slate-700/70 p-2.5 space-y-2">
+<div class="p-2.5 space-y-2">
 <div class="flex items-center justify-between gap-1.5 px-0.5">
 <div class="flex items-center gap-1.5 min-w-0">
 <svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2232,7 +2240,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 <div id="matchTeamsInputsContainer" class="scroll-isolated grid grid-cols-2 gap-1.5 max-h-[124px] overflow-y-auto"></div>
 </div>
-<div id="matchSessionStatsCard" class="hidden glass-card border border-amber-500/30 overflow-hidden">
+<div id="matchSessionStatsCard" class="hidden border-t border-amber-500/25 bg-slate-950/60 overflow-hidden">
 <button type="button" id="matchSessionStatsToggleBtn" onclick="toggleMatchSessionStatsVisibility()" aria-expanded="false" class="badge-stable w-full px-2.5 py-2 flex items-center justify-between gap-2 text-right active:opacity-85 select-none">
 <div class="flex items-center gap-1.5 min-w-0">
 <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2282,6 +2290,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" onclick="clearMatchSessionStats()" title="مسح إحصائية الجلسة" aria-label="مسح إحصائية الجلسة" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10px] font-extrabold flex items-center gap-1 active:scale-95">
 <span>مسح</span>
 </button>
+</div>
 </div>
 </div>
 </div>
@@ -5402,6 +5411,7 @@ if (raw) el.textContent = fitArabicNameToWidth(raw, sqTargets.targetW, sqTargets
 updateSelectDropdowns();
 fitConstraintCards();
 fitTeamCardNames();
+syncIdleScoreboardWithTeamInputs(true);
 syncMatchCaptainNames();
 updateScoreboardUI();
 resizeVisibleMatchNameFields();
@@ -10104,6 +10114,51 @@ let matchSessionHistory = [];
 let lastRecordedMatchId = null;
 let isTossingTeams = false;
 let tossTickInterval = null;
+function applyBalancedTeamNameKashida(name) {
+const clean = cleanPlayerName(name);
+if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 5 || !PURE_ARABIC_WORD_RE.test(clean)) {
+return clean;
+}
+const usable = getArabicKashidaPoints(clean);
+if (!usable.length) return clean;
+const maxK = clean.length <= 3 ? 4 : (clean.length === 4 ? 3 : 2);
+const ctx = getKashidaMeasureCtx();
+if (!ctx) {
+const fallbackK = clean.length <= 3 ? 3 : (clean.length === 4 ? 2 : 1);
+return applyArabicKashidaCount(clean, Math.min(maxK, fallbackK));
+}
+const fontPx = 13;
+ctx.font = `900 ${fontPx}px Cairo, system-ui, sans-serif`;
+const peerNames = matchTeamInputs
+.map(raw => cleanPlayerName(raw).replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim())
+.filter(Boolean);
+let targetW = fontPx * 3.55;
+if (peerNames.length >= 2) {
+const widths = peerNames
+.map(p => ctx.measureText(p).width)
+.filter(w => w > 0)
+.sort((a, b) => a - b);
+if (widths.length) {
+const p75 = widths[Math.min(widths.length - 1, Math.floor((widths.length - 1) * 0.75))];
+targetW = Math.max(fontPx * 3.35, Math.min(fontPx * 4.25, p75 * 0.94));
+}
+}
+const maxW = targetW + fontPx * 0.35;
+const baseW = ctx.measureText(clean).width;
+if (baseW >= targetW) return clean;
+let bestText = clean;
+let bestW = baseW;
+for (let k = 1; k <= maxK; k++) {
+const cand = applyArabicKashidaCount(clean, k);
+if (cand === bestText) break;
+const cw = ctx.measureText(cand).width;
+if (cw > maxW) break;
+bestText = cand;
+bestW = cw;
+if (bestW >= targetW) break;
+}
+return bestText;
+}
 function formatCaptainTeamLabel(rawName, idx) {
 const fallback = teamNames[idx] || `الفريق ${idx + 1}`;
 const clean = cleanPlayerName(rawName);
@@ -10111,14 +10166,14 @@ if (!clean) return fallback;
 if (teamNames.includes(clean) || /^الفريق\s+\S+/.test(clean)) {
 const afterDash = clean.replace(/^الفريق\s*[-–—:]\s*/, '').trim();
 if (afterDash !== clean) {
-return afterDash ? `فريق ${afterDash}` : fallback;
+return afterDash ? `فريق ${applyBalancedTeamNameKashida(afterDash)}` : fallback;
 }
 return clean;
 }
 if (/^(?:ال)?فريق\s*[-–—:]?$/.test(clean)) return fallback;
 const stripped = clean.replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim();
 if (!stripped) return fallback;
-return `فريق ${stripped}`;
+return `فريق ${applyBalancedTeamNameKashida(stripped)}`;
 }
 function getActiveMatchTeams() {
 const allEntries = matchTeamInputs.map((raw, idx) => {
@@ -11186,8 +11241,8 @@ return [...table.values()].sort((a, b) =>
 }
 function recordCurrentMatchInSessionStats() {
 if (lastRecordedMatchId) return;
-const nameA = (scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx)).trim();
-const nameB = (scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx)).trim();
+const nameA = cleanPlayerName(scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx));
+const nameB = cleanPlayerName(scoreTeamBText || getDefaultTeamDisplayName(scoreTeamBIdx));
 const winner = (matchWinnerSide === 'A' || matchWinnerSide === 'B') ? matchWinnerSide : 'draw';
 const record = {
 id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -11496,15 +11551,15 @@ const chevron = document.getElementById('headerTimerChevron');
 const resetBtn = document.getElementById('headerClearAllBtn');
 if (headerBtn) {
 headerBtn.setAttribute('aria-expanded', matchDrawerOpen ? 'true' : 'false');
-headerBtn.classList.toggle('is-drawer-open', matchDrawerOpen);
 }
 if (chevron) {
 chevron.classList.toggle('is-open', matchDrawerOpen);
 }
 if (resetBtn) {
-resetBtn.title = matchDrawerOpen ? 'تصفير وإعادة تعيين كل بيانات إدارة الماتش' : 'تصفير القائمة وإعادة الضبط';
-resetBtn.setAttribute('aria-label', matchDrawerOpen ? 'تصفير إدارة الماتش' : 'تصفير القائمة');
+resetBtn.title = matchDrawerOpen ? 'تصفير الماتش والنتائج' : 'تصفير القائمة وإعادة الضبط';
+resetBtn.setAttribute('aria-label', matchDrawerOpen ? 'تصفير الماتش' : 'تصفير القائمة');
 }
+updateHeaderMatchButtonUI();
 }
 function handleHeaderResetClick() {
 if (isMatchDrawerOpen()) {
@@ -11626,7 +11681,7 @@ applyTeamsToScoreboard(teamA, teamB, waiting, `القرعة: ${teamA.name} × ${
 function resetAllMatchManager() {
 const hasActiveMatchState = timerRunning || timerHasStarted || matchScoreA > 0 || matchScoreB > 0 || Boolean(matchWinnerSide) || matchSessionHistory.length > 0;
 if (hasActiveMatchState) {
-showConfirm('تصفير التايمر وبيانات الماتش؟', performResetAllMatchManager, 'warn', 'تصفير الماتش');
+showConfirm('تصفير الماتش والنتائج؟', performResetAllMatchManager, 'warn', 'تصفير الماتش');
 return;
 }
 performResetAllMatchManager();
@@ -11718,23 +11773,43 @@ headerScore.classList.remove('hidden');
 headerScore.classList.add('hidden');
 }
 }
+const resetBtn = document.getElementById('headerClearAllBtn');
+const isMatchActiveInBg = matchEnded || showActiveClock || hasScore;
+let activeTone = 'neutral';
+let toneCls = 'bg-[#131c31] border-slate-700/80 text-slate-300';
+let nextTitle = 'تايمر الماتش وعداد الأهداف';
+if (matchEnded) {
+activeTone = 'amber';
+nextTitle = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
+toneCls = 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+} else if (isRed && showActiveClock) {
+activeTone = 'rose';
+nextTitle = isPaused ? 'آخر 10 ثواني (موقوف مؤقتاً)' : 'آخر 10 ثواني في الماتش!';
+toneCls = 'bg-[#3b1523] border-[#882d46] text-[#fecdd3]';
+} else if (isPaused) {
+activeTone = 'amber';
+nextTitle = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
+toneCls = 'bg-[#362812] border-[#855c1c] text-[#fde68a]';
+} else if (matchDrawerOpen || isMatchActiveInBg) {
+activeTone = 'emerald';
+toneCls = 'bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]';
+}
+const drawerRingCls = matchDrawerOpen
+? (activeTone === 'amber' ? ' is-drawer-open is-tone-amber' : (activeTone === 'rose' ? ' is-drawer-open is-tone-rose' : ' is-drawer-open'))
+: '';
 if (headerBtn) {
 const baseBtn = 'badge-stable h-8 min-w-[94px] px-2.5 rounded-xl font-extrabold transition active:scale-95 text-xs flex items-center justify-center gap-1.5 border';
-let nextTitle = 'تايمر الماتش وعداد الأهداف';
-let nextBtnCls = `${baseBtn} bg-[#0d352d] border-[#1c6b57] text-[#a7f3d0]`;
-if (matchEnded) {
-nextTitle = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
-nextBtnCls = `${baseBtn} bg-[#362812] border-[#855c1c] text-[#fde68a]`;
-} else if (isRed && showActiveClock) {
-nextTitle = isPaused ? 'آخر 10 ثواني (موقوف مؤقتاً)' : 'آخر 10 ثواني في الماتش!';
-nextBtnCls = `${baseBtn} bg-[#3b1523] border-[#882d46] text-[#fecdd3]`;
-} else if (isPaused) {
-nextTitle = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
-nextBtnCls = `${baseBtn} bg-[#362812] border-[#855c1c] text-[#fde68a]`;
-}
-if (matchDrawerOpen) nextBtnCls += ' is-drawer-open';
+const nextBtnCls = `${baseBtn} ${toneCls}${drawerRingCls}`;
 if (headerBtn.title !== nextTitle) headerBtn.title = nextTitle;
 if (headerBtn.className !== nextBtnCls) headerBtn.className = nextBtnCls;
+}
+if (resetBtn) {
+const hasFlash = resetBtn.classList.contains('btn-action-flash');
+const baseReset = 'badge-stable w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 active:scale-95';
+const nextResetCls = matchDrawerOpen
+? `${baseReset} ${toneCls}${drawerRingCls}${hasFlash ? ' btn-action-flash' : ''}`
+: `${baseReset} bg-[#131c31] border-slate-700/80 text-slate-400 hover:text-rose-300${hasFlash ? ' btn-action-flash' : ''}`;
+if (resetBtn.className !== nextResetCls) resetBtn.className = nextResetCls;
 }
 if (headerDot) {
 let nextDotCls = 'hidden w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
