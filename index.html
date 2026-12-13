@@ -135,7 +135,7 @@ background: linear-gradient(to left, #d97706, #fbbf24);
 opacity: 0.78;
 }
 .header-timer-progress.is-ended {
-background: #f59e0b;
+background: #a37c3b;
 }
 .header-score-chip {
 padding: 1px 6px;
@@ -921,15 +921,11 @@ border-color: #6d283d;
 color: #ebaab7;
 }
 .timer-bar-ended {
-background: linear-gradient(to left, #d97706, #fbbf24);
+background: linear-gradient(to left, #8c692e, #b8914b);
 }
 .timer-bar-paused {
-background: linear-gradient(to left, #b45309, #fbbf24);
-opacity: 0.78;
-}
-.score-card-winner {
-border-color: rgba(251, 191, 36, 0.72) !important;
-box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.28), 0 8px 18px -10px rgba(251, 191, 36, 0.32);
+background: linear-gradient(to left, #8c692e, #b8914b);
+opacity: 0.72;
 }
 .score-card-winner #scoreTeamAPlusBtn:disabled,
 .score-card-winner #scoreTeamBPlusBtn:disabled {
@@ -940,11 +936,11 @@ opacity: 1 !important;
 opacity: 0.9 !important;
 }
 .score-card-loser {
-opacity: 0.56;
+opacity: 0.52;
 }
 .score-card-loser #scoreTeamAPlusBtn:disabled,
 .score-card-loser #scoreTeamBPlusBtn:disabled {
-opacity: 0.88 !important;
+opacity: 0.85 !important;
 }
 /* Slide-Down Full-Height Match Page directly beneath Fixed Header (v81) */
 .match-drawer-panel {
@@ -992,6 +988,12 @@ max-width: 28rem;
 margin-left: auto;
 margin-right: auto;
 flex: 1 0 auto;
+}
+.match-drawer-footer {
+margin-top: auto;
+padding-top: 0.5rem;
+padding-bottom: 0.25rem;
+text-align: center;
 }
 .match-upnext-bar {
 background-color: #0b1324;
@@ -2220,20 +2222,6 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 </button>
 </div>
-<div id="matchWinnerBanner" class="hidden items-center justify-between gap-2 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/45 text-amber-100">
-<div class="flex items-center gap-1.5 min-w-0 flex-1">
-<svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-<path d="M4 22h16"/>
-<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-<path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/>
-<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-</svg>
-<span id="matchWinnerText" class="text-[11px] font-black leading-tight truncate">انتهى الماتش!</span>
-</div>
-<span id="matchWinnerBadge" dir="ltr" class="px-1.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10.5px] font-black tabular-nums shrink-0">0 - 0</span>
-</div>
 <div class="relative grid grid-cols-2 gap-2 items-stretch">
 <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-slate-950 border border-slate-700/85 shadow-md flex items-center justify-center">
 <span class="text-[8.5px] font-black tracking-wider text-slate-300">VS</span>
@@ -2375,6 +2363,9 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
+<footer class="match-drawer-footer select-none">
+<span class="signature-font text-xs text-slate-400/55">تطبيق من تصميم الموجي</span>
+</footer>
 </div>
 </div>
 <div id="nextMatchTeamsModal" onclick="if(event.target===this) dismissNextMatchModal(false)" class="fixed inset-0 bg-[#050914]/90 hidden items-center justify-center z-[96] p-4">
@@ -12510,9 +12501,6 @@ const valA = document.getElementById('scoreTeamAVal');
 const valB = document.getElementById('scoreTeamBVal');
 const nameAEl = document.getElementById('scoreTeamAName');
 const nameBEl = document.getElementById('scoreTeamBName');
-const banner = document.getElementById('matchWinnerBanner');
-const bannerText = document.getElementById('matchWinnerText');
-const bannerBadge = document.getElementById('matchWinnerBadge');
 if (valA) valA.textContent = matchScoreA;
 if (valB) valB.textContent = matchScoreB;
 const labelA = scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx);
@@ -12524,18 +12512,6 @@ fitScoreTeamNameInput(nameAEl);
 if (nameBEl) {
 nameBEl.textContent = labelB;
 fitScoreTeamNameInput(nameBEl);
-}
-if (banner) {
-if (matchEnded || matchWinnerSide) {
-const summary = getMatchEndSummary();
-if (bannerText) bannerText.textContent = summary.text;
-if (bannerBadge) bannerBadge.textContent = summary.scoreText;
-banner.classList.remove('hidden');
-banner.classList.add('flex');
-} else {
-banner.classList.add('hidden');
-banner.classList.remove('flex');
-}
 }
 const cardA = document.getElementById('scoreTeamACard');
 const cardB = document.getElementById('scoreTeamBCard');
