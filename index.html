@@ -644,24 +644,60 @@ animation: scorePop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes matchEndRedFlash {
 0%, 100% {
-border-color: rgba(244, 63, 94, 0.95);
-box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.55), 0 0 34px rgba(244, 63, 94, 0.45), inset 0 0 24px rgba(244, 63, 94, 0.22);
+border-color: rgba(244, 63, 94, 0.92);
+box-shadow: 0 0 0 1.5px rgba(244, 63, 94, 0.45), 0 8px 24px -8px rgba(244, 63, 94, 0.35);
 }
 50% {
-border-color: rgba(244, 63, 94, 0.25);
-box-shadow: 0 0 0 0 rgba(244, 63, 94, 0), 0 0 10px rgba(244, 63, 94, 0.12), inset 0 0 4px rgba(244, 63, 94, 0.04);
+border-color: rgba(244, 63, 94, 0.3);
+box-shadow: 0 0 0 0 rgba(244, 63, 94, 0), 0 4px 12px -6px rgba(244, 63, 94, 0.12);
 }
 }
-@keyframes matchEndRedVeil {
-0%, 100% { opacity: 0.26; }
-50% { opacity: 0.04; }
+@keyframes matchEndInnerFlash {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.16; }
+}
+@keyframes matchEndHeaderTint {
+0%, 100% {
+background-color: #2e101c;
+border-bottom-color: rgba(244, 63, 94, 0.55);
+}
+50% {
+background-color: #161824;
+border-bottom-color: rgba(244, 63, 94, 0.2);
+}
+}
+@keyframes matchEndClockGlow {
+0%, 100% {
+color: #fda4af;
+text-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+}
+50% {
+color: #ffffff;
+text-shadow: 0 0 6px rgba(244, 63, 94, 0.2);
+}
 }
 .match-ended-flash {
-animation: matchEndRedFlash 0.85s ease-in-out infinite !important;
+animation: matchEndRedFlash 0.72s ease-in-out infinite !important;
 }
-.match-ended-veil {
-background: radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.38) 0%, rgba(225, 29, 72, 0.16) 55%, rgba(244, 63, 94, 0.32) 100%);
-animation: matchEndRedVeil 0.85s ease-in-out infinite !important;
+.match-card-inner-flash {
+position: absolute;
+inset: 0;
+border-radius: inherit;
+pointer-events: none;
+z-index: 15;
+background: radial-gradient(ellipse at 50% 22%, rgba(244, 63, 94, 0.32) 0%, rgba(225, 29, 72, 0.16) 52%, rgba(244, 63, 94, 0.26) 100%);
+box-shadow: inset 0 0 0 2.5px rgba(244, 63, 94, 0.78), inset 0 0 38px rgba(244, 63, 94, 0.42);
+animation: matchEndInnerFlash 0.72s ease-in-out infinite !important;
+}
+#matchTimerModalCard.match-ended-flash .match-console-head {
+animation: matchEndHeaderTint 0.72s ease-in-out infinite !important;
+}
+#matchTimerModalCard.match-ended-flash .match-console-head-icon,
+#matchTimerModalCard.match-ended-flash .match-console-head-title {
+color: #fda4af !important;
+}
+#matchTimerModalCard.match-ended-flash #timerDisplay {
+animation: matchEndClockGlow 0.72s ease-in-out infinite !important;
 }
 @keyframes powerSaverRedFlash {
 0%, 100% {
@@ -900,12 +936,6 @@ background-color: #0b1324;
 border: 1px solid rgba(51, 65, 85, 0.72);
 border-radius: 10px;
 padding: 5px 8px;
-}
-.match-end-drawer-veil {
-position: fixed;
-inset: 0;
-pointer-events: none;
-z-index: 20;
 }
 .header-match-chevron {
 transition: transform 0.22s ease;
@@ -1742,7 +1772,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <div class="flex items-center justify-between border-b border-slate-800 pb-2">
 <div class="flex items-center gap-1.5">
 <span id="videoRecDot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-<h3 id="videoModalTitle" class="text-xs font-black text-white">جاري تسجيل فيديو القرعة...</h3>
+<h3 id="videoModalTitle" class="text-xs font-black text-white">جاري التسجيل...</h3>
 </div>
 <button type="button" onclick="closeVideoModal()" aria-label="إغلاق" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1755,7 +1785,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
 <div id="videoProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-indigo-400 transition-all duration-100" style="width: 0%"></div>
 </div>
-<p id="videoStatusText" class="text-[11px] font-bold text-slate-300 text-center">جاري تجهيز العرض الحماسي للقرعة...</p>
+<p id="videoStatusText" class="text-[11px] font-bold text-slate-300 text-center">جاري التجهيز...</p>
 </div>
 <div class="flex items-center gap-1.5 pt-0.5">
 <button type="button" id="videoDownloadAgainBtn" onclick="triggerVideoDownload()" class="hidden flex-1 py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-[0.98]">
@@ -2027,17 +2057,17 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 <div id="matchTimerModal" class="match-drawer-panel hidden px-2.5">
-<div id="matchEndFlashOverlay" class="hidden match-ended-veil match-end-drawer-veil" aria-hidden="true"></div>
 <div class="match-drawer-stack">
-<div id="matchTimerModalCard" class="pro-card-bg rounded-[14px] overflow-hidden shadow-2xl">
-<div class="section-bar-head py-2 px-2.5 bg-[#0e2226] border-b border-emerald-500/25 flex items-center justify-between gap-2 select-none">
+<div id="matchTimerModalCard" class="relative pro-card-bg rounded-[14px] overflow-hidden shadow-2xl">
+<div id="matchEndFlashOverlay" class="hidden match-card-inner-flash" aria-hidden="true"></div>
+<div class="match-console-head section-bar-head py-2 px-2.5 bg-[#0e2226] border-b border-emerald-500/25 flex items-center justify-between gap-2 select-none">
 <div class="flex items-center gap-1.5 min-w-0">
-<svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="match-console-head-icon w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="12" cy="12" r="9"/>
 <polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/>
 <path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/>
 </svg>
-<h3 class="text-xs font-extrabold text-emerald-200 tracking-tight truncate">إدارة الماتش</h3>
+<h3 class="match-console-head-title text-xs font-extrabold text-emerald-200 tracking-tight truncate">إدارة الماتش</h3>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
 <button type="button" id="matchApprovedDrawBtn" onclick="openApprovedDrawModal()" title="عرض التشكيلة المعتمدة" class="badge-stable hidden h-7 px-2 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[10.5px] font-extrabold items-center gap-1 active:scale-95">
@@ -8617,10 +8647,10 @@ recordedVideoUrl = null;
 modal.classList.remove('hidden');
 modal.classList.add('flex');
 pushNavLayer('videoRecordModal');
-if (titleEl) titleEl.textContent = 'جاري تجهيز فيديو القرعة...';
+if (titleEl) titleEl.textContent = 'جاري التسجيل...';
 if (statusEl) statusEl.textContent = draws.length > 1
-? `يتم الآن تجهيز فيديو ${formatDrawsCountLabel(draws.length)} بجودة عالية...`
-: 'يتم الآن تجهيز فيديو القرعة بصيغة MP4 قياسية...';
+? `تجهيز ${formatDrawsCountLabel(draws.length)}...`
+: 'جاري التجهيز...';
 if (progressEl) progressEl.style.width = '0%';
 if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
 dlBtn?.classList.add('hidden');
@@ -8986,10 +9016,10 @@ recordedVideoUrl = URL.createObjectURL(blob);
 dlBtn?.classList.remove('hidden');
 shareBtn?.classList.remove('hidden');
 if (progressEl) progressEl.style.width = '100%';
-if (titleEl) titleEl.textContent = 'اكتمل تجهيز فيديو القرعة';
+if (titleEl) titleEl.textContent = 'الفيديو جاهز';
 if (statusEl) {
-const secLabel = durationSec ? ` (${Math.max(1, Math.round(durationSec))} ثواني)` : '';
-statusEl.textContent = `الفيديو جاهز بصيغة ${ext.toUpperCase()}${secLabel} — يمكنك حفظه أو مشاركته مباشرة.`;
+const secs = durationSec ? Math.max(1, Math.round(durationSec)) : 0;
+statusEl.textContent = secs ? `${ext.toUpperCase()} • ${secs} ث` : ext.toUpperCase();
 }
 if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
 }
@@ -9128,8 +9158,8 @@ if (progressEl) progressEl.style.width = '100%';
 if (canRecord && videoRecorder && videoRecorder.state === 'recording') {
 videoRecorder.stop();
 } else {
-if (titleEl) titleEl.textContent = 'اكتمل عرض القرعة';
-if (statusEl) statusEl.textContent = 'المتصفح الحالي لا يدعم تصدير الفيديو المباشر، لكن يمكنك حفظ النتيجة كصورة.';
+if (titleEl) titleEl.textContent = 'انتهى العرض';
+if (statusEl) statusEl.textContent = 'التصدير غير مدعوم — احفظها كصورة';
 if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
 }
 }
