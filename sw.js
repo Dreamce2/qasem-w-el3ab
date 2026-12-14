@@ -1,5 +1,5 @@
-/* Service Worker for قسم والعب — Zero-Dependency Cache-First Offline PWA (v94) */
-const CORE_CACHE = 'qasem-w-el3ab-core-v94';
+/* Service Worker for قسم والعب — Zero-Dependency Cache-First Offline PWA (v95) */
+const CORE_CACHE = 'qasem-w-el3ab-core-v95';
 
 const CORE_ASSETS = [
     './',
@@ -151,13 +151,11 @@ self.addEventListener('fetch', (event) => {
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-    // 1. Page navigations (HTML) -> Instant Cache-First (0 KB network)
     if (request.mode === 'navigate') {
         event.respondWith(cacheFirstNavigation(request));
         return;
     }
 
-    // 2. Same-origin assets (cairo.ttf, logo.png, manifest.json, index.html, etc.) -> Pure Cache-First
     if (url.origin === self.location.origin) {
         if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
             event.respondWith(cacheFirstNavigation(request));
