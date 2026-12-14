@@ -1033,6 +1033,46 @@ transition: font-size 0.2s ease, color 0.15s ease;
 #timerDisplay.is-live-large {
 font-size: clamp(4.75rem, 21.5vw, 5.75rem);
 }
+@keyframes timerUrgentPulse {
+0%, 100% {
+color: #fb7185;
+text-shadow: 0 0 18px rgba(244, 63, 94, 0.55), 0 0 6px rgba(244, 63, 94, 0.28);
+}
+50% {
+color: #fda4af;
+text-shadow: 0 0 6px rgba(244, 63, 94, 0.16);
+}
+}
+#timerDisplay.is-urgent-glow {
+color: #fb7185;
+animation: timerUrgentPulse 1.15s ease-in-out infinite;
+}
+#timerDisplay.is-urgent-paused {
+color: #fb7185;
+text-shadow: 0 0 10px rgba(244, 63, 94, 0.28);
+}
+@keyframes psClockUrgentGlow {
+0%, 100% {
+text-shadow: 0 0 22px rgba(244, 63, 94, 0.44);
+}
+50% {
+text-shadow: 0 0 5px rgba(244, 63, 94, 0.10);
+}
+}
+#powerSaverClock.ps-clock-red {
+animation: psClockUrgentGlow 1.3s ease-in-out infinite;
+}
+#powerSaverClock.ps-clock-red.is-paused {
+animation: none;
+text-shadow: 0 0 10px rgba(244, 63, 94, 0.24);
+}
+.timer-urgent-bar {
+background-color: rgba(43, 20, 29, 0.65);
+border: 1px solid rgba(136, 45, 70, 0.62);
+}
+.ps-extra-urgent-bar {
+border-color: rgba(136, 19, 55, 0.85) !important;
+}
 #powerSaverClock {
 font-size: clamp(6.75rem, 33vw, 9.75rem);
 line-height: 0.9;
@@ -2212,6 +2252,14 @@ border-color: rgba(52, 211, 153, 0.72);
 <span id="timerExtraTimeBadge" class="hidden px-2 py-0.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-black whitespace-nowrap leading-tight">وقت إضافي</span>
 <span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
 </div>
+<div id="timerLiveUrgentAddRow" class="hidden timer-urgent-bar w-full h-8 items-center justify-between gap-1.5 px-2 rounded-lg">
+<span class="text-[10.5px] font-extrabold text-[#fecdd3] whitespace-nowrap shrink-0">إضافة وقت:</span>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="addLiveExtraMinutes(1)" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10.5px] font-black active:scale-95">+1د</button>
+<button type="button" onclick="addLiveExtraMinutes(2)" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10.5px] font-black active:scale-95">+2د</button>
+<button type="button" onclick="addLiveExtraMinutes(3)" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10.5px] font-black active:scale-95">+3د</button>
+</div>
+</div>
 <div id="timerExtraTimePicker" class="hidden w-full h-8 items-center justify-between gap-1.5 px-1.5 rounded-lg bg-slate-900/95 border border-amber-500/35">
 <span class="text-[10px] font-extrabold text-amber-200 whitespace-nowrap shrink-0">وقت إضافي:</span>
 <div class="flex items-center gap-1 flex-1 justify-center">
@@ -2253,16 +2301,6 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 <div class="p-2.5 space-y-2 bg-slate-950/55 border-b border-slate-800/80">
-<div class="flex items-center justify-between gap-2 px-0.5">
-<span class="text-[11px] font-black text-slate-300 flex items-center gap-1.5 min-w-0">
-<svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="12" cy="12" r="9"/>
-<polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/>
-<path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/>
-</svg>
-<span class="truncate">عداد الأهداف <span class="text-[9.5px] font-bold text-slate-500">(اضغط للزيادة)</span></span>
-</span>
-</div>
 <div class="relative grid grid-cols-2 gap-2 items-stretch">
 <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-slate-950 border border-slate-700/85 shadow-md flex items-center justify-center">
 <span class="text-[8.5px] font-black tracking-wider text-slate-300">VS</span>
@@ -2308,7 +2346,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 <div id="matchUpNextStrip" class="hidden match-upnext-bar items-center justify-between gap-2">
 <div class="flex items-center gap-1.5 shrink-0">
-<span class="w-1 h-1 rounded-full bg-slate-800 border border-slate-600 shrink-0"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-slate-800 border border-slate-600 shrink-0"></span>
 <span class="text-[10px] font-bold text-slate-400 whitespace-nowrap">الماتش القادم</span>
 </div>
 <div class="flex items-center gap-1.5 min-w-0">
@@ -2328,7 +2366,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
 </svg>
 <span class="text-[11px] font-black text-slate-200 truncate">أسماء الفرق</span>
-<span id="matchTeamsAutoCount" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-[10px] font-extrabold tabular-nums shrink-0 leading-none">3 فرق</span>
+<span class="text-slate-500 text-[10px] font-bold select-none">·</span>
+<span id="matchTeamsAutoCount" class="text-[10.5px] font-bold text-slate-400 tabular-nums shrink-0 leading-none">3 فرق</span>
 </div>
 <div class="flex items-center gap-2 shrink-0">
 <button type="button" id="btnRunTeamToss" onclick="event.stopPropagation(); runTeamOrderToss()" title="سحب قرعة عشوائية لأول فريقين" class="badge-stable h-6 px-2 rounded-md bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-black text-[10.5px] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-45">
@@ -2342,12 +2381,9 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <span>قرعة</span>
 </button>
-<div class="flex items-center gap-1 shrink-0">
-<span id="matchTeamsToggleLabel" class="text-[10px] font-bold text-slate-400">عرض</span>
 <span id="matchTeamsArrow" class="text-slate-400 transition-transform duration-200 flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
 </span>
-</div>
 </div>
 </div>
 <div id="matchTeamsBody" class="hidden px-2.5 pb-2.5 pt-1.5 space-y-1.5 border-t border-slate-800/80">
@@ -2369,14 +2405,12 @@ border-color: rgba(52, 211, 153, 0.72);
 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
 </svg>
 <span class="text-[11px] font-black text-amber-200 truncate">جدول الانتصارات</span>
-<span id="matchSessionMatchesCount" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-extrabold tabular-nums shrink-0 leading-none">0 ماتش</span>
+<span class="text-slate-500 text-[10px] font-bold select-none">·</span>
+<span id="matchSessionMatchesCount" class="text-[10.5px] font-bold text-amber-300/75 tabular-nums shrink-0 leading-none">0 ماتش</span>
 </div>
-<div class="flex items-center gap-1.5 shrink-0">
-<span id="matchSessionStatsToggleLabel" class="text-[10px] font-bold text-amber-300/75">عرض</span>
 <span id="matchSessionStatsArrow" class="text-amber-300 transition-transform duration-200 flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
 </span>
-</div>
 </button>
 <div id="matchSessionStatsBody" class="hidden px-2 pb-2 pt-1.5 space-y-1.5 border-t border-amber-500/20">
 <div id="matchSessionStatsList" class="scroll-isolated space-y-1 max-h-[128px] overflow-y-auto pr-0.5"></div>
@@ -2546,11 +2580,11 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 <div id="powerSaverExtraTimeBar" class="ps-lockable hidden w-full items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-black border border-amber-900/75">
-<span class="text-[10.5px] font-extrabold text-[#c4a166] whitespace-nowrap">وقت إضافي:</span>
+<span id="powerSaverExtraTimeLabel" class="text-[10.5px] font-extrabold text-[#c4a166] whitespace-nowrap">وقت إضافي:</span>
 <div class="flex items-center gap-1.5">
-<button type="button" onclick="startExtraTime(2, true)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+2د</button>
-<button type="button" onclick="startExtraTime(3, true)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+3د</button>
-<button type="button" onclick="startExtraTime(5, true)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+5د</button>
+<button type="button" id="psExtraOpt0" onclick="handleOledExtraOption(0)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+2د</button>
+<button type="button" id="psExtraOpt1" onclick="handleOledExtraOption(1)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+3د</button>
+<button type="button" id="psExtraOpt2" onclick="handleOledExtraOption(2)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+5د</button>
 </div>
 </div>
 <div class="ps-lockable w-full flex items-center gap-2 pt-2">
@@ -2564,8 +2598,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
 <span id="powerSaverPickTeamsText">الماتش القادم</span>
 </button>
-<button type="button" id="powerSaverExtraTimeBtn" onclick="toggleExtraTimePicker()" class="hidden py-3 px-2.5 rounded-xl bg-black border border-amber-900/80 text-[#d4b072] font-black text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
-<span>+ إضافي</span>
+<button type="button" id="powerSaverExtraTimeBtn" onclick="togglePowerSaverExtraBar()" class="hidden py-3 px-2.5 rounded-xl bg-black border border-amber-900/80 text-[#d4b072] font-black text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
+<span>+ وقت إضافي</span>
 </button>
 <button type="button" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9302,6 +9336,8 @@ let matchWinnerSide = null; // null | 'A' | 'B' | 'draw'
 let matchInExtraTime = false;
 let extraTimeTotalSec = 0;
 let isExtraTimePickerOpen = false;
+let isOledExtraBarOpen = false;
+let psUrgentExtraDismissed = false;
 let isTimerInlineEditing = false;
 let isMatchTeamsOpen = false;
 let matchEndFlashActive = false;
@@ -9780,17 +9816,20 @@ const playIcon = document.getElementById('powerSaverPlayPauseIcon');
 const playText = document.getElementById('powerSaverPlayPauseText');
 const pickTeamsBtn = document.getElementById('powerSaverPickTeamsBtn');
 const formatted = formatClockTime(timerRemainingSec);
-const isRed = timerRemainingSec <= 10 && timerRemainingSec > 0;
+const isRed = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
+if (!isRed) psUrgentExtraDismissed = false;
+const crossedUrgent = psClockLastIsRed !== isRed;
 if (clockEl) {
 if (clockEl.textContent !== formatted) clockEl.textContent = formatted;
-if (!clockOnly || psClockLastIsRed !== isRed) {
+if (!clockOnly || crossedUrgent) {
+const psPausedCls = (isRed && !timerRunning) ? ' is-paused' : '';
 clockEl.className = isRed
-? 'ps-clock-red font-black text-[#cf7a7a] tabular-nums whitespace-nowrap'
+? `ps-clock-red${psPausedCls} font-black text-[#cf7a7a] tabular-nums whitespace-nowrap`
 : 'font-black text-[#8fa69c] tabular-nums whitespace-nowrap';
 psClockLastIsRed = isRed;
 }
 }
-if (clockOnly) return;
+if (clockOnly && !crossedUrgent) return;
 if (scoreAEl) scoreAEl.textContent = matchScoreA;
 if (scoreBEl) scoreBEl.textContent = matchScoreB;
 const labelA = scoreTeamAText || getDefaultTeamDisplayName(scoreTeamAIdx);
@@ -9829,15 +9868,29 @@ syncPowerSaverLockHintText();
 syncMatchLockControls();
 const psExtraBtn = document.getElementById('powerSaverExtraTimeBtn');
 const psExtraBar = document.getElementById('powerSaverExtraTimeBar');
-const canExtraInOled = matchEnded && matchEndReason === 'time';
+const psExtraLabel = document.getElementById('powerSaverExtraTimeLabel');
+const canLiveExtraOled = timerHasStarted && !matchEnded;
+const canEndExtraOled = matchEnded && matchEndReason === 'time';
+const canAnyExtraOled = canLiveExtraOled || canEndExtraOled;
+const showUrgentAutoOled = canLiveExtraOled && isRed && !psUrgentExtraDismissed;
+const showOledExtraBar = (canLiveExtraOled && (isOledExtraBarOpen || showUrgentAutoOled))
+|| (canEndExtraOled && isOledExtraBarOpen);
 if (psExtraBtn) {
-psExtraBtn.classList.toggle('hidden', !canExtraInOled);
-psExtraBtn.classList.toggle('flex', canExtraInOled);
+psExtraBtn.classList.toggle('hidden', !canAnyExtraOled);
+psExtraBtn.classList.toggle('flex', canAnyExtraOled);
 }
 if (psExtraBar) {
-const showOledExtraBar = canExtraInOled && isExtraTimePickerOpen;
 psExtraBar.classList.toggle('hidden', !showOledExtraBar);
 psExtraBar.classList.toggle('flex', showOledExtraBar);
+psExtraBar.classList.toggle('ps-extra-urgent-bar', canLiveExtraOled && isRed);
+const opts = canEndExtraOled ? [2, 3, 5] : [1, 2, 3];
+if (psExtraLabel) {
+psExtraLabel.textContent = canEndExtraOled ? 'وقت إضافي:' : 'إضافة وقت:';
+}
+opts.forEach((m, i) => {
+const optBtn = document.getElementById(`psExtraOpt${i}`);
+if (optBtn) optBtn.textContent = `+${m}د`;
+});
 }
 if (playBtn && pickTeamsBtn) {
 if (isMatchEnded) {
@@ -11437,11 +11490,9 @@ let isMatchStatsOpen = false;
 function applyMatchTeamsCollapsedUI() {
 const body = document.getElementById('matchTeamsBody');
 const arrow = document.getElementById('matchTeamsArrow');
-const label = document.getElementById('matchTeamsToggleLabel');
 const header = document.getElementById('matchTeamsToggleHeader');
 if (body) body.classList.toggle('hidden', !isMatchTeamsOpen);
 if (arrow) arrow.style.transform = isMatchTeamsOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-if (label) label.textContent = isMatchTeamsOpen ? 'إخفاء' : 'عرض';
 if (header) header.setAttribute('aria-expanded', isMatchTeamsOpen ? 'true' : 'false');
 }
 function toggleMatchTeamsVisibility() {
@@ -11461,6 +11512,49 @@ isExtraTimePickerOpen = forceState === null ? !isExtraTimePickerOpen : Boolean(f
 updateMatchTimerUI(true);
 if (powerSaverActive) updatePowerSaverUI(false);
 }
+function addLiveExtraMinutes(mins) {
+if (!timerHasStarted || matchEnded) return;
+const addM = Math.min(30, Math.max(1, parseInt(mins, 10) || 1));
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
+adjustTimerMinutes(addM, true);
+showToast(`تمت إضافة +${addM}د للوقت`, 'clock', 1500);
+}
+function togglePowerSaverExtraBar() {
+const canLive = timerHasStarted && !matchEnded;
+const canEnd = matchEnded && matchEndReason === 'time';
+if (!canLive && !canEnd) {
+isOledExtraBarOpen = false;
+updatePowerSaverUI(false);
+return;
+}
+if (canLive) {
+const isUrgentNow = timerRemainingSec <= 30 && timerRemainingSec > 0;
+const currentlyVisible = isOledExtraBarOpen || (isUrgentNow && !psUrgentExtraDismissed);
+if (currentlyVisible) {
+isOledExtraBarOpen = false;
+if (isUrgentNow) psUrgentExtraDismissed = true;
+} else {
+isOledExtraBarOpen = true;
+psUrgentExtraDismissed = false;
+}
+} else {
+isOledExtraBarOpen = !isOledExtraBarOpen;
+}
+updatePowerSaverUI(false);
+}
+function handleOledExtraOption(idx) {
+if (matchEnded && matchEndReason === 'time') {
+const mins = [2, 3, 5][idx] || 3;
+isOledExtraBarOpen = false;
+startExtraTime(mins, true);
+return;
+}
+if (timerHasStarted && !matchEnded) {
+const mins = [1, 2, 3][idx] || 1;
+addLiveExtraMinutes(mins);
+}
+}
 function startExtraTime(extraMins, keepPowerSaver = false) {
 if (!(matchEnded && matchEndReason === 'time')) return;
 const mins = Math.min(30, Math.max(1, parseInt(extraMins, 10) || 3));
@@ -11476,6 +11570,8 @@ timerWasRunningBeforeGoalEnd = false;
 matchInExtraTime = true;
 extraTimeTotalSec = mins * 60;
 isExtraTimePickerOpen = false;
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
 timerRemainingSec = extraTimeTotalSec;
 timerHasStarted = true;
 timerRunning = true;
@@ -11498,11 +11594,9 @@ showToast(`بدأ الوقت الإضافي (+${mins}د)`, 'clock', 1800);
 function applyMatchSessionStatsCollapsedUI() {
 const body = document.getElementById('matchSessionStatsBody');
 const arrow = document.getElementById('matchSessionStatsArrow');
-const label = document.getElementById('matchSessionStatsToggleLabel');
 const btn = document.getElementById('matchSessionStatsToggleBtn');
 if (body) body.classList.toggle('hidden', !isMatchStatsOpen);
 if (arrow) arrow.style.transform = isMatchStatsOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-if (label) label.textContent = isMatchStatsOpen ? 'إخفاء' : 'عرض';
 if (btn) btn.setAttribute('aria-expanded', isMatchStatsOpen ? 'true' : 'false');
 }
 function toggleMatchSessionStatsVisibility() {
@@ -11716,6 +11810,8 @@ timerLastRenderedSec = 0;
 matchEnded = true;
 matchEndReason = 'time';
 isExtraTimePickerOpen = false;
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
 if (matchScoreA > matchScoreB) {
 matchWinnerSide = 'A';
 recordCurrentMatchInSessionStats();
@@ -11749,6 +11845,8 @@ matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
 isExtraTimePickerOpen = false;
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
 lastRecordedMatchId = null;
 timerWasRunningBeforeGoalEnd = false;
 timerRemainingSec = timerDurationSec;
@@ -11947,6 +12045,8 @@ matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
 isExtraTimePickerOpen = false;
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
 isMatchTeamsOpen = false;
 applyMatchTeamsCollapsedUI();
 timerWasRunningBeforeGoalEnd = false;
@@ -11993,7 +12093,7 @@ const baseSec = (matchInExtraTime && extraTimeTotalSec > 0) ? extraTimeTotalSec 
 const pct = pctOverride !== null
 ? pctOverride
 : (baseSec > 0 ? Math.max(0, Math.min(100, Math.round((timerRemainingSec / baseSec) * 100))) : 0);
-const isRed = isRedOverride !== null ? isRedOverride : (timerRemainingSec <= 10 && timerRemainingSec > 0);
+const isRed = isRedOverride !== null ? isRedOverride : (timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0);
 const showActiveClock = timerRunning || (timerHasStarted && (matchInExtraTime || timerRemainingSec < timerDurationSec));
 const isPaused = !timerRunning && timerHasStarted && !matchEnded && (matchInExtraTime || timerRemainingSec < timerDurationSec);
 const hasScore = matchScoreA > 0 || matchScoreB > 0;
@@ -12020,7 +12120,7 @@ if (matchEnded) {
 nextTitle = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
 toneCls = 'header-btn-calm-amber';
 } else if (isRed && showActiveClock) {
-nextTitle = isPaused ? 'آخر 10 ثواني (موقوف مؤقتاً)' : 'آخر 10 ثواني في الماتش!';
+nextTitle = isPaused ? 'آخر 30 ثانية (موقوف مؤقتاً)' : 'آخر 30 ثانية في الماتش!';
 toneCls = 'header-btn-calm-rose';
 } else if (isPaused) {
 nextTitle = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
@@ -12081,19 +12181,20 @@ return;
 const formatted = formatClockTime(timerRemainingSec);
 const activeBaseSec = (matchInExtraTime && extraTimeTotalSec > 0) ? extraTimeTotalSec : timerDurationSec;
 const pct = activeBaseSec > 0 ? Math.max(0, Math.min(100, Math.round((timerRemainingSec / activeBaseSec) * 100))) : 0;
-const isRed = timerRemainingSec <= 10 && timerRemainingSec > 0;
+const isRed = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
 const remainingPositive = timerRemainingSec > 0;
 const isLivePlayingState = timerHasStarted && !matchEnded;
 const textChanged = forceFull || timerUiCache.formatted !== formatted;
-const redChanged = forceFull || timerUiCache.isRed !== isRed || timerUiCache.hasStarted !== timerHasStarted || timerUiCache.matchEnded !== matchEnded;
+const redChanged = forceFull || timerUiCache.isRed !== isRed || timerUiCache.running !== timerRunning || timerUiCache.hasStarted !== timerHasStarted || timerUiCache.matchEnded !== matchEnded;
 if (textChanged || redChanged) {
 const displayEl = document.getElementById('timerDisplay');
 if (displayEl) {
 if (textChanged) displayEl.textContent = formatted;
 if (redChanged) {
 const sizeCls = isLivePlayingState ? ' is-live-large' : '';
+const urgentCls = isRed ? (timerRunning ? ' is-urgent-glow' : ' is-urgent-paused') : '';
 const colorCls = isRed ? 'text-rose-400' : 'text-white';
-displayEl.className = `font-black ${colorCls} tabular-nums whitespace-nowrap flex-1 text-center${sizeCls}`;
+displayEl.className = `font-black ${colorCls} tabular-nums whitespace-nowrap flex-1 text-center${sizeCls}${urgentCls}`;
 }
 }
 }
@@ -12134,6 +12235,7 @@ const controlsChanged = forceFull
 || timerUiCache.running !== timerRunning
 || timerUiCache.hasStarted !== timerHasStarted
 || timerUiCache.remainingPositive !== remainingPositive
+|| timerUiCache.isRed !== isRed
 || timerUiCache.matchEnded !== matchEnded
 || timerUiCache.winnerSide !== matchWinnerSide
 || timerUiCache.endReason !== matchEndReason
@@ -12281,15 +12383,18 @@ function syncTimerMiddleSlotUI() {
 const presetsRow = document.getElementById('timerPresetsRow');
 const inlineBar = document.getElementById('timerInlineEditBar');
 const liveMetaRow = document.getElementById('timerLiveMetaRow');
+const urgentAddRow = document.getElementById('timerLiveUrgentAddRow');
 const extraPicker = document.getElementById('timerExtraTimePicker');
 const extraBadge = document.getElementById('timerExtraTimeBadge');
 const liveMetaText = document.getElementById('timerLiveMetaText');
 const canShowExtraPicker = matchEnded && matchEndReason === 'time' && isExtraTimePickerOpen;
 const isPreMatch = !timerHasStarted && !matchEnded;
+const isLiveUrgent = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
 const showInline = isPreMatch && isTimerInlineEditing;
 const showPresets = isPreMatch && !showInline;
 const showExtra = canShowExtraPicker;
-const showLiveMeta = !isPreMatch && !showExtra;
+const showUrgentAdd = !isPreMatch && !showExtra && isLiveUrgent;
+const showLiveMeta = !isPreMatch && !showExtra && !showUrgentAdd;
 const setFlexVisible = (el, vis) => {
 if (!el) return;
 el.classList.toggle('hidden', !vis);
@@ -12298,6 +12403,7 @@ el.classList.toggle('flex', vis);
 setFlexVisible(presetsRow, showPresets);
 setFlexVisible(inlineBar, showInline);
 setFlexVisible(extraPicker, showExtra);
+setFlexVisible(urgentAddRow, showUrgentAdd);
 setFlexVisible(liveMetaRow, showLiveMeta);
 if (extraBadge) {
 extraBadge.classList.toggle('hidden', !matchInExtraTime || matchEnded);
@@ -12492,6 +12598,8 @@ matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
 isExtraTimePickerOpen = false;
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
 lastRecordedMatchId = null;
 if (shouldResetScores) {
 matchScoreA = 0;
