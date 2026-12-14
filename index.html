@@ -1075,26 +1075,27 @@ color: #cbd5e1;
 }
 .timer-extra-bar,
 .timer-extra-bar-urgent {
-background-color: #111b2e;
-border: 1px solid #334155;
+background-color: #131a2b;
+border: 1px solid rgba(244, 63, 94, 0.34);
 }
 .timer-extra-step-btn {
-background-color: #1b273a;
-color: #e2e8f0;
+background-color: #1b2438;
+border: 1px solid rgba(71, 85, 105, 0.65);
+color: #f1f5f9;
 }
 .timer-extra-action-btn {
-background-color: #0d352d;
-border: 1px solid #1c6b57;
-color: #a7f3d0;
+background-color: rgba(244, 63, 94, 0.16);
+border: 1px solid rgba(251, 113, 133, 0.42);
+color: #ffe4e6;
 }
 .timer-extra-close-btn {
 background-color: transparent;
 color: #94a3b8;
 }
 .timer-extra-trigger-btn {
-background-color: #162033;
-border-color: #334155;
-color: #cbd5e1;
+background-color: #161d2f;
+border-color: rgba(244, 63, 94, 0.38);
+color: #fecdd3;
 }
 .ps-extra-slot {
 width: 100%;
@@ -1106,16 +1107,16 @@ flex-shrink: 0;
 }
 .ps-extra-bar {
 background-color: #000000;
-border: 1px solid #262626;
+border: 1px solid rgba(244, 63, 94, 0.34);
 }
 .ps-extra-step-btn {
 background-color: transparent;
-color: #aebcb6;
+color: #d4a3ac;
 }
 .ps-extra-apply-btn {
 background-color: #000000;
-border: 1px solid rgba(6, 95, 70, 0.85);
-color: #8ad1b6;
+border: 1px solid rgba(244, 63, 94, 0.44);
+color: #e4b4bc;
 }
 .ps-extra-close-btn {
 background-color: transparent;
@@ -1123,30 +1124,102 @@ color: #737373;
 }
 .ps-extra-trigger-btn {
 background-color: #000000;
-border-color: #262626;
-color: #aebcb6;
+border-color: rgba(244, 63, 94, 0.36);
+color: #d4a3ac;
 }
 .ps-extra-urgent-bar {
-border-color: #333333 !important;
+border-color: rgba(244, 63, 94, 0.48) !important;
 }
 #matchPowerSaverOverlay.ps-bright .ps-extra-bar {
-border-color: rgba(148, 163, 184, 0.36);
+border-color: rgba(251, 113, 133, 0.55);
 }
 #matchPowerSaverOverlay.ps-bright #powerSaverExtraTimeLabel,
 #matchPowerSaverOverlay.ps-bright .ps-extra-step-btn,
 #matchPowerSaverOverlay.ps-bright .ps-extra-trigger-btn {
-color: #cbd5e1;
-border-color: rgba(148, 163, 184, 0.38);
+color: #fda4af;
+border-color: rgba(251, 113, 133, 0.55);
 }
 #matchPowerSaverOverlay.ps-bright #psExtraDraftLabel {
 color: #ffffff;
 }
 #matchPowerSaverOverlay.ps-bright .ps-extra-apply-btn {
-border-color: rgba(16, 185, 129, 0.7);
-color: #a7f3d0;
+border-color: rgba(251, 113, 133, 0.68);
+color: #ffe4e6;
 }
 #matchPowerSaverOverlay.ps-bright .ps-extra-close-btn {
 color: #a3a3a3;
+}
+.manual-trigger-btn {
+background-color: #131c31;
+border-color: rgba(71, 85, 105, 0.78);
+color: #e2e8f0;
+}
+.manual-team-card {
+background-color: #0f172a;
+border: 1.5px solid rgba(51, 65, 85, 0.85);
+}
+.manual-team-active-0 {
+border: 2px solid #10b981 !important;
+}
+.manual-team-active-1 {
+border: 2px solid #38bdf8 !important;
+}
+.manual-team-active-2 {
+border: 2px solid #f97316 !important;
+}
+.manual-team-active-3 {
+border: 2px solid #a78bfa !important;
+}
+.manual-slot-empty {
+background-color: rgba(15, 23, 42, 0.75);
+border: 1px dashed rgba(51, 65, 85, 0.7);
+color: #475569;
+}
+.manual-slot-filled {
+background-color: #1e293b;
+border: 1px solid rgba(71, 85, 105, 0.55);
+color: #f1f5f9;
+}
+.manual-pool-chip {
+background-color: #131c31;
+border: 1px solid #334155;
+color: #f1f5f9;
+}
+.manual-pool-grid-4 {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 0.25rem;
+}
+.manual-name-fit {
+line-height: 1.55 !important;
+padding-top: 1px;
+padding-bottom: 1px;
+overflow: hidden;
+white-space: nowrap;
+}
+.manual-pool-name .team-player-name-inner {
+transform-origin: center center;
+}
+.manual-btn-distribute {
+background-color: #1e224a;
+border: 1px solid #4b52a8;
+color: #c7d2fe;
+}
+.manual-btn-clear {
+background-color: #3b1523;
+border: 1px solid #882d46;
+color: #fecdd3;
+}
+.manual-btn-save {
+background-color: #10b981;
+border: 1px solid #34d399;
+color: #020617;
+}
+.manual-btn-save:disabled {
+background-color: #1e293b;
+border-color: #334155;
+color: #64748b;
+opacity: 1 !important;
 }
 .next-slot-waiting {
 background-color: rgba(15, 23, 42, 0.55);
@@ -1253,91 +1326,6 @@ color: #ffffff;
 #matchPowerSaverOverlay.ps-bright .ps-penalty-win-b {
 border-color: #38bdf8;
 color: #ffffff;
-}
-.manual-lineup-trigger {
-background-color: #131c31;
-border: 1px solid #334155;
-color: #e2e8f0;
-}
-.manual-modal-scroll {
-max-height: 70vh;
-}
-.manual-team-col {
-background-color: #0f172a;
-border: 2px solid #263348;
-border-radius: 12px;
-overflow: hidden;
-display: flex;
-flex-direction: column;
-cursor: pointer;
-min-width: 0;
-}
-.manual-team-col.is-active-0 { border-color: #10b981; }
-.manual-team-col.is-active-1 { border-color: #3b82f6; }
-.manual-team-col.is-active-2 { border-color: #f97316; }
-.manual-team-col.is-active-3 { border-color: #8b5cf6; }
-.manual-num-0 { color: #34d399; }
-.manual-num-1 { color: #38bdf8; }
-.manual-num-2 { color: #fb923c; }
-.manual-num-3 { color: #a78bfa; }
-.manual-slot-empty {
-background-color: #0b1324;
-border: 1px dashed #253247;
-}
-.manual-row-even {
-background-color: #162033;
-}
-.manual-row-odd {
-background-color: #1e293b;
-}
-.manual-wait-btn {
-background-color: #131c31;
-border: 1px solid #334155;
-color: #f1f5f9;
-}
-.manual-btn-solid {
-background-color: #1e293b;
-border: 1px solid #3b4a62;
-color: #f1f5f9;
-}
-.manual-btn-done {
-background-color: #131c31;
-border: 1px solid #263348;
-color: #64748b;
-cursor: default;
-}
-.manual-save-ready {
-background-color: #10b981;
-border: 1px solid #34d399;
-color: #020617;
-}
-.manual-save-idle {
-background-color: #1e293b;
-border: 1px solid #334155;
-color: #94a3b8;
-cursor: default;
-}
-.manual-done-banner {
-background-color: #0b2421;
-border: 1px solid #1c6b57;
-color: #a7f3d0;
-}
-.manual-role-cap {
-background-color: #362812;
-border: 1px solid #855c1c;
-color: #fde68a;
-}
-.manual-role-gk {
-background-color: #0e2c42;
-border: 1px solid #1f628c;
-color: #bae6fd;
-}
-@keyframes manualPopIn {
-0% { transform: scale(0.97); }
-100% { transform: scale(1); }
-}
-.manual-pop-in {
-animation: manualPopIn 0.16s ease-out forwards;
 }
 #powerSaverClock {
 font-size: clamp(6.75rem, 33vw, 9.75rem);
@@ -1927,10 +1915,12 @@ border-color: rgba(52, 211, 153, 0.72);
 <span class="truncate">مسح التقسيمات</span>
 </button>
 </div>
-<button type="button" id="btnOpenManualLineup" onclick="openManualLineupModal()" class="badge-stable manual-lineup-trigger w-full h-9 px-2.5 rounded-lg font-extrabold text-[11px] flex items-center justify-center gap-1.5 active:scale-[0.98]">
-<svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+<button type="button" id="btnManualSquad" onclick="openManualSquadModal()" class="badge-stable manual-trigger-btn w-full h-9 px-2.5 rounded-lg border font-extrabold text-[11px] flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-50">
+<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+<circle cx="9" cy="7" r="4"/>
+<path d="M19 8v6"/>
+<path d="M22 11h-6"/>
 </svg>
 <span>تشكيلة يدوية</span>
 </button>
@@ -2035,54 +2025,6 @@ border-color: rgba(52, 211, 153, 0.72);
 <footer class="pt-2 pb-1 text-center select-none">
 <span class="signature-font text-xs text-slate-400/55">تطبيق من تصميم الموجي</span>
 </footer>
-</div>
-</div>
-<div id="manualLineupModal" onclick="if(event.target===this) closeManualLineupModal()" class="scroll-isolated fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto" style="padding-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 2.2rem));">
-<div id="manualLineupModalCard" class="relative bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden max-w-md w-full my-auto flex flex-col shadow-2xl">
-<div id="manualModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
-<div class="py-2 px-2.5 bg-[#0e2226] border-b border-emerald-500/25 flex items-center justify-between gap-2 shrink-0 select-none">
-<div class="flex items-center gap-1.5 min-w-0">
-<svg class="w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-</svg>
-<h3 class="text-xs font-black text-emerald-200 truncate">تشكيلة يدوية</h3>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<div dir="ltr" class="flex items-center gap-0.5 p-0.5 rounded-lg bg-[#020617] border border-slate-800 shrink-0" title="عدد الفرق">
-<button type="button" id="manualDecTeamBtn" onclick="changeManualTeamCount(-1)" aria-label="تقليل عدد الفرق" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-slate-200 font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-30 disabled:pointer-events-none">−</button>
-<span id="manualTeamCountVal" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-white tabular-nums px-1 whitespace-nowrap">3 فرق</span>
-<button type="button" id="manualIncTeamBtn" onclick="changeManualTeamCount(1)" aria-label="زيادة عدد الفرق" class="badge-stable w-5 h-5 rounded bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-30 disabled:pointer-events-none">+</button>
-</div>
-<button type="button" onclick="closeManualLineupModal()" aria-label="إغلاق" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-</div>
-<div id="manualLineupScrollArea" class="scroll-isolated manual-modal-scroll overflow-y-auto p-2.5 space-y-2.5 bg-[#131c31]">
-<div id="manualTeamsGrid" class="grid grid-cols-3 gap-1.5 items-stretch"></div>
-<div class="flex items-center gap-1.5">
-<input type="text" id="manualQuickAddInput" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="إضافة لاعب جديد للفريق المختار..." onkeydown="if(event.key==='Enter'){event.preventDefault();addManualDirectPlayer();}" class="flex-1 min-w-0 h-8 bg-[#0f172a] border border-slate-700 rounded-lg px-2.5 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-<button type="button" onclick="addManualDirectPlayer()" class="badge-stable h-8 px-3 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-extrabold whitespace-nowrap active:scale-95 shrink-0">إضافة</button>
-</div>
-<div class="rounded-xl bg-[#0f172a] border border-slate-800 p-2.5 space-y-2">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-1.5 min-w-0">
-<span class="text-[11px] font-extrabold text-slate-100">قائمة اللاعبين</span>
-<span id="manualWaitingCountBadge" class="px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-[#334155] text-slate-100 text-[10px] font-black tabular-nums">0</span>
-</div>
-<div class="flex items-center gap-1 shrink-0">
-<button type="button" id="manualDistributeBtn" onclick="distributeManualRemaining()" class="badge-stable h-6 px-2 rounded-md text-[10px] font-extrabold active:scale-95">توزيع الباقي</button>
-<button type="button" id="manualClearBtn" onclick="clearManualAssigned()" class="badge-stable h-6 px-2 rounded-md text-[10px] font-extrabold active:scale-95">تفريغ</button>
-</div>
-</div>
-<div id="manualWaitingPoolGrid" class="grid grid-cols-3 gap-1.5"></div>
-</div>
-<button type="button" id="manualSaveBtn" onclick="saveManualLineup()" class="badge-stable manual-save-idle w-full h-10 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98]">
-<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-<span>حفظ التشكيلة</span>
-</button>
-</div>
 </div>
 </div>
 <div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto" style="padding-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 2.2rem));">
@@ -2490,6 +2432,58 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
+<div id="manualSquadModal" onclick="if(event.target===this) closeManualSquadModal()" class="scroll-isolated fixed inset-0 bg-[#050914]/95 hidden items-center justify-center z-50 p-1.5 overflow-y-auto" style="padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
+<div id="manualSquadModalCard" class="relative bg-slate-900 border border-slate-700/85 rounded-2xl p-2 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-1.5">
+<div id="manualModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
+<div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800/90 shrink-0">
+<div class="flex items-center gap-1.5 min-w-0">
+<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="3" width="18" height="18" rx="2.5"/>
+<line x1="9" y1="3" x2="9" y2="21"/>
+<line x1="15" y1="3" x2="15" y2="21"/>
+</svg>
+<h3 class="text-xs font-black text-white truncate">تشكيلة يدوية</h3>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<div dir="ltr" class="flex items-center gap-0.5 bg-slate-950 p-0.5 rounded-lg border border-slate-700/90">
+<button type="button" id="manualDecTeamsBtn" onclick="changeManualSquadTeamCount(-1)" aria-label="تقليل عدد الفرق" class="badge-stable w-5 h-5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-black text-xs flex items-center justify-center active:scale-95 disabled:opacity-35 disabled:pointer-events-none">−</button>
+<span id="manualTeamsCountLabel" dir="rtl" class="min-w-[42px] px-1 text-center text-[10px] font-extrabold text-white tabular-nums select-none whitespace-nowrap">3 فرق</span>
+<button type="button" id="manualIncTeamsBtn" onclick="changeManualSquadTeamCount(1)" aria-label="زيادة عدد الفرق" class="badge-stable w-5 h-5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-black text-xs flex items-center justify-center active:scale-95 disabled:opacity-35 disabled:pointer-events-none">+</button>
+</div>
+<button type="button" onclick="closeManualSquadModal()" aria-label="إغلاق" class="badge-stable w-6 h-6 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
+<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+</div>
+<div id="manualTeamsGrid" class="space-y-1.5"></div>
+<div class="rounded-xl bg-slate-950/80 border border-slate-800 p-1.5 space-y-1.5">
+<div class="flex items-center justify-between gap-2 px-0.5">
+<div class="flex items-center gap-1 min-w-0">
+<span class="text-[10.5px] font-extrabold text-slate-200 whitespace-nowrap">قائمة اللاعبين</span>
+<span class="text-slate-500 text-[10px] font-bold select-none">·</span>
+<span id="manualRemainingCount" class="text-[10px] font-bold text-slate-400 tabular-nums whitespace-nowrap">0</span>
+</div>
+<span id="manualActiveTeamHint" class="text-[10px] font-extrabold text-emerald-300 truncate">الإضافة إلى: الفريق الأول</span>
+</div>
+<div class="flex items-center gap-1">
+<input type="text" id="manualQuickAddInput" maxlength="30" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="إضافة لاعب سريع للفريق المختار..." onkeydown="if(event.key==='Enter'){event.preventDefault();addManualQuickPlayer();}" class="flex-1 min-w-0 h-7 bg-slate-900 border border-slate-700/90 rounded-lg px-2 text-[11px] font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+<button type="button" onclick="addManualQuickPlayer()" class="badge-stable h-7 px-2 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[10.5px] font-extrabold shrink-0 active:scale-95">+ إضافة</button>
+</div>
+<div id="manualPoolGrid" class="grid grid-cols-3 gap-1"></div>
+</div>
+<div class="flex items-center gap-1.5 pt-1 border-t border-slate-800/90 shrink-0">
+<button type="button" id="manualDistributeBtn" onclick="distributeManualRemaining()" class="badge-stable manual-btn-distribute h-8 px-2.5 rounded-xl font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 shrink-0">
+<span>توزيع الباقي</span>
+</button>
+<button type="button" id="manualClearBtn" onclick="clearManualSquadAssignments()" class="badge-stable manual-btn-clear h-8 px-2.5 rounded-xl font-extrabold text-[10.5px] flex items-center justify-center whitespace-nowrap active:scale-95 shrink-0">
+<span>تفريغ</span>
+</button>
+<button type="button" id="manualSaveBtn" onclick="saveManualSquadToResults()" class="badge-stable manual-btn-save flex-1 h-8 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
+<span>حفظ التشكيلة</span>
+</button>
+</div>
+</div>
+</div>
 <div id="matchTimerModal" class="match-drawer-panel hidden px-2.5">
 <div class="match-drawer-stack">
 <div id="matchTimerModalCard" class="relative pro-card-bg rounded-[14px] overflow-hidden shadow-2xl">
@@ -2566,8 +2560,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <span id="timerExtraTimeBadge" class="hidden px-2 py-0.5 rounded-md header-btn-calm-amber border text-[10px] font-black whitespace-nowrap leading-tight">وقت إضافي</span>
 <span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
 </div>
-<div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar-urgent w-full h-8 items-center justify-between gap-1.5 px-2.5 rounded-lg">
-<span class="text-[10.5px] font-extrabold text-slate-200 whitespace-nowrap shrink-0">وقت إضافي</span>
+<div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar-urgent w-full h-8 items-center justify-between gap-2 px-2.5 rounded-lg">
+<span class="text-[10.5px] font-bold text-rose-200 whitespace-nowrap shrink-0">وقت إضافي</span>
 <div dir="ltr" class="flex items-center gap-1 shrink-0">
 <button type="button" id="btnDecLiveExtra" onclick="changeLiveExtraDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-6 rounded-md font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-30 disabled:pointer-events-none">−</button>
 <span id="liveExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[11px] font-black text-white tabular-nums select-none whitespace-nowrap">2 د</span>
@@ -2575,13 +2569,13 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 <div class="flex items-center gap-1 shrink-0">
 <button type="button" onclick="applyLiveExtraDraft()" class="badge-stable timer-extra-action-btn h-6 px-2.5 rounded-md text-[10.5px] font-extrabold whitespace-nowrap active:scale-95">إضافة</button>
-<button type="button" onclick="dismissLiveUrgentExtraRow()" aria-label="إغلاق الوقت الإضافي" class="badge-stable timer-extra-close-btn w-5 h-6 flex items-center justify-center shrink-0 active:opacity-75">
+<button type="button" onclick="dismissLiveUrgentExtraBar()" aria-label="إغلاق الوقت الإضافي" class="badge-stable timer-extra-close-btn w-5 h-6 flex items-center justify-center shrink-0 active:opacity-75">
 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
 </div>
-<div id="timerExtraTimePicker" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-1.5 px-2.5 rounded-lg">
-<span class="text-[10.5px] font-extrabold text-slate-200 whitespace-nowrap shrink-0">وقت إضافي</span>
+<div id="timerExtraTimePicker" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-2 px-2.5 rounded-lg">
+<span class="text-[10.5px] font-bold text-rose-200 whitespace-nowrap shrink-0">وقت إضافي</span>
 <div dir="ltr" class="flex items-center gap-1 shrink-0">
 <button type="button" id="btnDecExtraTime" onclick="changeExtraTimeDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-6 rounded-md font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-30 disabled:pointer-events-none">−</button>
 <span id="extraTimeDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[11px] font-black text-white tabular-nums select-none whitespace-nowrap">3 د</span>
@@ -2895,7 +2889,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 <div class="ps-extra-slot">
 <div id="powerSaverExtraTimeBar" class="ps-lockable ps-extra-bar hidden w-full h-10 items-center justify-between gap-2 px-3 rounded-xl">
-<span id="powerSaverExtraTimeLabel" class="text-[11px] font-bold text-[#aebcb6] whitespace-nowrap shrink-0">وقت إضافي</span>
+<span id="powerSaverExtraTimeLabel" class="text-[11px] font-bold text-[#cf7a7a] whitespace-nowrap shrink-0">وقت إضافي</span>
 <div dir="ltr" class="flex items-center gap-0.5 shrink-0">
 <button type="button" id="psExtraDecBtn" onclick="changeOledExtraDraft(-1)" aria-label="تقليل الدقائق" class="ps-extra-step-btn w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center active:opacity-70 disabled:opacity-25 disabled:pointer-events-none">−</button>
 <span id="psExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-xs font-black text-[#d4ddd9] tabular-nums select-none whitespace-nowrap">3 د</span>
@@ -3047,7 +3041,7 @@ suppressNextPopstate = false;
 });
 }
 const NON_MODAL_NAV_LAYERS = new Set(['rulePicker', 'swapMode']);
-const FULLSCREEN_MODAL_NAV_LAYERS = new Set(['approvedDrawModal', 'manualLineupModal']);
+const FULLSCREEN_MODAL_NAV_LAYERS = new Set(['approvedDrawModal', 'manualSquadModal']);
 function syncToastAnchorPosition() {
 const container = document.getElementById('toastContainer');
 const updateContainer = document.getElementById('updateBannerContainer');
@@ -3112,12 +3106,12 @@ case 'powerSaverNextPicker': dismissNextMatchModal(true); break;
 case 'powerSaver': exitPowerSaverMode(); break;
 case 'nextMatchTeamsModal': dismissNextMatchModal(false); break;
 case 'matchTimerModal': closeMatchTimerModal(); break;
+case 'manualSquadModal': closeManualSquadModal(); break;
 case 'savedSquadModal': closeSavedSquadModal(); break;
 case 'randomNamesModal': closeRandomNamesModal(); break;
 case 'editPlayerModal': closeEditPlayerModal(); break;
 case 'editMatchRulesModal': closeMatchRulesModal(); break;
 case 'approvedDrawModal': closeApprovedDrawModal(); break;
-case 'manualLineupModal': closeManualLineupModal(); break;
 case 'videoRecordModal': closeVideoModal(); break;
 case 'rulePicker': closeRulePickers(); break;
 case 'swapMode': cancelPlayerSwap(); break;
@@ -4392,20 +4386,20 @@ return { mode: 'oled', slot: psSlot, card: null };
 }
 return null;
 }
-const manualModal = document.getElementById('manualLineupModal');
-if (manualModal && !manualModal.classList.contains('hidden')) {
-return {
-mode: 'modal',
-slot: document.getElementById('manualModalToastSlot'),
-card: document.getElementById('manualLineupModalCard')
-};
-}
 const approvedModal = document.getElementById('approvedDrawModal');
 if (approvedModal && !approvedModal.classList.contains('hidden')) {
 return {
 mode: 'modal',
 slot: document.getElementById('approvedModalToastSlot'),
 card: document.getElementById('approvedDrawModalCard')
+};
+}
+const manualModal = document.getElementById('manualSquadModal');
+if (manualModal && !manualModal.classList.contains('hidden')) {
+return {
+mode: 'modal',
+slot: document.getElementById('manualModalToastSlot'),
+card: document.getElementById('manualSquadModalCard')
 };
 }
 return null;
@@ -5907,6 +5901,7 @@ if (raw) el.textContent = fitArabicNameToWidth(raw, sqTargets.targetW, sqTargets
 updateSelectDropdowns();
 fitConstraintCards();
 fitTeamCardNames();
+fitManualSquadNames();
 refreshMatchTeamInputsKashidaDisplay();
 syncIdleScoreboardWithTeamInputs(true);
 syncMatchCaptainNames();
@@ -7381,6 +7376,432 @@ canvas.height = 0;
 setApprovedModalExportButtonsDisabled(false);
 }
 }
+let manualSquadTeamCount = 3;
+let manualSquadTeams = [];
+let manualSquadPool = [];
+let manualActiveTeamIdx = 0;
+function formatManualTeamCountLabel(n) {
+const c = Math.max(2, Math.min(8, parseInt(n, 10) || 2));
+return c === 2 ? 'فريقين' : `${c} فرق`;
+}
+function sortManualTeamPlayers(teamArr) {
+if (!Array.isArray(teamArr) || teamArr.length <= 1) return teamArr || [];
+const caps = teamArr.filter(p => p.isCap);
+const rest = teamArr.filter(p => !p.isCap);
+rest.sort((a, b) => {
+const aGk = a.isGk ? 1 : 0;
+const bGk = b.isGk ? 1 : 0;
+if (aGk !== bGk) return aGk - bGk;
+return normalizeSkillLevel(b.skill) - normalizeSkillLevel(a.skill);
+});
+return [...caps, ...rest];
+}
+function getManualExpectedSlotCounts() {
+const total = manualSquadPool.length + manualSquadTeams.reduce((s, t) => s + t.length, 0);
+const base = Math.floor(total / manualSquadTeamCount);
+const rem = total % manualSquadTeamCount;
+return Array.from({ length: manualSquadTeamCount }, (_, i) => Math.max(1, base + (i < rem ? 1 : 0)));
+}
+function openManualSquadModal() {
+if (isDrawingBusy(true)) return;
+manualSquadTeamCount = Math.max(2, Math.min(8, teamCount || 3));
+manualSquadTeams = Array.from({ length: manualSquadTeamCount }, () => []);
+manualSquadPool = players.map(snapshotPlayer);
+manualActiveTeamIdx = 0;
+const quickInput = document.getElementById('manualQuickAddInput');
+if (quickInput) quickInput.value = '';
+const modal = document.getElementById('manualSquadModal');
+modal?.classList.remove('hidden');
+modal?.classList.add('flex');
+pushNavLayer('manualSquadModal');
+syncSystemStatusBarColor(true);
+renderManualSquadBuilderUI();
+}
+function closeManualSquadModal() {
+dismissActiveToast();
+const modal = document.getElementById('manualSquadModal');
+modal?.classList.add('hidden');
+modal?.classList.remove('flex');
+popNavLayer('manualSquadModal');
+syncSystemStatusBarColor(true);
+}
+function selectManualTeam(idx) {
+if (idx < 0 || idx >= manualSquadTeamCount) return;
+manualActiveTeamIdx = idx;
+renderManualSquadBuilderUI();
+}
+function changeManualSquadTeamCount(delta) {
+const next = Math.max(2, Math.min(8, manualSquadTeamCount + delta));
+if (next === manualSquadTeamCount) return;
+if (next < manualSquadTeamCount) {
+for (let i = next; i < manualSquadTeamCount; i++) {
+if (manualSquadTeams[i] && manualSquadTeams[i].length) {
+manualSquadPool.push(...manualSquadTeams[i]);
+}
+}
+manualSquadTeams = manualSquadTeams.slice(0, next);
+} else {
+while (manualSquadTeams.length < next) {
+manualSquadTeams.push([]);
+}
+}
+manualSquadTeamCount = next;
+if (manualActiveTeamIdx >= manualSquadTeamCount) {
+manualActiveTeamIdx = manualSquadTeamCount - 1;
+}
+renderManualSquadBuilderUI();
+}
+function assignPlayerToActiveManualTeam(playerId) {
+const idx = manualSquadPool.findIndex(p => p.id === playerId);
+if (idx === -1) return;
+const [player] = manualSquadPool.splice(idx, 1);
+if (!manualSquadTeams[manualActiveTeamIdx]) manualSquadTeams[manualActiveTeamIdx] = [];
+manualSquadTeams[manualActiveTeamIdx].push(player);
+manualSquadTeams[manualActiveTeamIdx] = sortManualTeamPlayers(manualSquadTeams[manualActiveTeamIdx]);
+renderManualSquadBuilderUI();
+}
+function unassignPlayerFromManualTeam(teamIdx, playerId) {
+const team = manualSquadTeams[teamIdx];
+if (!team) return;
+const pIdx = team.findIndex(p => p.id === playerId);
+if (pIdx === -1) return;
+const [player] = team.splice(pIdx, 1);
+manualSquadPool.push(player);
+renderManualSquadBuilderUI();
+}
+function addManualQuickPlayer() {
+const input = document.getElementById('manualQuickAddInput');
+const name = cleanPlayerName(input?.value).slice(0, MAX_PLAYER_NAME_LEN).trim();
+if (!name) {
+input?.focus();
+return;
+}
+const allManualNames = [
+...manualSquadPool.map(p => p.name),
+...manualSquadTeams.flat().map(p => p.name)
+];
+if (allManualNames.some(n => normalizeName(n) === normalizeName(name))) {
+showToast('الاسم موجود بالفعل في التشكيلة', 'warn', 1700);
+input?.select();
+return;
+}
+const newP = {
+id: 'pm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+name,
+skill: 1,
+isGk: false,
+isCap: false
+};
+if (!manualSquadTeams[manualActiveTeamIdx]) manualSquadTeams[manualActiveTeamIdx] = [];
+manualSquadTeams[manualActiveTeamIdx].push(newP);
+manualSquadTeams[manualActiveTeamIdx] = sortManualTeamPlayers(manualSquadTeams[manualActiveTeamIdx]);
+if (input) {
+input.value = '';
+input.focus();
+}
+renderManualSquadBuilderUI();
+}
+function distributeManualRemaining() {
+if (!manualSquadPool.length) {
+showToast('كل اللاعبين موزّعين بالفعل', 'info', 1400);
+return;
+}
+const expectedCounts = getManualExpectedSlotCounts();
+const remaining = [...manualSquadPool];
+manualSquadPool = [];
+const caps = shuffle(remaining.filter(p => p.isCap));
+const gks = shuffle(remaining.filter(p => !p.isCap && p.isGk));
+const outfield = shuffle(remaining.filter(p => !p.isCap && !p.isGk))
+.sort((a, b) => normalizeSkillLevel(b.skill) - normalizeSkillLevel(a.skill));
+const pickBestTeam = (player) => {
+let bestIdx = 0;
+let bestScore = Infinity;
+for (let i = 0; i < manualSquadTeamCount; i++) {
+const t = manualSquadTeams[i];
+const capPenalty = (player.isCap && t.some(x => x.isCap)) ? 10000 : 0;
+const gkPenalty = (player.isGk && t.some(x => x.isGk)) ? 4000 : 0;
+const overCapPenalty = t.length >= expectedCounts[i] ? 500 * (t.length - expectedCounts[i] + 1) : 0;
+const sizeScore = t.length * 40;
+const powerScore = t.reduce((s, x) => s + (x.isGk ? 1.5 : OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(x.skill)]), 0) * 6;
+const totalScore = capPenalty + gkPenalty + overCapPenalty + sizeScore + powerScore + Math.random();
+if (totalScore < bestScore) {
+bestScore = totalScore;
+bestIdx = i;
+}
+}
+return bestIdx;
+};
+[...caps, ...gks, ...outfield].forEach(p => {
+const target = pickBestTeam(p);
+manualSquadTeams[target].push(p);
+});
+manualSquadTeams = manualSquadTeams.map(sortManualTeamPlayers);
+renderManualSquadBuilderUI();
+showToast('تم توزيع الباقي بالتساوي', 'success', 1500);
+}
+function clearManualSquadAssignments() {
+const assignedCount = manualSquadTeams.reduce((s, t) => s + t.length, 0);
+if (!assignedCount) return;
+manualSquadTeams.forEach(t => {
+manualSquadPool.push(...t);
+});
+manualSquadTeams = Array.from({ length: manualSquadTeamCount }, () => []);
+manualActiveTeamIdx = 0;
+renderManualSquadBuilderUI();
+}
+function saveManualSquadToResults() {
+const nonEmptyTeams = manualSquadTeams.filter(t => t.length > 0).map(t => sortManualTeamPlayers(t).map(snapshotPlayer));
+if (nonEmptyTeams.length < 2) {
+showToast('وزّع لاعبين على فريقين على الأقل', 'warn', 1800);
+return;
+}
+if (nonEmptyTeams.length !== teamCount) {
+setTeamCount(nonEmptyTeams.length, true);
+}
+lastDrawMode = 'single';
+swapModeDrawIdx = null;
+swapSelection = null;
+lastSwappedKeys.clear();
+popNavLayer('swapMode');
+allGeneratedDraws = [nonEmptyTeams];
+allGeneratedDrawConstraints = [[]];
+selectedDrawIdx = null;
+saveGeneratedDrawsState();
+closeManualSquadModal();
+renderAllResults(true, 0);
+renderMatchTeamsInputs();
+showToast('تم حفظ التشكيلة اليدوية', 'success', 1700);
+}
+function fitManualSquadNames() {
+const modal = document.getElementById('manualSquadModal');
+if (!modal || modal.classList.contains('hidden')) return;
+const measureRange = typeof document.createRange === 'function' ? document.createRange() : null;
+const MIN_CONDENSE_SCALE = 0.80;
+const HARD_MIN_SCALE = 0.74;
+const measureEl = (el, inner) => {
+const availW = el.getBoundingClientRect().width || el.clientWidth;
+let innerW = inner.getBoundingClientRect().width || inner.scrollWidth;
+if (measureRange && inner.firstChild) {
+try {
+measureRange.selectNodeContents(inner);
+const rW = measureRange.getBoundingClientRect().width;
+if (rW > innerW) innerW = rW;
+} catch (err) {}
+}
+return { availW, textW: innerW };
+};
+const fitGroup = (containerId, selector, basePx, floorPx, minOutlierPx, hardMinPx) => {
+const container = document.getElementById(containerId);
+if (!container || container.offsetParent === null) return;
+const nameEls = Array.from(container.querySelectorAll(selector));
+if (!nameEls.length) return;
+const safeMarginPx = 1.5;
+nameEls.forEach((el) => {
+const inner = el.querySelector('.team-player-name-inner') || el;
+const raw = (el.dataset.rawName || inner.textContent || '').replace(/ـ+/g, '').trim();
+inner.textContent = raw;
+inner.style.transform = '';
+inner.style.wordSpacing = '';
+el.style.fontSize = `${basePx}px`;
+el.style.color = '';
+});
+let sharedSize = basePx;
+const regularEls = nameEls.filter(el => (el.dataset.rawName || '').trim().length <= 11);
+const sizingPool = regularEls.length ? regularEls : nameEls;
+sizingPool.forEach((el) => {
+const inner = el.querySelector('.team-player-name-inner') || el;
+const { availW, textW } = measureEl(el, inner);
+if (availW <= 0) return;
+const safeW = Math.max(18, availW - safeMarginPx);
+if (textW > safeW) {
+const needed = Math.max(floorPx, Math.floor(basePx * (safeW / textW) * 4) / 4);
+if (needed < sharedSize) sharedSize = needed;
+}
+});
+let guard = 0;
+while (guard < 16) {
+nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
+const anyOverflow = sizingPool.some(el => {
+const inner = el.querySelector('.team-player-name-inner') || el;
+const { availW, textW } = measureEl(el, inner);
+return availW > 0 && textW > availW - safeMarginPx;
+});
+if (!anyOverflow || sharedSize <= floorPx) break;
+sharedSize = Math.max(floorPx, Number((sharedSize - 0.25).toFixed(2)));
+guard++;
+}
+nameEls.forEach(el => { el.style.fontSize = `${sharedSize}px`; });
+const fittedWidths = nameEls
+.map(el => {
+const inner = el.querySelector('.team-player-name-inner') || el;
+const m = measureEl(el, inner);
+return (m.availW > 0 && m.textW > 0 && m.textW <= m.availW) ? m.textW : 0;
+})
+.filter(w => w > 0)
+.sort((a, b) => a - b);
+const p65 = fittedWidths.length
+? fittedWidths[Math.floor((fittedWidths.length - 1) * 0.65)]
+: 0;
+nameEls.forEach((el) => {
+const inner = el.querySelector('.team-player-name-inner') || el;
+const raw = (el.dataset.rawName || '').replace(/ـ+/g, '').trim();
+let m = measureEl(el, inner);
+if (m.availW <= 0) return;
+const safeW = Math.max(18, m.availW - safeMarginPx);
+if (m.textW > safeW) {
+if (raw.includes(' ')) {
+inner.style.wordSpacing = '-0.05em';
+m = measureEl(el, inner);
+}
+if (m.textW > safeW) {
+const rawScale = safeW / m.textW;
+if (rawScale >= MIN_CONDENSE_SCALE) {
+inner.style.transform = `scaleX(${rawScale.toFixed(3)})`;
+el.style.color = '#ffffff';
+} else {
+let outlierSize = sharedSize;
+let g = 0;
+while ((safeW / m.textW) < MIN_CONDENSE_SCALE && outlierSize > minOutlierPx && g < 16) {
+outlierSize = Math.max(minOutlierPx, Number((outlierSize - 0.25).toFixed(2)));
+el.style.fontSize = `${outlierSize}px`;
+m = measureEl(el, inner);
+g++;
+}
+while ((safeW / m.textW) < HARD_MIN_SCALE && outlierSize > hardMinPx && g < 24) {
+outlierSize = Math.max(hardMinPx, Number((outlierSize - 0.25).toFixed(2)));
+el.style.fontSize = `${outlierSize}px`;
+m = measureEl(el, inner);
+g++;
+}
+const finalScale = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / Math.max(1, m.textW)));
+if (finalScale < 0.995) {
+inner.style.transform = `scaleX(${finalScale.toFixed(3)})`;
+}
+el.style.color = '#ffffff';
+}
+}
+return;
+}
+if (!raw.includes(' ') && raw.length >= 2 && raw.length <= 6 && PURE_ARABIC_WORD_RE.test(raw)) {
+const baseTarget = Math.max(sharedSize * 4.25, p65 * 0.98);
+const targetW = Math.min(m.availW - 4, Math.min(sharedSize * 5.2, baseTarget));
+const maxKashidaW = Math.min(m.availW - 3, targetW + sharedSize * 0.28);
+const maxK = getMaxKashidaForWord(raw, m.textW, sharedSize);
+let bestText = raw;
+let bestW = m.textW;
+if (maxK > 0 && bestW < targetW) {
+for (let k = 1; k <= maxK; k++) {
+const cand = applyArabicKashidaCount(raw, k);
+if (cand === bestText) break;
+inner.textContent = cand;
+const cm = measureEl(el, inner);
+if (cm.textW > maxKashidaW || cm.textW > m.availW - 3) {
+inner.textContent = bestText;
+break;
+}
+bestText = cand;
+bestW = cm.textW;
+if (bestW >= targetW) break;
+}
+inner.textContent = bestText;
+}
+}
+});
+};
+const isThreeCol = manualSquadTeamCount === 3 || manualSquadTeamCount === 6;
+fitGroup('manualTeamsGrid', '.manual-team-name', isThreeCol ? 11.5 : 13, isThreeCol ? 10.25 : 11.5, isThreeCol ? 8.5 : 9.5, isThreeCol ? 7.25 : 8.25);
+const isFourColPool = manualSquadPool.length > 18;
+fitGroup('manualPoolGrid', '.manual-pool-name', isFourColPool ? 10.5 : 11.5, isFourColPool ? 9.5 : 10.5, 8.25, 7.25);
+}
+function renderManualSquadBuilderUI() {
+const teamsGrid = document.getElementById('manualTeamsGrid');
+const poolGrid = document.getElementById('manualPoolGrid');
+const remCountEl = document.getElementById('manualRemainingCount');
+const activeHintEl = document.getElementById('manualActiveTeamHint');
+const countLbl = document.getElementById('manualTeamsCountLabel');
+const decBtn = document.getElementById('manualDecTeamsBtn');
+const incBtn = document.getElementById('manualIncTeamsBtn');
+const saveBtn = document.getElementById('manualSaveBtn');
+const distBtn = document.getElementById('manualDistributeBtn');
+const clearBtn = document.getElementById('manualClearBtn');
+if (countLbl) countLbl.textContent = formatManualTeamCountLabel(manualSquadTeamCount);
+if (decBtn) decBtn.disabled = manualSquadTeamCount <= 2;
+if (incBtn) incBtn.disabled = manualSquadTeamCount >= 8;
+if (remCountEl) remCountEl.textContent = `${manualSquadPool.length}`;
+const activeTeamTitle = teamNames[manualActiveTeamIdx] || `الفريق ${manualActiveTeamIdx + 1}`;
+if (activeHintEl) {
+const accentTextCls = ['text-emerald-300', 'text-sky-300', 'text-amber-300', 'text-indigo-300'][manualActiveTeamIdx % 4];
+activeHintEl.className = `text-[10px] font-extrabold truncate ${accentTextCls}`;
+activeHintEl.textContent = `الإضافة إلى: ${activeTeamTitle}`;
+}
+const assignedTeamsCount = manualSquadTeams.filter(t => t.length > 0).length;
+const totalAssigned = manualSquadTeams.reduce((s, t) => s + t.length, 0);
+if (saveBtn) saveBtn.disabled = assignedTeamsCount < 2;
+if (distBtn) distBtn.disabled = manualSquadPool.length === 0;
+if (clearBtn) clearBtn.disabled = totalAssigned === 0;
+const isThreeCol = manualSquadTeamCount === 3 || manualSquadTeamCount === 6;
+const gridCls = isThreeCol ? 'grid grid-cols-3 gap-1 items-stretch' : 'grid grid-cols-2 gap-1.5 items-stretch';
+const expectedCounts = getManualExpectedSlotCounts();
+const maxSlotTotal = Math.max(...manualSquadTeams.map((t, i) => Math.max(expectedCounts[i] || 1, t.length)), 1);
+const numWidthClass = isThreeCol
+? (maxSlotTotal >= 10 ? 'team-num-3col-2' : 'team-num-3col-1')
+: (maxSlotTotal >= 10 ? 'w-4 text-right' : 'w-3 text-right');
+const baseTeamFontPx = isThreeCol ? 11.5 : 13;
+if (teamsGrid) {
+teamsGrid.className = gridCls;
+teamsGrid.innerHTML = manualSquadTeams.map((team, tIdx) => {
+const isActive = tIdx === manualActiveTeamIdx;
+const activeCls = isActive ? `manual-team-active-${tIdx % 4}` : '';
+const expected = expectedCounts[tIdx] || 1;
+const slotTotal = Math.max(expected, team.length);
+const title = teamNames[tIdx] || `الفريق ${tIdx + 1}`;
+const slotsHtml = Array.from({ length: slotTotal }, (_, sIdx) => {
+const pl = team[sIdx];
+if (pl) {
+return `
+<button type="button" onclick="event.stopPropagation(); unassignPlayerFromManualTeam(${tIdx}, '${pl.id}')" title="اضغط لإرجاع ${escapeHtml(pl.name)}" class="badge-stable manual-slot-filled w-full h-6 ${isThreeCol ? 'team-row-3col' : 'px-1.5 gap-1'} rounded-md flex items-center text-right active:scale-95 min-w-0">
+<span class="${numWidthClass} text-[9px] font-black text-emerald-400 tabular-nums shrink-0 leading-none">${sIdx + 1}.</span>
+<span data-raw-name="${escapeHtml(pl.name)}" style="font-size:${baseTeamFontPx}px" class="manual-name-fit manual-team-name font-extrabold text-slate-100 flex-1 min-w-0 text-right"><span class="team-player-name-inner">${escapeHtml(pl.name)}</span></span>
+</button>
+`;
+}
+return `
+<div class="manual-slot-empty w-full h-6 ${isThreeCol ? 'team-row-3col' : 'px-1.5 gap-1'} rounded-md flex items-center select-none">
+<span class="${numWidthClass} text-[9px] font-bold text-slate-500 tabular-nums shrink-0 leading-none">${sIdx + 1}.</span>
+<span class="text-[9px] font-bold text-slate-500">—</span>
+</div>
+`;
+}).join('');
+return `
+<div onclick="selectManualTeam(${tIdx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectManualTeam(${tIdx});}" class="manual-team-card ${activeCls} min-w-0 rounded-xl overflow-hidden flex flex-col cursor-pointer select-none">
+<div class="team-header-${tIdx % 4} py-0.5 px-1.5 flex items-center justify-between gap-1">
+<span class="${isThreeCol ? 'text-[10px]' : 'text-[11px]'} font-black text-white truncate leading-tight">${title}</span>
+<span dir="ltr" class="text-[9px] font-black text-slate-100 tabular-nums shrink-0 leading-none">${team.length}/${expected}</span>
+</div>
+<div class="p-0.5 space-y-0.5 flex-1">
+${slotsHtml}
+</div>
+</div>
+`;
+}).join('');
+}
+if (poolGrid) {
+if (!manualSquadPool.length) {
+poolGrid.className = 'py-2 text-center';
+poolGrid.innerHTML = `<span class="text-[10.5px] font-bold text-slate-400">${totalAssigned > 0 ? 'تم توزيع جميع اللاعبين' : 'أضف لاعبين في القائمة الرئيسية أو من خانة الإضافة السريعة بالأعلى'}</span>`;
+} else {
+const isFourColPool = manualSquadPool.length > 18;
+const basePoolFontPx = isFourColPool ? 10.5 : 11.5;
+poolGrid.className = isFourColPool ? 'manual-pool-grid-4' : 'grid grid-cols-3 gap-1';
+poolGrid.innerHTML = manualSquadPool.map(p => `
+<button type="button" onclick="assignPlayerToActiveManualTeam('${p.id}')" title="${escapeHtml(p.name)}" class="badge-stable manual-pool-chip h-7 px-1 rounded-lg flex items-center justify-center text-center active:scale-95 min-w-0">
+<span data-raw-name="${escapeHtml(p.name)}" style="font-size:${basePoolFontPx}px" class="manual-name-fit manual-pool-name font-extrabold text-slate-100 w-full text-center"><span class="team-player-name-inner">${escapeHtml(p.name)}</span></span>
+</button>
+`).join('');
+}
+}
+requestAnimationFrame(fitManualSquadNames);
+}
 function toggleSelectApprovedDraw(drawIdx) {
 if (isDrawingBusy(true)) return;
 if (drawIdx < 0 || drawIdx >= allGeneratedDraws.length) return;
@@ -7410,344 +7831,6 @@ isMulti ? `تم اعتماد التشكيلة ${drawIdx + 1} للماتش` : 'ت
 'success',
 1700
 );
-}
-let manualTeamCount = 3;
-let manualActiveTeamIdx = 0;
-let manualTeams = [[], [], []];
-let manualWaitingPool = [];
-let manualLastAddedId = null;
-
-function formatManualTeamCountLabel(n) {
-const c = Math.min(8, Math.max(2, parseInt(n, 10) || 2));
-if (c === 2) return 'فريقين';
-return `${c} فرق`;
-}
-
-function sortManualTeamLikeApp(team) {
-const caps = team.filter(p => p.isCap);
-const rest = team.filter(p => !p.isCap);
-const featuredSlots = caps.length > 0 ? 1 : 2;
-const featured = [];
-const pool = [...rest];
-for (let s = 0; s < featuredSlots; s++) {
-let bestIdx = -1;
-let bestSkill = 1;
-for (let i = 0; i < pool.length; i++) {
-const cand = pool[i];
-if (cand.isGk) continue;
-const lvl = normalizeSkillLevel(cand.skill);
-if (lvl > bestSkill) {
-bestSkill = lvl;
-bestIdx = i;
-}
-}
-if (bestIdx === -1) break;
-featured.push(pool.splice(bestIdx, 1)[0]);
-}
-pool.sort((a, b) => (normalizeSkillLevel(b.skill) - normalizeSkillLevel(a.skill)) || ((a.order || 0) - (b.order || 0)));
-return [...caps, ...featured, ...pool];
-}
-
-function sortManualWaitingPool() {
-manualWaitingPool.sort((a, b) => {
-if (Boolean(a.isCap) !== Boolean(b.isCap)) return a.isCap ? -1 : 1;
-if (Boolean(a.isGk) !== Boolean(b.isGk)) return a.isGk ? -1 : 1;
-return (a.order || 0) - (b.order || 0);
-});
-}
-
-function getManualTeamTargetCapacity(tIdx) {
-const total = manualWaitingPool.length + manualTeams.reduce((s, t) => s + t.length, 0);
-if (total === 0) return 3;
-const base = Math.floor(total / manualTeamCount);
-const rem = total % manualTeamCount;
-return Math.max(1, base + (tIdx < rem ? 1 : 0));
-}
-
-function openManualLineupModal() {
-if (isDrawingBusy(true)) return;
-manualTeamCount = Math.min(8, Math.max(2, parseInt(teamCount, 10) || 3));
-manualActiveTeamIdx = 0;
-manualTeams = Array.from({ length: manualTeamCount }, () => []);
-manualWaitingPool = players.map((p, idx) => ({
-id: p.id,
-name: p.name,
-skill: p.isGk ? 1 : normalizeSkillLevel(p.skill),
-isCap: Boolean(p.isCap),
-isGk: Boolean(p.isGk),
-order: idx + 1
-}));
-manualLastAddedId = null;
-sortManualWaitingPool();
-const modal = document.getElementById('manualLineupModal');
-if (!modal) return;
-modal.classList.remove('hidden');
-modal.classList.add('flex');
-pushNavLayer('manualLineupModal');
-syncSystemStatusBarColor(true);
-renderManualLineupUI();
-}
-
-function closeManualLineupModal() {
-dismissActiveToast();
-const modal = document.getElementById('manualLineupModal');
-if (modal) {
-modal.classList.add('hidden');
-modal.classList.remove('flex');
-}
-popNavLayer('manualLineupModal');
-syncSystemStatusBarColor(true);
-}
-
-function changeManualTeamCount(delta) {
-const next = Math.min(8, Math.max(2, manualTeamCount + delta));
-if (next === manualTeamCount) return;
-if (next > manualTeamCount) {
-while (manualTeams.length < next) manualTeams.push([]);
-} else {
-while (manualTeams.length > next) {
-const removed = manualTeams.pop();
-if (removed && removed.length) manualWaitingPool.push(...removed);
-}
-if (manualActiveTeamIdx >= next) manualActiveTeamIdx = next - 1;
-}
-manualTeamCount = next;
-manualLastAddedId = null;
-sortManualWaitingPool();
-renderManualLineupUI();
-}
-
-function selectManualTeam(idx) {
-if (idx < 0 || idx >= manualTeamCount || idx === manualActiveTeamIdx) return;
-manualActiveTeamIdx = idx;
-manualLastAddedId = null;
-renderManualLineupUI();
-}
-
-function assignManualPlayer(poolIdx) {
-if (poolIdx < 0 || poolIdx >= manualWaitingPool.length) return;
-const [player] = manualWaitingPool.splice(poolIdx, 1);
-manualTeams[manualActiveTeamIdx].push(player);
-manualTeams[manualActiveTeamIdx] = sortManualTeamLikeApp(manualTeams[manualActiveTeamIdx]);
-manualLastAddedId = player.id;
-renderManualLineupUI();
-}
-
-function unassignManualPlayer(tIdx, pIdx, event) {
-if (event) event.stopPropagation();
-if (!manualTeams[tIdx] || pIdx < 0 || pIdx >= manualTeams[tIdx].length) return;
-const [player] = manualTeams[tIdx].splice(pIdx, 1);
-manualWaitingPool.push(player);
-sortManualWaitingPool();
-manualLastAddedId = null;
-renderManualLineupUI();
-}
-
-function addManualDirectPlayer() {
-const input = document.getElementById('manualQuickAddInput');
-const name = cleanPlayerName(input?.value).slice(0, MAX_PLAYER_NAME_LEN).trim();
-if (!name) {
-input?.focus();
-return;
-}
-const allNow = [...manualWaitingPool, ...manualTeams.flat()];
-if (allNow.some(p => normalizeName(p.name) === normalizeName(name))) {
-showToast('الاسم موجود بالفعل', 'warn', 1600);
-input?.select();
-return;
-}
-const newPlayer = {
-id: 'mp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-name,
-skill: 1,
-isCap: false,
-isGk: false,
-order: allNow.length + 1
-};
-manualTeams[manualActiveTeamIdx].push(newPlayer);
-manualTeams[manualActiveTeamIdx] = sortManualTeamLikeApp(manualTeams[manualActiveTeamIdx]);
-manualLastAddedId = newPlayer.id;
-if (input) input.value = '';
-renderManualLineupUI();
-input?.focus();
-}
-
-function distributeManualRemaining() {
-if (!manualWaitingPool.length) return;
-const rem = [...manualWaitingPool];
-manualWaitingPool = [];
-const caps = rem.filter(p => p.isCap);
-const gks = rem.filter(p => !p.isCap && p.isGk);
-const field = rem.filter(p => !p.isCap && !p.isGk).sort((a, b) => normalizeSkillLevel(b.skill) - normalizeSkillLevel(a.skill));
-const pickTarget = (scoreFn) => {
-let bestIdx = 0;
-let bestCost = Infinity;
-for (let i = 0; i < manualTeamCount; i++) {
-const cap = getManualTeamTargetCapacity(i);
-const overflow = Math.max(0, manualTeams[i].length - cap) * 500;
-const cost = overflow + scoreFn(manualTeams[i], i) + Math.random() * 0.25;
-if (cost < bestCost) {
-bestCost = cost;
-bestIdx = i;
-}
-}
-return bestIdx;
-};
-caps.forEach(p => {
-const idx = pickTarget(t => t.filter(x => x.isCap).length * 100 + t.length * 10);
-manualTeams[idx].push(p);
-});
-gks.forEach(p => {
-const idx = pickTarget(t => t.filter(x => x.isGk).length * 100 + t.length * 10);
-manualTeams[idx].push(p);
-});
-field.forEach(p => {
-const idx = pickTarget(t => t.length * 25 + t.reduce((s, x) => s + normalizeSkillLevel(x.skill), 0) * 4);
-manualTeams[idx].push(p);
-});
-for (let i = 0; i < manualTeamCount; i++) {
-manualTeams[i] = sortManualTeamLikeApp(manualTeams[i]);
-}
-manualLastAddedId = null;
-renderManualLineupUI();
-showToast('تم توزيع الباقي بالتساوي', 'success', 1500);
-}
-
-function clearManualAssigned() {
-let moved = 0;
-for (let i = 0; i < manualTeams.length; i++) {
-if (manualTeams[i].length) {
-manualWaitingPool.push(...manualTeams[i]);
-moved += manualTeams[i].length;
-manualTeams[i] = [];
-}
-}
-sortManualWaitingPool();
-manualLastAddedId = null;
-renderManualLineupUI();
-if (moved > 0) showToast('تم تفريغ الفرق', 'info', 1400);
-}
-
-function saveManualLineup() {
-const populated = manualTeams.filter(t => t.length > 0);
-if (populated.length < 2) {
-showToast('وزّع لاعبين على فريقين على الأقل', 'warn', 1800);
-return;
-}
-const finalTeams = populated.map(t => sortManualTeamLikeApp(t).map(snapshotPlayer));
-lastDrawMode = 'single';
-swapModeDrawIdx = null;
-swapSelection = null;
-lastSwappedKeys.clear();
-popNavLayer('swapMode');
-allGeneratedDraws = [finalTeams];
-allGeneratedDrawConstraints = [[]];
-selectedDrawIdx = null;
-setTeamCount(finalTeams.length, true);
-saveGeneratedDrawsState();
-closeManualLineupModal();
-renderAllResults(true, 0);
-showToast('تم حفظ التشكيلة اليدوية', 'success', 1800);
-}
-
-function renderManualLineupUI() {
-const countValEl = document.getElementById('manualTeamCountVal');
-const decBtn = document.getElementById('manualDecTeamBtn');
-const incBtn = document.getElementById('manualIncTeamBtn');
-if (countValEl) countValEl.textContent = formatManualTeamCountLabel(manualTeamCount);
-if (decBtn) decBtn.disabled = manualTeamCount <= 2;
-if (incBtn) incBtn.disabled = manualTeamCount >= 8;
-
-const grid = document.getElementById('manualTeamsGrid');
-const isThreeCol = manualTeamCount === 3 || manualTeamCount === 6;
-if (grid) {
-grid.className = isThreeCol ? 'grid grid-cols-3 gap-1.5 items-stretch' : 'grid grid-cols-2 gap-2 items-stretch';
-grid.innerHTML = Array.from({ length: manualTeamCount }, (_, tIdx) => {
-const isActive = tIdx === manualActiveTeamIdx;
-const list = manualTeams[tIdx] || [];
-const targetCap = getManualTeamTargetCapacity(tIdx);
-const totalSlots = Math.max(targetCap, list.length);
-const activeCls = isActive ? `is-active-${tIdx % 4}` : '';
-const numCls = `manual-num-${tIdx % 4}`;
-let slotsHtml = '';
-for (let s = 0; s < totalSlots; s++) {
-const p = list[s];
-if (p) {
-const isNew = manualLastAddedId === p.id;
-const roleDot = p.isCap
-? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="كابتن"></span>'
-: (p.isGk ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" title="حارس"></span>' : '');
-slotsHtml += `<button type="button" onclick="unassignManualPlayer(${tIdx}, ${s}, event)" title="إرجاع لقائمة اللاعبين" class="${isNew ? 'manual-pop-in ' : ''}w-full ${isThreeCol ? 'h-7 px-1.5 gap-1' : 'h-8 px-2 gap-1.5'} rounded-lg flex items-center justify-between ${s % 2 === 1 ? 'manual-row-odd' : 'manual-row-even'} text-right min-w-0">
-<span class="flex items-center gap-1 min-w-0 flex-1">
-<span class="${isThreeCol ? 'text-[9px]' : 'text-[10.5px]'} font-black ${numCls} tabular-nums shrink-0">${s + 1}.</span>
-<span class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-extrabold text-slate-100 truncate">${escapeHtml(p.name)}</span>
-${roleDot}
-</span>
-<span class="text-slate-300 text-[11px] font-bold leading-none shrink-0">×</span>
-</button>`;
-} else {
-slotsHtml += `<div class="manual-slot-empty w-full ${isThreeCol ? 'h-7 px-1.5' : 'h-8 px-2'} rounded-lg flex items-center gap-1 select-none">
-<span class="${isThreeCol ? 'text-[9px]' : 'text-[10.5px]'} font-black text-slate-500 tabular-nums shrink-0">${s + 1}.</span>
-</div>`;
-}
-}
-return `<div onclick="selectManualTeam(${tIdx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectManualTeam(${tIdx});}" class="manual-team-col ${activeCls} select-none">
-<div class="team-header-${tIdx % 4} py-1.5 ${isThreeCol ? 'px-1.5' : 'px-2'} flex items-center justify-between gap-1">
-<span class="${isThreeCol ? 'text-[10.5px]' : 'text-xs'} font-black text-white truncate">${teamNames[tIdx] || `الفريق ${tIdx + 1}`}</span>
-<span class="px-1.5 py-0.5 rounded-md bg-[#020617] text-white text-[9.5px] font-black leading-none tabular-nums shrink-0">${list.length}/${targetCap}</span>
-</div>
-<div class="${isThreeCol ? 'p-1 space-y-1' : 'p-1.5 space-y-1'} flex-1 flex flex-col">${slotsHtml}</div>
-</div>`;
-}).join('');
-}
-
-const waitBadge = document.getElementById('manualWaitingCountBadge');
-const poolEl = document.getElementById('manualWaitingPoolGrid');
-const distBtn = document.getElementById('manualDistributeBtn');
-const clearBtn = document.getElementById('manualClearBtn');
-const totalAssigned = manualTeams.reduce((s, t) => s + t.length, 0);
-
-if (waitBadge) waitBadge.textContent = manualWaitingPool.length;
-if (distBtn) {
-distBtn.disabled = manualWaitingPool.length === 0;
-distBtn.className = manualWaitingPool.length === 0
-? 'badge-stable h-6 px-2 rounded-md text-[10px] font-extrabold manual-btn-done'
-: 'badge-stable h-6 px-2 rounded-md text-[10px] font-extrabold manual-btn-solid active:scale-95';
-}
-if (clearBtn) {
-clearBtn.disabled = totalAssigned === 0;
-clearBtn.className = totalAssigned === 0
-? 'badge-stable h-6 px-2 rounded-md text-[10px] font-extrabold manual-btn-done'
-: 'badge-stable h-6 px-2 rounded-md text-[10px] font-extrabold manual-btn-solid active:scale-95';
-}
-if (poolEl) {
-if (!manualWaitingPool.length) {
-poolEl.className = 'block';
-poolEl.innerHTML = totalAssigned > 0
-? '<div class="manual-done-banner w-full py-2.5 rounded-lg text-[11px] font-extrabold text-center">تم توزيع جميع اللاعبين</div>'
-: '<div class="w-full py-2.5 rounded-lg text-[11px] font-bold text-slate-400 text-center">أضف أسماء اللاعبين من الخانة بالأعلى</div>';
-} else {
-poolEl.className = 'grid grid-cols-3 gap-1.5';
-poolEl.innerHTML = manualWaitingPool.map((p, idx) => {
-const roleChip = p.isCap
-? '<span class="manual-role-cap px-1 py-px rounded text-[9px] font-black leading-tight shrink-0">ك</span>'
-: (p.isGk ? '<span class="manual-role-gk px-1 py-px rounded text-[9px] font-black leading-tight shrink-0">ح</span>' : '');
-return `<button type="button" onclick="assignManualPlayer(${idx})" class="badge-stable manual-wait-btn w-full h-8 px-2 rounded-lg text-[11px] font-bold flex items-center justify-between gap-1 active:bg-slate-800 active:scale-95 min-w-0">
-<span class="truncate text-right flex-1 min-w-0">${escapeHtml(p.name)}</span>
-${roleChip}
-</button>`;
-}).join('');
-}
-}
-const populatedCount = manualTeams.filter(t => t.length > 0).length;
-const isReady = populatedCount >= 2;
-const saveBtn = document.getElementById('manualSaveBtn');
-if (saveBtn) {
-saveBtn.disabled = !isReady;
-saveBtn.className = isReady
-? 'badge-stable manual-save-ready w-full h-10 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 active:scale-[0.98]'
-: 'badge-stable manual-save-idle w-full h-10 rounded-xl font-black text-xs flex items-center justify-center gap-1.5';
-}
 }
 function clearGeneratedTeams() {
 if (isMultiDrawing || isSingleDrawing) return;
@@ -10009,8 +10092,6 @@ let extraTimeTotalSec = 0;
 let isExtraTimePickerOpen = false;
 let extraTimeDraftMins = 3;
 let liveExtraDraftMins = 2;
-const EXTRA_TIME_MIN_MINS = 1;
-const EXTRA_TIME_MAX_MINS = 5;
 let isOledExtraBarOpen = false;
 let psUrgentExtraDismissed = false;
 let liveUrgentExtraDismissed = false;
@@ -10638,8 +10719,7 @@ applyColor(hexColor);
 }
 function isDarkBackdropModalOpen() {
 const m1 = document.getElementById('approvedDrawModal');
-const m2 = document.getElementById('manualLineupModal');
-return Boolean((m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')));
+return Boolean(m1 && !m1.classList.contains('hidden'));
 }
 function syncSystemStatusBarColor(forceRefresh = true) {
 const targetColor = powerSaverActive
@@ -12188,6 +12268,8 @@ if (isMatchTeamsOpen) {
 requestAnimationFrame(resizeVisibleMatchNameFields);
 }
 }
+const EXTRA_TIME_MIN_MINS = 1;
+const EXTRA_TIME_MAX_MINS = 5;
 function syncExtraTimeDraftUI() {
 extraTimeDraftMins = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, extraTimeDraftMins));
 liveExtraDraftMins = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, liveExtraDraftMins));
@@ -12220,7 +12302,7 @@ function changeLiveExtraDraft(delta) {
 liveExtraDraftMins = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, liveExtraDraftMins + delta));
 syncExtraTimeDraftUI();
 }
-function dismissLiveUrgentExtraRow() {
+function dismissLiveUrgentExtraBar() {
 liveUrgentExtraDismissed = true;
 syncTimerMiddleSlotUI();
 }
@@ -12315,6 +12397,7 @@ extraTimeTotalSec = mins * 60;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
+liveUrgentExtraDismissed = false;
 timerRemainingSec = extraTimeTotalSec;
 timerHasStarted = true;
 timerRunning = true;
@@ -12555,6 +12638,7 @@ matchEndReason = 'time';
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
+liveUrgentExtraDismissed = false;
 if (matchScoreA > matchScoreB) {
 matchWinnerSide = 'A';
 recordCurrentMatchInSessionStats();
@@ -12590,6 +12674,7 @@ extraTimeTotalSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
+liveUrgentExtraDismissed = false;
 lastRecordedMatchId = null;
 timerWasRunningBeforeGoalEnd = false;
 timerRemainingSec = timerDurationSec;
@@ -12788,6 +12873,7 @@ extraTimeTotalSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
+liveUrgentExtraDismissed = false;
 isMatchTeamsOpen = false;
 applyMatchTeamsCollapsedUI();
 timerWasRunningBeforeGoalEnd = false;
@@ -13303,6 +13389,7 @@ extraTimeTotalSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
+liveUrgentExtraDismissed = false;
 lastRecordedMatchId = null;
 if (shouldResetScores) {
 matchScoreA = 0;
@@ -13560,6 +13647,7 @@ if (resizeRafId) cancelAnimationFrame(resizeRafId);
 resizeRafId = requestAnimationFrame(() => {
 resizeRafId = null;
 fitTeamCardNames();
+fitManualSquadNames();
 fitConstraintCards();
 resizeVisibleMatchNameFields();
 syncToastAnchorPosition();
@@ -13812,7 +13900,7 @@ window.addEventListener('pointerdown', rearmOnFirstInteraction, { once: true, pa
 showToast('تم استكمال الماتش الجاري', 'clock', 1800);
 }
 }
-['savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList', 'manualLineupScrollArea'].forEach(id => {
+['savedSquadListContainer', 'picker-list-ruleP1', 'picker-list-ruleP2', 'matchTeamsInputsContainer', 'matchSessionStatsList'].forEach(id => {
 attachScrollIsolation(document.getElementById(id));
 });
 if (document.fonts && document.fonts.ready) {
