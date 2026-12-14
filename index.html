@@ -120,6 +120,10 @@ width: 100%;
 height: 2px;
 background-color: rgba(51, 65, 85, 0.42);
 overflow: hidden;
+transition: opacity 0.18s ease;
+}
+.header-timer-track.is-drawer-open {
+background-color: transparent;
 }
 .header-timer-progress {
 height: 100%;
@@ -744,6 +748,10 @@ border-color: rgba(16, 185, 129, 0.65);
 #matchPowerSaverOverlay.ps-bright .ps-team-pill-b {
 border-color: rgba(56, 189, 248, 0.65);
 }
+#matchPowerSaverOverlay.ps-bright #powerSaverScoreAMinusBtn,
+#matchPowerSaverOverlay.ps-bright #powerSaverScoreBMinusBtn {
+color: #d4d4d4;
+}
 #matchPowerSaverOverlay.ps-locked .ps-lockable,
 #matchPowerSaverOverlay.ps-locked .ps-lockable-top {
 pointer-events: none;
@@ -1055,13 +1063,44 @@ animation: psClockUrgentGlow 1.3s ease-in-out infinite;
 animation: none;
 text-shadow: 0 0 10px rgba(244, 63, 94, 0.24);
 }
-.timer-extra-bar {
-background-color: #0d1526;
-border: 1px solid rgba(71, 85, 105, 0.52);
+.match-teams-mini-btn {
+background-color: #131c31;
+border-color: rgba(71, 85, 105, 0.72);
+color: #cbd5e1;
 }
+.match-lineup-chip {
+background-color: rgba(15, 23, 42, 0.88);
+border-color: rgba(71, 85, 105, 0.72);
+color: #cbd5e1;
+}
+.timer-extra-bar,
 .timer-extra-bar-urgent {
-background-color: #101726;
-border: 1px solid rgba(136, 45, 70, 0.45);
+background-color: #26101a;
+border: 1px solid rgba(244, 63, 94, 0.52);
+}
+.timer-extra-stepper {
+background-color: #180910;
+border: 1px solid rgba(244, 63, 94, 0.36);
+}
+.timer-extra-step-btn {
+background-color: #361423;
+border: 1px solid rgba(244, 63, 94, 0.45);
+color: #fecdd3;
+}
+.timer-extra-action-btn {
+background-color: #42172a;
+border: 1px solid rgba(251, 113, 133, 0.62);
+color: #ffe4e6;
+}
+.timer-extra-close-btn {
+background-color: #2e1320;
+border: 1px solid rgba(244, 63, 94, 0.38);
+color: #fda4af;
+}
+.timer-extra-trigger-btn {
+background-color: #26101a;
+border-color: rgba(244, 63, 94, 0.54);
+color: #fecdd3;
 }
 .ps-extra-slot {
 width: 100%;
@@ -1071,8 +1110,37 @@ align-items: center;
 justify-content: center;
 flex-shrink: 0;
 }
+.ps-extra-bar {
+background-color: #16070d;
+border: 1px solid rgba(244, 63, 94, 0.56);
+}
+.ps-extra-btn {
+background-color: #000000;
+border: 1px solid rgba(244, 63, 94, 0.48);
+color: #fda4af;
+}
+.ps-extra-apply-btn {
+background-color: #2c0e1a;
+border: 1px solid rgba(251, 113, 133, 0.64);
+color: #ffe4e6;
+}
+.ps-extra-trigger-btn {
+background-color: #12060b;
+border-color: rgba(244, 63, 94, 0.54);
+color: #fda4af;
+}
 .ps-extra-urgent-bar {
-border-color: rgba(136, 19, 55, 0.68) !important;
+border-color: rgba(251, 113, 133, 0.68) !important;
+}
+.next-slot-waiting {
+background-color: rgba(15, 23, 42, 0.68);
+border: 1px dashed rgba(100, 116, 139, 0.62);
+color: #94a3b8;
+}
+.ps-next-slot-waiting {
+background-color: #000000;
+border: 1px dashed rgba(115, 115, 115, 0.55);
+color: #737373;
 }
 .penalty-pick-idle {
 background-color: #131c31;
@@ -1337,7 +1405,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 </div>
-<div class="header-timer-track" aria-hidden="true">
+<div id="headerTimerTrack" class="header-timer-track" aria-hidden="true">
 <div id="headerTimerProgress" class="header-timer-progress" style="width: 0%"></div>
 </div>
 </header>
@@ -2207,6 +2275,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <div id="matchTimerModalCard" class="relative pro-card-bg rounded-[14px] overflow-hidden shadow-2xl">
 <div id="matchEndFlashOverlay" class="hidden match-card-inner-flash" aria-hidden="true"></div>
 <div class="match-console-head section-bar-head py-2 px-2.5 bg-[#0e2226] border-b border-emerald-500/25 flex items-center justify-between gap-2 select-none">
+<div class="flex items-center gap-2 min-w-0">
 <div class="flex items-center gap-1.5 min-w-0">
 <svg class="match-console-head-icon w-3.5 h-3.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="12" cy="12" r="9"/>
@@ -2215,11 +2284,12 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <h3 class="match-console-head-title text-xs font-extrabold text-emerald-200 tracking-tight truncate">إدارة الماتش</h3>
 </div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="matchApprovedDrawBtn" onclick="openApprovedDrawModal()" title="عرض التشكيلة المعتمدة" class="badge-stable hidden h-7 px-2 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[10.5px] font-extrabold items-center gap-1 active:scale-95">
-<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+<button type="button" id="matchApprovedDrawBtn" onclick="openApprovedDrawModal()" title="عرض التشكيلة المعتمدة" class="badge-stable match-lineup-chip hidden h-6 px-2 rounded-md border text-[10px] font-bold items-center gap-1.5 shrink-0 active:scale-95">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
 <span>التشكيلة</span>
 </button>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
 <button type="button" id="btnPowerSaverAutoHeader" onclick="togglePowerSaverAuto(true)" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#94a3b8] flex items-center justify-center active:scale-95">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
@@ -2278,27 +2348,30 @@ border-color: rgba(52, 211, 153, 0.72);
 <span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
 </div>
 <div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar-urgent w-full h-8 items-center justify-between gap-1.5 px-2 rounded-lg">
-<span class="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">
+<span class="flex items-center gap-1.5 text-[10.5px] font-extrabold text-rose-200 whitespace-nowrap shrink-0">
 <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
 <span>وقت إضافي</span>
 </span>
-<div dir="ltr" class="flex items-center gap-1 bg-slate-950/85 p-0.5 rounded-md border border-slate-800 shrink-0">
-<button type="button" id="btnDecLiveExtra" onclick="changeLiveExtraDraft(-1)" aria-label="تقليل وقت التمديد" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">−</button>
-<span id="liveExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-slate-100 tabular-nums select-none whitespace-nowrap">2 د</span>
-<button type="button" id="btnIncLiveExtra" onclick="changeLiveExtraDraft(1)" aria-label="زيادة وقت التمديد" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">+</button>
+<div dir="ltr" class="timer-extra-stepper flex items-center gap-1 p-0.5 rounded-md shrink-0">
+<button type="button" id="btnDecLiveExtra" onclick="changeLiveExtraDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-5 h-5 rounded font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">−</button>
+<span id="liveExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-white tabular-nums select-none whitespace-nowrap">2 د</span>
+<button type="button" id="btnIncLiveExtra" onclick="changeLiveExtraDraft(1)" aria-label="زيادة الوقت الإضافي" class="badge-stable timer-extra-step-btn w-5 h-5 rounded font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">+</button>
 </div>
-<button type="button" onclick="applyLiveExtraDraft()" class="badge-stable h-6 px-2.5 rounded-md header-btn-calm-emerald border text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 shrink-0">إضافة</button>
+<button type="button" onclick="applyLiveExtraDraft()" class="badge-stable timer-extra-action-btn h-6 px-2.5 rounded-md text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 shrink-0">إضافة</button>
 </div>
 <div id="timerExtraTimePicker" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-1.5 px-2 rounded-lg">
-<span class="text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">وقت إضافي</span>
-<div dir="ltr" class="flex items-center gap-1 bg-slate-950/85 p-0.5 rounded-md border border-slate-800 shrink-0">
-<button type="button" id="btnDecExtraTime" onclick="changeExtraTimeDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">−</button>
-<span id="extraTimeDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-slate-100 tabular-nums select-none whitespace-nowrap">3 د</span>
-<button type="button" id="btnIncExtraTime" onclick="changeExtraTimeDraft(1)" aria-label="زيادة الوقت الإضافي" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">+</button>
+<span class="flex items-center gap-1.5 text-[10.5px] font-extrabold text-rose-200 whitespace-nowrap shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+<span>وقت إضافي</span>
+</span>
+<div dir="ltr" class="timer-extra-stepper flex items-center gap-1 p-0.5 rounded-md shrink-0">
+<button type="button" id="btnDecExtraTime" onclick="changeExtraTimeDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-5 h-5 rounded font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">−</button>
+<span id="extraTimeDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-white tabular-nums select-none whitespace-nowrap">3 د</span>
+<button type="button" id="btnIncExtraTime" onclick="changeExtraTimeDraft(1)" aria-label="زيادة الوقت الإضافي" class="badge-stable timer-extra-step-btn w-5 h-5 rounded font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">+</button>
 </div>
 <div class="flex items-center gap-1 shrink-0">
-<button type="button" onclick="applyExtraTimeDraft()" class="badge-stable h-6 px-2.5 rounded-md header-btn-calm-emerald border text-[10.5px] font-extrabold whitespace-nowrap active:scale-95">ابدأ</button>
-<button type="button" onclick="toggleExtraTimePicker(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable w-6 h-6 rounded-md bg-[#1e293b] border border-[#334155] text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-95">
+<button type="button" onclick="applyExtraTimeDraft()" class="badge-stable timer-extra-action-btn h-6 px-2.5 rounded-md text-[10.5px] font-extrabold whitespace-nowrap active:scale-95">ابدأ</button>
+<button type="button" onclick="toggleExtraTimePicker(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable timer-extra-close-btn w-6 h-6 rounded-md flex items-center justify-center shrink-0 active:scale-95">
 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
@@ -2311,7 +2384,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </span>
 <span id="timerStartPauseText" class="whitespace-nowrap">ابدأ الماتش</span>
 </button>
-<button type="button" id="timerExtraTimeBtn" onclick="toggleExtraTimePicker()" title="إضافة وقت إضافي بعد نهاية الوقت" class="badge-stable hidden h-8 px-2.5 rounded-lg header-btn-calm-amber border font-extrabold text-[10.5px] items-center justify-center gap-1 whitespace-nowrap active:scale-95 shrink-0">
+<button type="button" id="timerExtraTimeBtn" onclick="toggleExtraTimePicker()" title="إضافة وقت إضافي بعد نهاية الوقت" class="badge-stable timer-extra-trigger-btn hidden h-8 px-2.5 rounded-lg border font-extrabold text-[10.5px] items-center justify-center gap-1 whitespace-nowrap active:scale-95 shrink-0">
 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 <span>وقت إضافي</span>
 </button>
@@ -2402,11 +2475,11 @@ border-color: rgba(52, 211, 153, 0.72);
 <span id="matchTeamsAutoCount" class="text-[10.5px] font-bold text-slate-400 tabular-nums shrink-0 leading-none">3 فرق</span>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="matchTeamsAutofillBtn" onclick="event.stopPropagation(); autofillMatchTeamsFromRoster()" title="تسمية الفرق بأسماء الكباتن" class="badge-stable hidden h-6 px-2 rounded-md header-btn-calm-amber border text-[10px] font-extrabold items-center justify-center gap-1 whitespace-nowrap active:scale-95">
-<span>جلب الكباتن</span>
+<button type="button" id="matchTeamsAutofillBtn" onclick="event.stopPropagation(); autofillMatchTeamsFromRoster()" title="تسمية الفرق بأسماء الكباتن" class="badge-stable match-teams-mini-btn hidden h-6 px-2 rounded-md border text-[10px] font-bold items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+<span>كباتن</span>
 </button>
-<button type="button" id="btnRunTeamToss" onclick="event.stopPropagation(); runTeamOrderToss()" title="سحب قرعة عشوائية لأول فريقين" class="badge-stable h-6 px-2 rounded-md bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] font-black text-[10.5px] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-45">
-<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<button type="button" id="btnRunTeamToss" onclick="event.stopPropagation(); runTeamOrderToss()" title="سحب قرعة عشوائية لأول فريقين" class="badge-stable match-teams-mini-btn h-6 px-2 rounded-md border font-bold text-[10px] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-45">
+<svg class="w-3 h-3 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="3" width="18" height="18" rx="3"/>
 <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
 <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>
@@ -2587,8 +2660,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="powerSaverScoreAPlusBtn" onclick="changeMatchScore('A', 1)" aria-label="إضافة هدف للفريق الأول" class="w-full py-2 text-6xl font-black text-[#aebcb6] tabular-nums leading-none text-center active:opacity-70 disabled:opacity-40 disabled:pointer-events-none">
 <span id="powerSaverScoreA">0</span>
 </button>
-<button type="button" id="powerSaverScoreAMinusBtn" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="w-full h-10 rounded-xl bg-black border border-neutral-800/90 text-neutral-500 active:text-neutral-200 flex items-center justify-center disabled:opacity-35 disabled:pointer-events-none">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>
+<button type="button" id="powerSaverScoreAMinusBtn" onclick="changeMatchScore('A', -1)" aria-label="تقليل أهداف الفريق الأول" class="w-full h-9 bg-transparent text-neutral-400 active:text-white flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>
 </button>
 </div>
 <div class="col-span-1 flex items-center justify-center text-xs font-black text-neutral-700">VS</div>
@@ -2599,22 +2672,22 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="powerSaverScoreBPlusBtn" onclick="changeMatchScore('B', 1)" aria-label="إضافة هدف للفريق الثاني" class="w-full py-2 text-6xl font-black text-[#aebcb6] tabular-nums leading-none text-center active:opacity-70 disabled:opacity-40 disabled:pointer-events-none">
 <span id="powerSaverScoreB">0</span>
 </button>
-<button type="button" id="powerSaverScoreBMinusBtn" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="w-full h-10 rounded-xl bg-black border border-neutral-800/90 text-neutral-500 active:text-neutral-200 flex items-center justify-center disabled:opacity-35 disabled:pointer-events-none">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>
+<button type="button" id="powerSaverScoreBMinusBtn" onclick="changeMatchScore('B', -1)" aria-label="تقليل أهداف الفريق الثاني" class="w-full h-9 bg-transparent text-neutral-400 active:text-white flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>
 </button>
 </div>
 </div>
 <div class="ps-extra-slot">
-<div id="powerSaverExtraTimeBar" class="ps-lockable hidden w-full h-10 items-center justify-between gap-1.5 px-2.5 rounded-xl bg-black border border-neutral-800">
-<span id="powerSaverExtraTimeLabel" class="text-[10.5px] font-bold text-neutral-400 whitespace-nowrap shrink-0">وقت إضافي</span>
+<div id="powerSaverExtraTimeBar" class="ps-lockable ps-extra-bar hidden w-full h-10 items-center justify-between gap-1.5 px-2.5 rounded-xl">
+<span id="powerSaverExtraTimeLabel" class="text-[10.5px] font-extrabold text-rose-300 whitespace-nowrap shrink-0">وقت إضافي</span>
 <div dir="ltr" class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="psExtraDecBtn" onclick="changeOledExtraDraft(-1)" aria-label="تقليل الدقائق" class="w-7 h-7 rounded-lg bg-black border border-neutral-800 text-neutral-400 font-black text-sm flex items-center justify-center active:opacity-75 disabled:opacity-30 disabled:pointer-events-none">−</button>
-<span id="psExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-xs font-black text-[#d4ddd9] tabular-nums select-none whitespace-nowrap">3 د</span>
-<button type="button" id="psExtraIncBtn" onclick="changeOledExtraDraft(1)" aria-label="زيادة الدقائق" class="w-7 h-7 rounded-lg bg-black border border-neutral-800 text-neutral-400 font-black text-sm flex items-center justify-center active:opacity-75 disabled:opacity-30 disabled:pointer-events-none">+</button>
+<button type="button" id="psExtraDecBtn" onclick="changeOledExtraDraft(-1)" aria-label="تقليل الدقائق" class="ps-extra-btn w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center active:opacity-75 disabled:opacity-30 disabled:pointer-events-none">−</button>
+<span id="psExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-xs font-black text-rose-100 tabular-nums select-none whitespace-nowrap">3 د</span>
+<button type="button" id="psExtraIncBtn" onclick="changeOledExtraDraft(1)" aria-label="زيادة الدقائق" class="ps-extra-btn w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center active:opacity-75 disabled:opacity-30 disabled:pointer-events-none">+</button>
 </div>
 <div class="flex items-center gap-1 shrink-0">
-<button type="button" id="psExtraApplyBtn" onclick="applyOledExtraTime()" class="h-7 px-2.5 rounded-lg bg-black border border-emerald-900/90 text-[#8ad1b6] text-[11px] font-black whitespace-nowrap active:opacity-75">ابدأ</button>
-<button type="button" onclick="dismissPowerSaverExtraBar()" aria-label="إغلاق" class="w-7 h-7 rounded-lg bg-black border border-neutral-800 text-neutral-500 active:text-neutral-200 flex items-center justify-center shrink-0">
+<button type="button" id="psExtraApplyBtn" onclick="applyOledExtraTime()" class="ps-extra-apply-btn h-7 px-2.5 rounded-lg text-[11px] font-black whitespace-nowrap active:opacity-75">ابدأ</button>
+<button type="button" onclick="dismissPowerSaverExtraBar()" aria-label="إغلاق" class="ps-extra-btn w-7 h-7 rounded-lg flex items-center justify-center shrink-0 active:opacity-75">
 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
@@ -2631,7 +2704,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
 <span id="powerSaverPickTeamsText">الماتش القادم</span>
 </button>
-<button type="button" id="powerSaverExtraTimeBtn" onclick="togglePowerSaverExtraBar()" class="hidden py-3 px-2.5 rounded-xl bg-black border border-neutral-800 text-[#c4a166] font-black text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
+<button type="button" id="powerSaverExtraTimeBtn" onclick="togglePowerSaverExtraBar()" class="ps-extra-trigger-btn hidden py-3 px-2.5 rounded-xl border font-black text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
 <span>+ وقت إضافي</span>
 </button>
 <button type="button" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
@@ -5611,6 +5684,7 @@ if (raw) el.textContent = fitArabicNameToWidth(raw, sqTargets.targetW, sqTargets
 updateSelectDropdowns();
 fitConstraintCards();
 fitTeamCardNames();
+refreshMatchTeamInputsKashidaDisplay();
 syncIdleScoreboardWithTeamInputs(true);
 syncMatchCaptainNames();
 updateScoreboardUI();
@@ -10355,50 +10429,47 @@ let matchSessionHistory = [];
 let lastRecordedMatchId = null;
 let isTossingTeams = false;
 let tossTickInterval = null;
-function applyBalancedTeamNameKashida(name) {
-const clean = cleanPlayerName(name);
-if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 5 || !PURE_ARABIC_WORD_RE.test(clean)) {
-return clean;
-}
-const usable = getArabicKashidaPoints(clean);
-if (!usable.length) return clean;
-const maxK = clean.length <= 3 ? 4 : (clean.length === 4 ? 3 : 2);
-const ctx = getKashidaMeasureCtx();
-if (!ctx) {
-const fallbackK = clean.length <= 3 ? 3 : (clean.length === 4 ? 2 : 1);
-return applyArabicKashidaCount(clean, Math.min(maxK, fallbackK));
-}
-const fontPx = 13;
-ctx.font = `900 ${fontPx}px Cairo, system-ui, sans-serif`;
-const peerNames = matchTeamInputs
+function getMatchTeamPeerNames() {
+return matchTeamInputs
 .map(raw => cleanPlayerName(raw).replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim())
 .filter(Boolean);
-let targetW = fontPx * 3.55;
-if (peerNames.length >= 2) {
-const widths = peerNames
-.map(p => ctx.measureText(p).width)
-.filter(w => w > 0)
-.sort((a, b) => a - b);
-if (widths.length) {
-const p75 = widths[Math.min(widths.length - 1, Math.floor((widths.length - 1) * 0.75))];
-targetW = Math.max(fontPx * 3.35, Math.min(fontPx * 4.25, p75 * 0.94));
+}
+function formatMatchTeamInputDisplay(rawVal) {
+const clean = cleanPlayerName(rawVal);
+if (!clean) return '';
+const peers = getMatchTeamPeerNames();
+const targets = computeListKashidaTargets(peers.length ? peers : [clean], 11, '800');
+return fitArabicNameToWidth(clean, targets.targetW, targets.maxW, 11, '800');
+}
+function refreshMatchTeamInputsKashidaDisplay() {
+const activeEl = document.activeElement;
+for (let idx = 0; idx < matchTeamInputs.length; idx++) {
+const el = document.getElementById(`matchTeamInput-${idx}`);
+if (!el || el === activeEl) continue;
+const formatted = formatMatchTeamInputDisplay(matchTeamInputs[idx]);
+if (el.value !== formatted) el.value = formatted;
 }
 }
-const maxW = targetW + fontPx * 0.35;
-const baseW = ctx.measureText(clean).width;
-if (baseW >= targetW) return clean;
-let bestText = clean;
-let bestW = baseW;
-for (let k = 1; k <= maxK; k++) {
-const cand = applyArabicKashidaCount(clean, k);
-if (cand === bestText) break;
-const cw = ctx.measureText(cand).width;
-if (cw > maxW) break;
-bestText = cand;
-bestW = cw;
-if (bestW >= targetW) break;
+function onMatchTeamInputFocus(idx, el) {
+if (!el) return;
+const raw = cleanPlayerName(matchTeamInputs[idx] || '');
+if (el.value !== raw) el.value = raw;
 }
-return bestText;
+function onMatchTeamInputBlur(idx, el) {
+if (el) {
+const clean = cleanPlayerName(matchTeamInputs[idx] || '');
+matchTeamInputs[idx] = clean;
+}
+refreshMatchTeamInputsKashidaDisplay();
+}
+function applyBalancedTeamNameKashida(name) {
+const clean = cleanPlayerName(name);
+if (!clean || clean.includes(' ') || clean.length < 2 || clean.length > 6 || !PURE_ARABIC_WORD_RE.test(clean)) {
+return clean;
+}
+const peers = getMatchTeamPeerNames();
+const targets = computeListKashidaTargets(peers.length ? peers : [clean], 13, '900');
+return fitArabicNameToWidth(clean, targets.targetW, targets.maxW, 13, '900');
 }
 function formatCaptainTeamLabel(rawName, idx) {
 const fallback = teamNames[idx] || `الفريق ${idx + 1}`;
@@ -10520,7 +10591,7 @@ const genericTitle = teamNames[idx] || `الفريق ${idx + 1}`;
 return `
 <div id="matchTeamCard-${idx}" class="flex items-center gap-1 h-8 px-1.5 rounded-lg bg-slate-900/95 border transition-colors focus-within:bg-slate-900 ${MATCH_TEAM_ACCENT_BORDERS[idx % 4]}">
 <span class="badge-stable w-[15px] h-[15px] rounded border text-[9px] font-black flex items-center justify-center shrink-0 tabular-nums ${MATCH_TEAM_ACCENT_BADGES[idx % 4]}">${idx + 1}</span>
-<input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(val)}" oninput="onMatchTeamInput(${idx}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const next=document.getElementById('matchTeamInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="matchTeamInput-${idx}" placeholder="${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] placeholder:text-[10px] placeholder:font-bold font-extrabold text-white placeholder-slate-500 focus:outline-none" />
+<input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="${escapeHtml(formatMatchTeamInputDisplay(val))}" onfocus="onMatchTeamInputFocus(${idx}, this)" onblur="onMatchTeamInputBlur(${idx}, this)" oninput="onMatchTeamInput(${idx}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const next=document.getElementById('matchTeamInput-${idx + 1}'); if(next){next.focus();}else{this.blur();}}" id="matchTeamInput-${idx}" placeholder="${genericTitle}" class="flex-1 min-w-0 h-full bg-transparent text-[11px] placeholder:text-[10px] placeholder:font-bold font-extrabold text-white placeholder-slate-500 focus:outline-none" />
 ${canRemove ? `
 <button type="button" id="matchTeamRemoveBtn-${idx}" onclick="removeMatchTeamInput(${idx})" title="حذف الفريق" aria-label="حذف الفريق" class="badge-stable w-3.5 h-3.5 rounded text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-90 disabled:opacity-25 disabled:pointer-events-none">
 ${CLOSE_ICON_SVG}
@@ -10610,7 +10681,7 @@ return true;
 }
 function onMatchTeamInput(idx, val) {
 matchTeamsAutoFilled = false;
-matchTeamInputs[idx] = String(val || '').replace(/[\r\n]+/g, ' ');
+matchTeamInputs[idx] = String(val || '').replace(/\u0640+/g, '').replace(/[\r\n]+/g, ' ');
 updateMatchTeamsAutoCountUI();
 updateAutofillMatchTeamsBtnUI();
 const isIdle = !timerRunning && !timerHasStarted && matchScoreA === 0 && matchScoreB === 0 && !matchEnded;
@@ -10642,7 +10713,7 @@ scheduleSaveActiveMatchState(350);
 }
 function onQuickAddMatchTeamInput(inputEl) {
 if (!inputEl || matchTeamInputs.length >= 8) return;
-const raw = String(inputEl.value || '').replace(/[\r\n]+/g, ' ');
+const raw = String(inputEl.value || '').replace(/\u0640+/g, '').replace(/[\r\n]+/g, ' ');
 if (!raw.trim()) return;
 const prevCount = matchTeamInputs.length;
 const newIdx = prevCount;
@@ -10661,6 +10732,8 @@ badge.textContent = String(newIdx + 1);
 }
 inputEl.id = `matchTeamInput-${newIdx}`;
 inputEl.placeholder = genericTitle;
+inputEl.setAttribute('onfocus', `onMatchTeamInputFocus(${newIdx}, this)`);
+inputEl.setAttribute('onblur', `onMatchTeamInputBlur(${newIdx}, this)`);
 inputEl.setAttribute('oninput', `onMatchTeamInput(${newIdx}, this.value)`);
 inputEl.setAttribute('onkeydown', `if(event.key==='Enter'){event.preventDefault();const next=document.getElementById('matchTeamInput-${newIdx + 1}'); if(next){next.focus();}else{this.blur();}}`);
 const appendRemoveBtn = (cardEl, cardIdx) => {
@@ -11095,6 +11168,7 @@ const penCheckB = document.getElementById(isPowerSaver ? 'psNextPenaltyCheckB' :
 const penNameA = document.getElementById(isPowerSaver ? 'psNextPenaltyNameA' : 'nextMatchPenaltyNameA');
 const penNameB = document.getElementById(isPowerSaver ? 'psNextPenaltyNameB' : 'nextMatchPenaltyNameB');
 const teamABtn = document.getElementById(isPowerSaver ? 'psNextTeamABtn' : 'nextMatchTeamABtn');
+const teamBBtn = document.getElementById(isPowerSaver ? 'psNextTeamBBtn' : 'nextMatchTeamBBtn');
 const nameAEl = document.getElementById(isPowerSaver ? 'psNextTeamAName' : 'nextMatchTeamAName');
 const nameBEl = document.getElementById(isPowerSaver ? 'psNextTeamBName' : 'nextMatchTeamBName');
 const startBtn = document.getElementById(isPowerSaver ? 'psNextStartBtn' : 'nextMatchStartBtn');
@@ -11103,14 +11177,13 @@ const hasPickedWinner = !isDrawMode || Boolean(nextMatchPenaltySelection);
 if (penSection) penSection.classList.toggle('hidden', !isDrawMode);
 if (closeBtnTop) closeBtnTop.classList.toggle('hidden', isDrawMode);
 if (scheduleSection) {
-scheduleSection.classList.toggle('hidden', isDrawMode && !hasPickedWinner);
-const showDivider = isDrawMode && hasPickedWinner;
-scheduleSection.classList.toggle('pt-2', showDivider);
-scheduleSection.classList.toggle('border-t', showDivider);
+scheduleSection.classList.remove('hidden');
+scheduleSection.classList.toggle('pt-2', isDrawMode);
+scheduleSection.classList.toggle('border-t', isDrawMode);
 if (isPowerSaver) {
-scheduleSection.classList.toggle('border-neutral-900', showDivider);
+scheduleSection.classList.toggle('border-neutral-900', isDrawMode);
 } else {
-scheduleSection.classList.toggle('border-slate-800/90', showDivider);
+scheduleSection.classList.toggle('border-slate-800/90', isDrawMode);
 }
 }
 if (cardEl) {
@@ -11153,25 +11226,62 @@ const idxA = nextMatchSelectedIndices[0];
 const idxB = nextMatchSelectedIndices[1];
 const teamA = idxA >= 0 ? nextMatchTeamsPool[idxA] : null;
 const teamB = idxB >= 0 ? nextMatchTeamsPool[idxB] : null;
+const isWaitingForWinnerA = isDrawMode && !hasPickedWinner && !teamA;
 const ready = Boolean(teamA && teamB && hasPickedWinner);
 if (teamABtn) {
 if (isPowerSaver) {
-teamABtn.className = 'flex-1 min-w-0 h-11 px-2 rounded-xl bg-black border border-emerald-900/90 flex items-center justify-center active:opacity-75';
+teamABtn.className = isWaitingForWinnerA
+? 'ps-next-slot-waiting flex-1 min-w-0 h-11 px-2 rounded-xl flex items-center justify-center'
+: 'flex-1 min-w-0 h-11 px-2 rounded-xl bg-[#07261d] border border-emerald-700 flex items-center justify-center active:opacity-75';
 } else {
-teamABtn.className = 'badge-stable flex-1 min-w-0 h-11 px-2 rounded-xl bg-[#0d352d] border border-[#1c6b57] flex items-center justify-center active:scale-95';
+teamABtn.className = isWaitingForWinnerA
+? 'badge-stable next-slot-waiting flex-1 min-w-0 h-11 px-2 rounded-xl flex items-center justify-center'
+: 'badge-stable flex-1 min-w-0 h-11 px-2 rounded-xl bg-[#0d352d] border border-[#34d399] flex items-center justify-center active:scale-95';
 }
 }
-if (nameAEl && teamA) {
+if (teamBBtn) {
+if (isPowerSaver) {
+teamBBtn.className = 'flex-1 min-w-0 h-11 px-2 rounded-xl bg-[#072033] border border-sky-500 flex items-center justify-center active:opacity-75';
+} else {
+teamBBtn.className = 'badge-stable flex-1 min-w-0 h-11 px-2 rounded-xl bg-[#0e2c42] border border-sky-400/45 flex items-center justify-center active:scale-95';
+}
+}
+if (nameAEl) {
+if (isWaitingForWinnerA) {
+nameAEl.textContent = 'بانتظار الفائز';
+nameAEl.style.fontSize = '11px';
+nameAEl.className = isPowerSaver
+? 'text-[11px] font-bold text-neutral-500 truncate text-center leading-tight'
+: 'text-[11px] font-bold text-slate-400 truncate text-center leading-tight';
+} else if (teamA) {
 const txtA = teamA.displayName || teamA.name;
 nameAEl.textContent = txtA;
 nameAEl.style.fontSize = getDynamicTeamFontSize(txtA, 'score');
+nameAEl.className = isPowerSaver
+? 'text-xs font-black text-[#a7f3d0] truncate text-center leading-tight'
+: 'text-xs font-black text-emerald-100 truncate text-center leading-tight';
+}
 }
 if (nameBEl && teamB) {
 const txtB = teamB.displayName || teamB.name;
 nameBEl.textContent = txtB;
 nameBEl.style.fontSize = getDynamicTeamFontSize(txtB, 'score');
+nameBEl.className = isPowerSaver
+? 'text-xs font-black text-[#bae6fd] truncate text-center leading-tight'
+: 'text-xs font-black text-sky-100 truncate text-center leading-tight';
 }
-if (startBtn) startBtn.disabled = !ready;
+if (startBtn) {
+startBtn.disabled = !ready;
+if (isPowerSaver) {
+startBtn.className = ready
+? 'w-full h-10 px-3 rounded-xl bg-[#07261d] border border-emerald-500 text-[#a7f3d0] font-black text-xs flex items-center justify-center gap-1.5 active:opacity-75'
+: 'w-full h-10 px-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 font-black text-xs flex items-center justify-center gap-1.5 opacity-45 pointer-events-none';
+} else {
+startBtn.className = ready
+? 'badge-stable w-full h-10 px-3 rounded-xl bg-[#10b981] border border-[#34d399] text-[#020617] font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-[0.97]'
+: 'badge-stable w-full h-10 px-3 rounded-xl bg-[#1e293b] border border-[#334155] text-[#64748b] font-black text-xs flex items-center justify-center gap-1.5 opacity-60 pointer-events-none';
+}
+}
 if (startBtnText) startBtnText.textContent = 'ابدأ الماتش';
 }
 function confirmNextMatchSelection(autoStart, keepPowerSaver = false) {
@@ -12224,9 +12334,14 @@ nextDotCls = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
 }
 if (headerDot.className !== nextDotCls) headerDot.className = nextDotCls;
 }
+const headerTrack = document.getElementById('headerTimerTrack');
+if (headerTrack) {
+headerTrack.classList.toggle('is-drawer-open', matchDrawerOpen);
+}
 if (headerProgress) {
 let nextW = '0%';
 let nextProgCls = 'header-timer-progress';
+if (!matchDrawerOpen) {
 if (matchEnded) {
 nextW = '100%';
 nextProgCls = 'header-timer-progress is-ended';
@@ -12235,6 +12350,7 @@ nextW = `${pct}%`;
 nextProgCls = isRed
 ? 'header-timer-progress is-urgent'
 : (isPaused ? 'header-timer-progress is-paused' : 'header-timer-progress');
+}
 }
 if (headerProgress.style.width !== nextW) headerProgress.style.width = nextW;
 if (headerProgress.className !== nextProgCls) headerProgress.className = nextProgCls;
