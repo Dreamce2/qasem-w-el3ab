@@ -283,14 +283,6 @@ background-color: #101b30;
 border-color: rgba(56, 189, 248, 0.48);
 color: #e2e8f0;
 }
-.timer-inline-input::-webkit-outer-spin-button,
-.timer-inline-input::-webkit-inner-spin-button {
--webkit-appearance: none;
-margin: 0;
-}
-.timer-inline-input {
--moz-appearance: textfield;
-}
 .score-team-name-fit {
 display: inline-block;
 max-width: 100%;
@@ -1025,13 +1017,10 @@ justify-content: center;
 color: #e3c88d;
 }
 #timerDisplay {
-font-size: clamp(4.2rem, 18.5vw, 5.15rem);
+font-size: clamp(4.6rem, 20.5vw, 5.5rem);
 line-height: 0.92;
 letter-spacing: -0.025em;
-transition: font-size 0.2s ease, color 0.15s ease;
-}
-#timerDisplay.is-live-large {
-font-size: clamp(4.75rem, 21.5vw, 5.75rem);
+transition: color 0.15s ease;
 }
 @keyframes timerUrgentPulse {
 0%, 100% {
@@ -1066,12 +1055,24 @@ animation: psClockUrgentGlow 1.3s ease-in-out infinite;
 animation: none;
 text-shadow: 0 0 10px rgba(244, 63, 94, 0.24);
 }
-.timer-urgent-bar {
-background-color: rgba(43, 20, 29, 0.65);
-border: 1px solid rgba(136, 45, 70, 0.62);
+.timer-extra-bar {
+background-color: #0d1526;
+border: 1px solid rgba(71, 85, 105, 0.52);
+}
+.timer-extra-bar-urgent {
+background-color: #101726;
+border: 1px solid rgba(136, 45, 70, 0.45);
+}
+.ps-extra-slot {
+width: 100%;
+height: 44px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
 }
 .ps-extra-urgent-bar {
-border-color: rgba(136, 19, 55, 0.85) !important;
+border-color: rgba(136, 19, 55, 0.68) !important;
 }
 #powerSaverClock {
 font-size: clamp(6.75rem, 33vw, 9.75rem);
@@ -2217,7 +2218,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <line x1="5" y1="12" x2="19" y2="12"/>
 </svg>
 </button>
-<div id="timerDisplay" onclick="openTimerInlineEdit()" title="اضغط لتعديل الدقائق مباشرة" class="font-black text-white tabular-nums whitespace-nowrap flex-1 text-center cursor-pointer">15:00</div>
+<div id="timerDisplay" class="font-black text-white tabular-nums whitespace-nowrap flex-1 text-center">15:00</div>
 <button type="button" id="btnDecTimerMin" onclick="onTimerMinBtnClick(-1)" onpointerdown="startTimerMinHold(-1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="تقليل دقيقة (اضغط مطولاً للتسريع)" aria-label="تقليل دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="5" y1="12" x2="19" y2="12"/>
@@ -2240,36 +2241,35 @@ border-color: rgba(52, 211, 153, 0.72);
 <button type="button" id="btnIncTargetGoals" onclick="changeTargetGoals(1)" aria-label="زيادة أهداف الفوز" class="badge-stable w-6 h-full rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none shrink-0">+</button>
 </div>
 </div>
-<div id="timerInlineEditBar" class="hidden w-full h-8 items-center justify-center gap-1.5">
-<span class="text-[10.5px] font-extrabold text-slate-400 whitespace-nowrap">المدة (دقيقة):</span>
-<input type="number" id="timerMinutesDirectInput" min="1" max="90" inputmode="numeric" aria-label="مدة الماتش بالدقائق" onkeydown="if(event.key==='Enter'){event.preventDefault();applyTimerInlineEdit();}else if(event.key==='Escape'){event.stopPropagation();closeTimerInlineEdit();}" class="timer-inline-input w-12 h-7 rounded-lg bg-slate-900 border border-emerald-500 text-center text-xs font-black text-white tabular-nums focus:outline-none focus:border-emerald-500" />
-<button type="button" onclick="applyTimerInlineEdit()" class="badge-stable h-7 px-2.5 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-black active:scale-95">تطبيق</button>
-<button type="button" onclick="closeTimerInlineEdit()" aria-label="إلغاء" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
-<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
 <div id="timerLiveMetaRow" class="hidden w-full h-8 items-center justify-center gap-2">
-<span id="timerExtraTimeBadge" class="hidden px-2 py-0.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10px] font-black whitespace-nowrap leading-tight">وقت إضافي</span>
+<span id="timerExtraTimeBadge" class="hidden px-2 py-0.5 rounded-md header-btn-calm-amber border text-[10px] font-black whitespace-nowrap leading-tight">وقت إضافي</span>
 <span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
 </div>
-<div id="timerLiveUrgentAddRow" class="hidden timer-urgent-bar w-full h-8 items-center justify-between gap-1.5 px-2 rounded-lg">
-<span class="text-[10.5px] font-extrabold text-[#fecdd3] whitespace-nowrap shrink-0">إضافة وقت:</span>
-<div class="flex items-center gap-1.5">
-<button type="button" onclick="addLiveExtraMinutes(1)" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10.5px] font-black active:scale-95">+1د</button>
-<button type="button" onclick="addLiveExtraMinutes(2)" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10.5px] font-black active:scale-95">+2د</button>
-<button type="button" onclick="addLiveExtraMinutes(3)" class="badge-stable h-6 px-2.5 rounded-md bg-[#3b1523] border border-[#882d46] text-[#fecdd3] text-[10.5px] font-black active:scale-95">+3د</button>
+<div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar-urgent w-full h-8 items-center justify-between gap-1.5 px-2 rounded-lg">
+<span class="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+<span>تمديد الوقت</span>
+</span>
+<div dir="ltr" class="flex items-center gap-1 bg-slate-950/85 p-0.5 rounded-md border border-slate-800 shrink-0">
+<button type="button" id="btnDecLiveExtra" onclick="changeLiveExtraDraft(-1)" aria-label="تقليل وقت التمديد" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">−</button>
+<span id="liveExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-slate-100 tabular-nums select-none whitespace-nowrap">2 د</span>
+<button type="button" id="btnIncLiveExtra" onclick="changeLiveExtraDraft(1)" aria-label="زيادة وقت التمديد" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">+</button>
 </div>
+<button type="button" onclick="applyLiveExtraDraft()" class="badge-stable h-6 px-2.5 rounded-md header-btn-calm-emerald border text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 shrink-0">إضافة</button>
 </div>
-<div id="timerExtraTimePicker" class="hidden w-full h-8 items-center justify-between gap-1.5 px-1.5 rounded-lg bg-slate-900/95 border border-amber-500/35">
-<span class="text-[10px] font-extrabold text-amber-200 whitespace-nowrap shrink-0">وقت إضافي:</span>
-<div class="flex items-center gap-1 flex-1 justify-center">
-<button type="button" onclick="startExtraTime(2)" class="badge-stable h-6 px-2.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10.5px] font-black active:scale-95">+2د</button>
-<button type="button" onclick="startExtraTime(3)" class="badge-stable h-6 px-2.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10.5px] font-black active:scale-95">+3د</button>
-<button type="button" onclick="startExtraTime(5)" class="badge-stable h-6 px-2.5 rounded-md bg-[#362812] border border-[#855c1c] text-[#fde68a] text-[10.5px] font-black active:scale-95">+5د</button>
+<div id="timerExtraTimePicker" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-1.5 px-2 rounded-lg">
+<span class="text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">وقت إضافي</span>
+<div dir="ltr" class="flex items-center gap-1 bg-slate-950/85 p-0.5 rounded-md border border-slate-800 shrink-0">
+<button type="button" id="btnDecExtraTime" onclick="changeExtraTimeDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">−</button>
+<span id="extraTimeDraftLabel" dir="rtl" class="min-w-[42px] text-center text-[10.5px] font-black text-slate-100 tabular-nums select-none whitespace-nowrap">3 د</span>
+<button type="button" id="btnIncExtraTime" onclick="changeExtraTimeDraft(1)" aria-label="زيادة الوقت الإضافي" class="badge-stable w-5 h-5 rounded bg-[#1e293b] border border-[#334155] text-[#cbd5e1] font-black text-xs flex items-center justify-center active:scale-90 disabled:opacity-35 disabled:pointer-events-none">+</button>
 </div>
-<button type="button" onclick="toggleExtraTimePicker(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable w-6 h-6 rounded-md bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" onclick="applyExtraTimeDraft()" class="badge-stable h-6 px-2.5 rounded-md header-btn-calm-emerald border text-[10.5px] font-extrabold whitespace-nowrap active:scale-95">ابدأ</button>
+<button type="button" onclick="toggleExtraTimePicker(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable w-6 h-6 rounded-md bg-[#1e293b] border border-[#334155] text-[#94a3b8] flex items-center justify-center shrink-0 active:scale-95">
 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
+</div>
 </div>
 </div>
 <div class="flex items-center gap-1.5">
@@ -2279,7 +2279,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </span>
 <span id="timerStartPauseText" class="whitespace-nowrap">ابدأ الماتش</span>
 </button>
-<button type="button" id="timerExtraTimeBtn" onclick="toggleExtraTimePicker()" title="إضافة وقت إضافي بعد نهاية الوقت" class="badge-stable hidden h-8 px-2.5 rounded-lg bg-[#362812] border border-[#855c1c] text-[#fde68a] font-extrabold text-[10.5px] items-center justify-center gap-1 whitespace-nowrap active:scale-95 shrink-0">
+<button type="button" id="timerExtraTimeBtn" onclick="toggleExtraTimePicker()" title="إضافة وقت إضافي بعد نهاية الوقت" class="badge-stable hidden h-8 px-2.5 rounded-lg header-btn-calm-amber border font-extrabold text-[10.5px] items-center justify-center gap-1 whitespace-nowrap active:scale-95 shrink-0">
 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 <span>وقت إضافي</span>
 </button>
@@ -2579,15 +2579,23 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 </div>
-<div id="powerSaverExtraTimeBar" class="ps-lockable hidden w-full items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-black border border-amber-900/75">
-<span id="powerSaverExtraTimeLabel" class="text-[10.5px] font-extrabold text-[#c4a166] whitespace-nowrap">وقت إضافي:</span>
-<div class="flex items-center gap-1.5">
-<button type="button" id="psExtraOpt0" onclick="handleOledExtraOption(0)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+2د</button>
-<button type="button" id="psExtraOpt1" onclick="handleOledExtraOption(1)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+3د</button>
-<button type="button" id="psExtraOpt2" onclick="handleOledExtraOption(2)" class="h-7 px-2.5 rounded-lg bg-black border border-amber-900/80 text-[#d4b072] text-[11px] font-black active:opacity-75">+5د</button>
+<div class="ps-extra-slot">
+<div id="powerSaverExtraTimeBar" class="ps-lockable hidden w-full h-10 items-center justify-between gap-1.5 px-2.5 rounded-xl bg-black border border-neutral-800">
+<span id="powerSaverExtraTimeLabel" class="text-[10.5px] font-bold text-neutral-400 whitespace-nowrap shrink-0">وقت إضافي</span>
+<div dir="ltr" class="flex items-center gap-1.5 shrink-0">
+<button type="button" id="psExtraDecBtn" onclick="changeOledExtraDraft(-1)" aria-label="تقليل الدقائق" class="w-7 h-7 rounded-lg bg-black border border-neutral-800 text-neutral-400 font-black text-sm flex items-center justify-center active:opacity-75 disabled:opacity-30 disabled:pointer-events-none">−</button>
+<span id="psExtraDraftLabel" dir="rtl" class="min-w-[42px] text-center text-xs font-black text-[#d4ddd9] tabular-nums select-none whitespace-nowrap">3 د</span>
+<button type="button" id="psExtraIncBtn" onclick="changeOledExtraDraft(1)" aria-label="زيادة الدقائق" class="w-7 h-7 rounded-lg bg-black border border-neutral-800 text-neutral-400 font-black text-sm flex items-center justify-center active:opacity-75 disabled:opacity-30 disabled:pointer-events-none">+</button>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" id="psExtraApplyBtn" onclick="applyOledExtraTime()" class="h-7 px-2.5 rounded-lg bg-black border border-emerald-900/90 text-[#8ad1b6] text-[11px] font-black whitespace-nowrap active:opacity-75">ابدأ</button>
+<button type="button" onclick="dismissPowerSaverExtraBar()" aria-label="إغلاق" class="w-7 h-7 rounded-lg bg-black border border-neutral-800 text-neutral-500 active:text-neutral-200 flex items-center justify-center shrink-0">
+<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
 </div>
 </div>
-<div class="ps-lockable w-full flex items-center gap-2 pt-2">
+</div>
+<div class="ps-lockable w-full flex items-center gap-2">
 <button type="button" id="powerSaverPlayPauseBtn" onclick="toggleMatchTimer()" class="flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75">
 <span id="powerSaverPlayPauseIcon" class="flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -2598,7 +2606,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
 <span id="powerSaverPickTeamsText">الماتش القادم</span>
 </button>
-<button type="button" id="powerSaverExtraTimeBtn" onclick="togglePowerSaverExtraBar()" class="hidden py-3 px-2.5 rounded-xl bg-black border border-amber-900/80 text-[#d4b072] font-black text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
+<button type="button" id="powerSaverExtraTimeBtn" onclick="togglePowerSaverExtraBar()" class="hidden py-3 px-2.5 rounded-xl bg-black border border-neutral-800 text-[#c4a166] font-black text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
 <span>+ وقت إضافي</span>
 </button>
 <button type="button" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
@@ -9336,9 +9344,10 @@ let matchWinnerSide = null; // null | 'A' | 'B' | 'draw'
 let matchInExtraTime = false;
 let extraTimeTotalSec = 0;
 let isExtraTimePickerOpen = false;
+let extraTimeDraftMins = 3;
+let liveExtraDraftMins = 2;
 let isOledExtraBarOpen = false;
 let psUrgentExtraDismissed = false;
-let isTimerInlineEditing = false;
 let isMatchTeamsOpen = false;
 let matchEndFlashActive = false;
 let matchEndFlashTimeout = null;
@@ -9541,12 +9550,6 @@ const el = document.getElementById(id);
 if (el) el.disabled = matchScoreB <= 0 || (matchEnded && !canUndoGoalB);
 });
 const timeLocked = timerRunning || timerHasStarted || matchEnded;
-const timerDispEl = document.getElementById('timerDisplay');
-if (timerDispEl) {
-timerDispEl.classList.toggle('cursor-pointer', !timeLocked);
-timerDispEl.title = timeLocked ? '' : 'اضغط لتعديل الدقائق مباشرة';
-}
-if (timeLocked) closeTimerInlineEdit();
 const presetIds = ['preset-5', 'preset-10', 'preset-15'];
 presetIds.forEach(id => {
 const el = document.getElementById(id);
@@ -9883,14 +9886,14 @@ if (psExtraBar) {
 psExtraBar.classList.toggle('hidden', !showOledExtraBar);
 psExtraBar.classList.toggle('flex', showOledExtraBar);
 psExtraBar.classList.toggle('ps-extra-urgent-bar', canLiveExtraOled && isRed);
-const opts = canEndExtraOled ? [2, 3, 5] : [1, 2, 3];
 if (psExtraLabel) {
-psExtraLabel.textContent = canEndExtraOled ? 'وقت إضافي:' : 'إضافة وقت:';
+psExtraLabel.textContent = canEndExtraOled ? 'وقت إضافي' : 'تمديد الوقت';
 }
-opts.forEach((m, i) => {
-const optBtn = document.getElementById(`psExtraOpt${i}`);
-if (optBtn) optBtn.textContent = `+${m}د`;
-});
+const psApplyBtn = document.getElementById('psExtraApplyBtn');
+if (psApplyBtn) {
+psApplyBtn.textContent = canEndExtraOled ? 'ابدأ' : 'إضافة';
+}
+syncExtraTimeDraftUI();
 }
 if (playBtn && pickTeamsBtn) {
 if (isMatchEnded) {
@@ -11502,6 +11505,66 @@ if (isMatchTeamsOpen) {
 requestAnimationFrame(resizeVisibleMatchNameFields);
 }
 }
+function syncExtraTimeDraftUI() {
+const extraLbl = document.getElementById('extraTimeDraftLabel');
+const decExtra = document.getElementById('btnDecExtraTime');
+const incExtra = document.getElementById('btnIncExtraTime');
+if (extraLbl) extraLbl.textContent = `${extraTimeDraftMins} د`;
+if (decExtra) decExtra.disabled = extraTimeDraftMins <= 1;
+if (incExtra) incExtra.disabled = extraTimeDraftMins >= 30;
+const liveLbl = document.getElementById('liveExtraDraftLabel');
+const decLive = document.getElementById('btnDecLiveExtra');
+const incLive = document.getElementById('btnIncLiveExtra');
+if (liveLbl) liveLbl.textContent = `${liveExtraDraftMins} د`;
+if (decLive) decLive.disabled = liveExtraDraftMins <= 1;
+if (incLive) incLive.disabled = liveExtraDraftMins >= 30;
+const isPostEndOled = matchEnded && matchEndReason === 'time';
+const activeOledMins = isPostEndOled ? extraTimeDraftMins : liveExtraDraftMins;
+const psLbl = document.getElementById('psExtraDraftLabel');
+const psDec = document.getElementById('psExtraDecBtn');
+const psInc = document.getElementById('psExtraIncBtn');
+if (psLbl) psLbl.textContent = `${activeOledMins} د`;
+if (psDec) psDec.disabled = activeOledMins <= 1;
+if (psInc) psInc.disabled = activeOledMins >= 30;
+}
+function changeExtraTimeDraft(delta) {
+extraTimeDraftMins = Math.min(30, Math.max(1, extraTimeDraftMins + delta));
+syncExtraTimeDraftUI();
+}
+function changeLiveExtraDraft(delta) {
+liveExtraDraftMins = Math.min(30, Math.max(1, liveExtraDraftMins + delta));
+syncExtraTimeDraftUI();
+}
+function applyExtraTimeDraft() {
+startExtraTime(extraTimeDraftMins, false);
+}
+function applyLiveExtraDraft() {
+addLiveExtraMinutes(liveExtraDraftMins);
+}
+function changeOledExtraDraft(delta) {
+if (matchEnded && matchEndReason === 'time') {
+changeExtraTimeDraft(delta);
+} else {
+changeLiveExtraDraft(delta);
+}
+}
+function applyOledExtraTime() {
+if (matchEnded && matchEndReason === 'time') {
+isOledExtraBarOpen = false;
+startExtraTime(extraTimeDraftMins, true);
+return;
+}
+if (timerHasStarted && !matchEnded) {
+addLiveExtraMinutes(liveExtraDraftMins);
+}
+}
+function dismissPowerSaverExtraBar() {
+isOledExtraBarOpen = false;
+if (timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0) {
+psUrgentExtraDismissed = true;
+}
+updatePowerSaverUI(false);
+}
 function toggleExtraTimePicker(forceState = null) {
 if (!(matchEnded && matchEndReason === 'time')) {
 isExtraTimePickerOpen = false;
@@ -11509,6 +11572,7 @@ updateMatchTimerUI(true);
 return;
 }
 isExtraTimePickerOpen = forceState === null ? !isExtraTimePickerOpen : Boolean(forceState);
+syncExtraTimeDraftUI();
 updateMatchTimerUI(true);
 if (powerSaverActive) updatePowerSaverUI(false);
 }
@@ -11541,19 +11605,8 @@ psUrgentExtraDismissed = false;
 } else {
 isOledExtraBarOpen = !isOledExtraBarOpen;
 }
+syncExtraTimeDraftUI();
 updatePowerSaverUI(false);
-}
-function handleOledExtraOption(idx) {
-if (matchEnded && matchEndReason === 'time') {
-const mins = [2, 3, 5][idx] || 3;
-isOledExtraBarOpen = false;
-startExtraTime(mins, true);
-return;
-}
-if (timerHasStarted && !matchEnded) {
-const mins = [1, 2, 3][idx] || 1;
-addLiveExtraMinutes(mins);
-}
 }
 function startExtraTime(extraMins, keepPowerSaver = false) {
 if (!(matchEnded && matchEndReason === 'time')) return;
@@ -11908,7 +11961,6 @@ if (matchDrawerCloseTimer) {
 clearTimeout(matchDrawerCloseTimer);
 matchDrawerCloseTimer = null;
 }
-closeTimerInlineEdit();
 syncMatchTeamsFromApprovedDraw(false);
 syncMatchCaptainNames();
 renderMatchTeamsInputs();
@@ -11935,7 +11987,6 @@ requestAnimationFrame(resizeVisibleMatchNameFields);
 }
 function closeMatchTimerModal() {
 stopTimerMinHold(true);
-closeTimerInlineEdit();
 dismissActiveToast();
 clearMatchEndFlashTimer();
 syncMatchLockControls();
@@ -12183,18 +12234,16 @@ const activeBaseSec = (matchInExtraTime && extraTimeTotalSec > 0) ? extraTimeTot
 const pct = activeBaseSec > 0 ? Math.max(0, Math.min(100, Math.round((timerRemainingSec / activeBaseSec) * 100))) : 0;
 const isRed = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
 const remainingPositive = timerRemainingSec > 0;
-const isLivePlayingState = timerHasStarted && !matchEnded;
 const textChanged = forceFull || timerUiCache.formatted !== formatted;
-const redChanged = forceFull || timerUiCache.isRed !== isRed || timerUiCache.running !== timerRunning || timerUiCache.hasStarted !== timerHasStarted || timerUiCache.matchEnded !== matchEnded;
+const redChanged = forceFull || timerUiCache.isRed !== isRed || timerUiCache.running !== timerRunning;
 if (textChanged || redChanged) {
 const displayEl = document.getElementById('timerDisplay');
 if (displayEl) {
 if (textChanged) displayEl.textContent = formatted;
 if (redChanged) {
-const sizeCls = isLivePlayingState ? ' is-live-large' : '';
 const urgentCls = isRed ? (timerRunning ? ' is-urgent-glow' : ' is-urgent-paused') : '';
 const colorCls = isRed ? 'text-rose-400' : 'text-white';
-displayEl.className = `font-black ${colorCls} tabular-nums whitespace-nowrap flex-1 text-center${sizeCls}${urgentCls}`;
+displayEl.className = `font-black ${colorCls} tabular-nums whitespace-nowrap flex-1 text-center${urgentCls}`;
 }
 }
 }
@@ -12317,7 +12366,6 @@ updatePowerSaverUI(!forceFull && !controlsChanged);
 }
 function setTimerPreset(mins) {
 if (timerRunning || timerHasStarted || matchEnded) return;
-closeTimerInlineEdit();
 const safeMins = Math.min(90, Math.max(1, parseInt(mins, 10) || 15));
 timerDurationSec = safeMins * 60;
 timerRemainingSec = timerDurationSec;
@@ -12381,7 +12429,6 @@ adjustTimerMinutes(deltaMin, false);
 }
 function syncTimerMiddleSlotUI() {
 const presetsRow = document.getElementById('timerPresetsRow');
-const inlineBar = document.getElementById('timerInlineEditBar');
 const liveMetaRow = document.getElementById('timerLiveMetaRow');
 const urgentAddRow = document.getElementById('timerLiveUrgentAddRow');
 const extraPicker = document.getElementById('timerExtraTimePicker');
@@ -12390,8 +12437,7 @@ const liveMetaText = document.getElementById('timerLiveMetaText');
 const canShowExtraPicker = matchEnded && matchEndReason === 'time' && isExtraTimePickerOpen;
 const isPreMatch = !timerHasStarted && !matchEnded;
 const isLiveUrgent = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
-const showInline = isPreMatch && isTimerInlineEditing;
-const showPresets = isPreMatch && !showInline;
+const showPresets = isPreMatch;
 const showExtra = canShowExtraPicker;
 const showUrgentAdd = !isPreMatch && !showExtra && isLiveUrgent;
 const showLiveMeta = !isPreMatch && !showExtra && !showUrgentAdd;
@@ -12401,10 +12447,12 @@ el.classList.toggle('hidden', !vis);
 el.classList.toggle('flex', vis);
 };
 setFlexVisible(presetsRow, showPresets);
-setFlexVisible(inlineBar, showInline);
 setFlexVisible(extraPicker, showExtra);
 setFlexVisible(urgentAddRow, showUrgentAdd);
 setFlexVisible(liveMetaRow, showLiveMeta);
+if (showExtra || showUrgentAdd) {
+syncExtraTimeDraftUI();
+}
 if (extraBadge) {
 extraBadge.classList.toggle('hidden', !matchInExtraTime || matchEnded);
 }
@@ -12420,49 +12468,8 @@ liveMetaText.className = 'text-[11px] font-bold text-slate-400 truncate';
 }
 }
 }
-function openTimerInlineEdit() {
-if (timerRunning || timerHasStarted || matchEnded) return;
-const bar = document.getElementById('timerInlineEditBar');
-const input = document.getElementById('timerMinutesDirectInput');
-if (!bar || !input) return;
-if (isTimerInlineEditing) {
-closeTimerInlineEdit();
-return;
-}
-isTimerInlineEditing = true;
-input.value = String(Math.max(1, Math.min(90, Math.round(timerDurationSec / 60))));
-syncTimerMiddleSlotUI();
-requestAnimationFrame(() => {
-input.focus();
-input.select();
-});
-}
-function closeTimerInlineEdit() {
-if (!isTimerInlineEditing) return;
-isTimerInlineEditing = false;
-syncTimerMiddleSlotUI();
-}
-function applyTimerInlineEdit() {
-const input = document.getElementById('timerMinutesDirectInput');
-const mins = parseInt(input?.value, 10);
-if (isNaN(mins) || mins < 1 || mins > 90) {
-showToast('اكتب مدة بين 1 و 90 دقيقة', 'warn', 1600);
-input?.focus();
-input?.select();
-return;
-}
-timerDurationSec = mins * 60;
-timerRemainingSec = timerDurationSec;
-twoMinAlertPlayed = timerRemainingSec <= 120;
-timerLastRenderedSec = -1;
-closeTimerInlineEdit();
-updateMatchTimerUI(true);
-updatePowerSaverUI(false);
-saveActiveMatchState();
-}
 function adjustTimerMinutes(deltaMin, silent = false) {
 if (matchEnded) return;
-closeTimerInlineEdit();
 const isLive = timerRunning || timerHasStarted;
 if (!isLive) {
 const currentMins = Math.round(timerDurationSec / 60);
@@ -12534,7 +12541,6 @@ updateMatchTimerUI(false);
 scheduleNextTimerTick();
 }
 function toggleMatchTimer() {
-closeTimerInlineEdit();
 if (matchEnded) {
 if (powerSaverActive) {
 openPowerSaverNextPicker(true);
