@@ -1149,6 +1149,21 @@ background-color: #131c31;
 border-color: rgba(71, 85, 105, 0.78);
 color: #e2e8f0;
 }
+.manual-draft-badge {
+background-color: #0d352d;
+border: 1px solid #1c6b57;
+color: #a7f3d0;
+}
+.captain-title-toggle {
+background-color: #131c31;
+border-color: #334155;
+color: #94a3b8;
+}
+.captain-title-toggle.is-active {
+background-color: #362812;
+border-color: #855c1c;
+color: #fde68a;
+}
 .manual-team-card {
 background-color: #0f172a;
 border: 1.5px solid rgba(51, 65, 85, 0.85);
@@ -1918,6 +1933,7 @@ border-color: rgba(52, 211, 153, 0.72);
 <path d="M22 11h-6"/>
 </svg>
 <span>تشكيلة يدوية</span>
+<span id="manualDraftBadge" class="manual-draft-badge hidden px-1.5 py-0.5 rounded text-[9px] font-extrabold leading-none">مسودة</span>
 </button>
 </div>
 </section>
@@ -1932,7 +1948,11 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <h2 id="resultsHeaderTitle" class="text-xs font-extrabold text-emerald-200 tracking-tight">تقسيمة المجموعات</h2>
 </div>
-<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" id="btnToggleCaptainTitles" onclick="event.stopPropagation(); toggleShowCaptainInTeamTitles()" role="switch" aria-checked="false" title="إظهار اسم الكابتن في عنوان الفريق (الصورة والمشاركة)" class="badge-stable captain-title-toggle h-6 px-1.5 rounded-md border text-[10px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap shrink-0 active:scale-95">
+<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>
+<span>الكابتن</span>
+</button>
 <span id="resultHeaderBadge" class="badge-stable hidden text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#0d352d] text-[#a7f3d0] border border-[#1c6b57]"></span>
 <span id="resultsToggleArrow" class="text-emerald-400 transition-transform duration-200 rotate-180 flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
@@ -2033,6 +2053,9 @@ border-color: rgba(52, 211, 153, 0.72);
 <h3 class="text-xs font-black text-white truncate">التشكيلة المعتمدة</h3>
 </div>
 <div class="flex items-center gap-1 shrink-0">
+<button type="button" id="approvedModalCaptainTitleBtn" onclick="toggleShowCaptainInTeamTitles()" role="switch" aria-checked="false" title="إظهار اسم الكابتن في عنوان الفريق" aria-label="إظهار اسم الكابتن في عنوان الفريق" class="badge-stable captain-title-toggle w-7 h-7 rounded-lg border flex items-center justify-center active:scale-95">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>
+</button>
 <button type="button" id="approvedModalSwapBtn" onclick="toggleApprovedModalSwap()" title="تبديل لاعب بلاعب" aria-label="تبديل لاعب بلاعب" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-95">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M16 3l4 4-4 4"/>
@@ -2427,7 +2450,7 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 </div>
-<div id="manualSquadModal" onclick="if(event.target===this) closeManualSquadModal()" class="scroll-isolated fixed inset-0 bg-[#050914]/95 hidden items-center justify-center z-50 p-1.5 overflow-y-auto" style="padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
+<div id="manualSquadModal" onclick="if(event.target===this) closeManualSquadModal()" class="scroll-isolated fixed inset-0 bg-[#050914]/95 hidden items-start sm:items-center justify-center z-50 p-1.5 overflow-y-auto" style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));">
 <div id="manualSquadModalCard" class="relative bg-slate-900 border border-slate-700/85 rounded-2xl p-2 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-1.5">
 <div id="manualModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
 <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800/90 shrink-0">
@@ -3149,6 +3172,9 @@ const SESSION_MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_session_match_stats_v1';
 const MATCH_STATS_STORAGE_KEY = 'qasem_w_el3ab_match_stats_v2';
 const ACTIVE_MATCH_STATE_STORAGE_KEY = 'qasem_w_el3ab_active_match_v1';
 const SAVED_DRAWS_STORAGE_KEY = 'qasem_w_el3ab_saved_draws_v1';
+const MANUAL_SQUAD_DRAFT_STORAGE_KEY = 'qasem_w_el3ab_manual_draft_v1';
+const SHOW_CAPTAIN_TEAM_TITLES_STORAGE_KEY = 'qasem_w_el3ab_cap_titles_v1';
+const MANUAL_SQUAD_DRAFT_TTL_MS = 8 * 60 * 60 * 1000;
 const ACTIVE_MATCH_TTL_MS = 6 * 60 * 60 * 1000;
 const SAVED_DRAWS_TTL_MS = 8 * 60 * 60 * 1000;
 const MATCH_STATS_TTL_MS = 10 * 60 * 60 * 1000;
@@ -4833,6 +4859,7 @@ lastSwappedKeys.clear();
 popNavLayer('swapMode');
 updateSwapHintBar();
 updateApprovedDrawQuickBar();
+clearManualSquadDraft();
 saveGeneratedDrawsState();
 renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
@@ -5014,6 +5041,7 @@ lastSwappedKeys.clear();
 popNavLayer('swapMode');
 updateSwapHintBar();
 updateApprovedDrawQuickBar();
+clearManualSquadDraft();
 saveGeneratedDrawsState();
 renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
@@ -6063,6 +6091,7 @@ ${CLOSE_ICON_SVG}
 }).join('');
 updateSelectDropdowns();
 renderConstraints();
+updateManualDraftBadgeUI();
 }
 function shuffle(array) {
 const arr = [...array];
@@ -6165,7 +6194,7 @@ const effectiveResidual = usePerPlayerRate
 : rawResidual;
 return {
 idx,
-name: teamNames[idx] || `الفريق ${idx + 1}`,
+name: getDrawTeamHeaderTitle(team, idx),
 power: outfieldPower,
 size,
 gkCount,
@@ -7368,6 +7397,84 @@ canvas.height = 0;
 setApprovedModalExportButtonsDisabled(false);
 }
 }
+let showCaptainInTeamTitles = false;
+function loadShowCaptainTitlesPref() {
+try {
+showCaptainInTeamTitles = localStorage.getItem(SHOW_CAPTAIN_TEAM_TITLES_STORAGE_KEY) === '1';
+} catch (err) {
+showCaptainInTeamTitles = false;
+}
+syncCaptainTitleToggleUI();
+}
+function syncCaptainTitleToggleUI() {
+const mainBtn = document.getElementById('btnToggleCaptainTitles');
+if (mainBtn) {
+mainBtn.classList.toggle('is-active', showCaptainInTeamTitles);
+mainBtn.setAttribute('aria-checked', showCaptainInTeamTitles ? 'true' : 'false');
+}
+const modalBtn = document.getElementById('approvedModalCaptainTitleBtn');
+if (modalBtn) {
+modalBtn.classList.toggle('is-active', showCaptainInTeamTitles);
+modalBtn.setAttribute('aria-checked', showCaptainInTeamTitles ? 'true' : 'false');
+}
+}
+function getDrawTeamHeaderTitle(team, teamIdx) {
+const fallback = teamNames[teamIdx] || `الفريق ${teamIdx + 1}`;
+if (!showCaptainInTeamTitles || !Array.isArray(team)) return fallback;
+const cap = team.find(p => p && p.isCap && cleanPlayerName(p.name));
+if (!cap) return fallback;
+const clean = cleanPlayerName(cap.name);
+if (!clean) return fallback;
+if (teamNames.includes(clean)) return clean;
+const stripped = clean.replace(/^(?:ال)?فريق\s*[-–—:]?\s*/, '').trim();
+if (!stripped) return fallback;
+return `فريق ${stripped}`;
+}
+function toggleShowCaptainInTeamTitles() {
+showCaptainInTeamTitles = !showCaptainInTeamTitles;
+try {
+localStorage.setItem(SHOW_CAPTAIN_TEAM_TITLES_STORAGE_KEY, showCaptainInTeamTitles ? '1' : '0');
+} catch (err) {}
+syncCaptainTitleToggleUI();
+if (allGeneratedDraws.length) {
+renderAllResults(false, -2);
+}
+if (isApprovedDrawModalOpen()) {
+renderApprovedDrawModalContent();
+}
+if (showCaptainInTeamTitles) {
+const hasAnyCap = allGeneratedDraws.some(draw => draw.some(t => t.some(p => p && p.isCap)));
+if (hasAnyCap) {
+showToast('تم إظهار اسم الكابتن في عنوان الفريق', 'success', 1600);
+} else {
+showToast('تم التفعيل • عيّن كابتن ليظهر اسمه في العنوان', 'info', 2000);
+}
+} else {
+showToast('تم عرض أسماء الفرق الافتراضية', 'info', 1500);
+}
+}
+function drawCanvasTeamHeaderTitle(ctx, title, centerX, centerY, maxW, basePx) {
+let fontPx = basePx;
+let fontStr = `900 ${fontPx}px Cairo, sans-serif`;
+ctx.font = fontStr;
+let w = ctx.measureText(title).width;
+while (w > maxW && fontPx > Math.max(13, basePx - 5)) {
+fontPx -= 1;
+fontStr = `900 ${fontPx}px Cairo, sans-serif`;
+ctx.font = fontStr;
+w = ctx.measureText(title).width;
+}
+const scaleX = w > maxW ? Math.max(0.75, maxW / Math.max(1, w)) : 1;
+let finalTitle = title;
+if (w * scaleX > maxW) {
+let trimmed = title;
+while (trimmed.length > 3 && ctx.measureText(`${trimmed}…`).width * scaleX > maxW) {
+trimmed = trimmed.slice(0, -1).trimEnd();
+}
+finalTitle = `${trimmed}…`;
+}
+drawCanvasOpticalText(ctx, finalTitle, centerX, centerY, fontStr, '#ffffff', 'center', 'الفريق الأول', scaleX);
+}
 let manualSquadTeamCount = 3;
 let manualSquadTeams = [];
 let manualSquadPool = [];
@@ -7394,12 +7501,133 @@ const base = Math.floor(total / manualSquadTeamCount);
 const rem = total % manualSquadTeamCount;
 return Array.from({ length: manualSquadTeamCount }, (_, i) => Math.max(1, base + (i < rem ? 1 : 0)));
 }
+function saveManualSquadDraft() {
+try {
+const hasAssigned = Array.isArray(manualSquadTeams) && manualSquadTeams.some(t => Array.isArray(t) && t.length > 0);
+if (!hasAssigned) {
+localStorage.removeItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY);
+updateManualDraftBadgeUI();
+return;
+}
+const payload = {
+teamCount: Math.max(2, Math.min(8, manualSquadTeamCount || 3)),
+activeTeamIdx: Math.max(0, Math.min(manualSquadTeamCount - 1, manualActiveTeamIdx || 0)),
+teams: manualSquadTeams.map(t => (Array.isArray(t) ? t.map(snapshotPlayer) : [])),
+savedAt: Date.now()
+};
+localStorage.setItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+} catch (err) {
+console.error('Manual draft save error:', err);
+}
+updateManualDraftBadgeUI();
+}
+function clearManualSquadDraft() {
+try {
+localStorage.removeItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY);
+} catch (err) {}
+updateManualDraftBadgeUI();
+}
+function loadManualSquadDraft() {
+try {
+const raw = localStorage.getItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY);
+if (!raw) return null;
+const parsed = JSON.parse(raw);
+if (!parsed || !Array.isArray(parsed.teams)) {
+localStorage.removeItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY);
+return null;
+}
+const savedAt = Number(parsed.savedAt) || 0;
+if (!savedAt || (Date.now() - savedAt) > MANUAL_SQUAD_DRAFT_TTL_MS) {
+localStorage.removeItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY);
+return null;
+}
+const tc = Math.max(2, Math.min(8, parseInt(parsed.teamCount, 10) || parsed.teams.length || 3));
+const rawTeams = Array.from({ length: tc }, (_, i) => Array.isArray(parsed.teams[i]) ? parsed.teams[i] : []);
+const hasAny = rawTeams.some(t => t.length > 0);
+if (!hasAny) {
+localStorage.removeItem(MANUAL_SQUAD_DRAFT_STORAGE_KEY);
+return null;
+}
+return {
+teamCount: tc,
+activeTeamIdx: Math.max(0, Math.min(tc - 1, parseInt(parsed.activeTeamIdx, 10) || 0)),
+teams: rawTeams
+};
+} catch (err) {
+return null;
+}
+}
+function reconcileManualDraftWithRoster(draft) {
+if (!draft) return null;
+const tc = Math.max(2, Math.min(8, draft.teamCount || teamCount || 3));
+const byId = new Map();
+const byNormName = new Map();
+players.forEach(p => {
+byId.set(p.id, p);
+const n = normalizeName(p.name);
+if (n) byNormName.set(n, p);
+});
+const hasRoster = players.length > 0;
+const usedIds = new Set();
+const usedNormNames = new Set();
+const restoredTeams = Array.from({ length: tc }, (_, tIdx) => {
+const src = Array.isArray(draft.teams[tIdx]) ? draft.teams[tIdx] : [];
+const out = [];
+src.forEach(item => {
+if (!item || !item.name) return;
+const norm = normalizeName(item.name);
+if (!norm || usedNormNames.has(norm)) return;
+if (hasRoster) {
+const live = (item.id && byId.get(item.id)) || byNormName.get(norm);
+if (!live || usedIds.has(live.id)) return;
+usedIds.add(live.id);
+usedNormNames.add(normalizeName(live.name));
+out.push(snapshotPlayer(live));
+} else {
+const cleanName = cleanPlayerName(item.name);
+if (!cleanName) return;
+usedNormNames.add(norm);
+out.push(snapshotPlayer({ ...item, name: cleanName }));
+}
+});
+return sortManualTeamPlayers(out);
+});
+const totalRestored = restoredTeams.reduce((s, t) => s + t.length, 0);
+if (totalRestored === 0) return null;
+const pool = players
+.filter(p => !usedIds.has(p.id) && !usedNormNames.has(normalizeName(p.name)))
+.map(snapshotPlayer);
+return {
+teamCount: tc,
+activeTeamIdx: Math.max(0, Math.min(tc - 1, draft.activeTeamIdx || 0)),
+teams: restoredTeams,
+pool
+};
+}
+function updateManualDraftBadgeUI() {
+const badge = document.getElementById('manualDraftBadge');
+if (!badge) return;
+const draft = loadManualSquadDraft();
+const reconciled = draft ? reconcileManualDraftWithRoster(draft) : null;
+badge.classList.toggle('hidden', !reconciled);
+}
 function openManualSquadModal() {
 if (isDrawingBusy(true)) return;
+const draft = loadManualSquadDraft();
+const restored = draft ? reconcileManualDraftWithRoster(draft) : null;
+if (restored) {
+manualSquadTeamCount = restored.teamCount;
+manualSquadTeams = restored.teams;
+manualSquadPool = restored.pool;
+manualActiveTeamIdx = restored.activeTeamIdx;
+saveManualSquadDraft();
+} else {
+if (draft) clearManualSquadDraft();
 manualSquadTeamCount = Math.max(2, Math.min(8, teamCount || 3));
 manualSquadTeams = Array.from({ length: manualSquadTeamCount }, () => []);
 manualSquadPool = players.map(snapshotPlayer);
 manualActiveTeamIdx = 0;
+}
 const quickInput = document.getElementById('manualQuickAddInput');
 if (quickInput) quickInput.value = '';
 const modal = document.getElementById('manualSquadModal');
@@ -7420,6 +7648,7 @@ syncSystemStatusBarColor(true);
 function selectManualTeam(idx) {
 if (idx < 0 || idx >= manualSquadTeamCount) return;
 manualActiveTeamIdx = idx;
+if (manualSquadTeams.some(t => t.length > 0)) saveManualSquadDraft();
 renderManualSquadBuilderUI();
 }
 function changeManualSquadTeamCount(delta) {
@@ -7441,6 +7670,7 @@ manualSquadTeamCount = next;
 if (manualActiveTeamIdx >= manualSquadTeamCount) {
 manualActiveTeamIdx = manualSquadTeamCount - 1;
 }
+saveManualSquadDraft();
 renderManualSquadBuilderUI();
 }
 function assignPlayerToActiveManualTeam(playerId) {
@@ -7450,6 +7680,7 @@ const [player] = manualSquadPool.splice(idx, 1);
 if (!manualSquadTeams[manualActiveTeamIdx]) manualSquadTeams[manualActiveTeamIdx] = [];
 manualSquadTeams[manualActiveTeamIdx].push(player);
 manualSquadTeams[manualActiveTeamIdx] = sortManualTeamPlayers(manualSquadTeams[manualActiveTeamIdx]);
+saveManualSquadDraft();
 renderManualSquadBuilderUI();
 }
 function unassignPlayerFromManualTeam(teamIdx, playerId) {
@@ -7459,6 +7690,7 @@ const pIdx = team.findIndex(p => p.id === playerId);
 if (pIdx === -1) return;
 const [player] = team.splice(pIdx, 1);
 manualSquadPool.push(player);
+saveManualSquadDraft();
 renderManualSquadBuilderUI();
 }
 function addManualQuickPlayer() {
@@ -7478,12 +7710,17 @@ input?.select();
 return;
 }
 const newP = {
-id: 'pm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
 name,
 skill: 1,
 isGk: false,
 isCap: false
 };
+if (!isDuplicatePlayerName(name)) {
+players.push(snapshotPlayer(newP));
+saveData();
+renderPlayers(true);
+}
 if (!manualSquadTeams[manualActiveTeamIdx]) manualSquadTeams[manualActiveTeamIdx] = [];
 manualSquadTeams[manualActiveTeamIdx].push(newP);
 manualSquadTeams[manualActiveTeamIdx] = sortManualTeamPlayers(manualSquadTeams[manualActiveTeamIdx]);
@@ -7491,6 +7728,7 @@ if (input) {
 input.value = '';
 input.focus();
 }
+saveManualSquadDraft();
 renderManualSquadBuilderUI();
 }
 function distributeManualRemaining() {
@@ -7528,6 +7766,7 @@ const target = pickBestTeam(p);
 manualSquadTeams[target].push(p);
 });
 manualSquadTeams = manualSquadTeams.map(sortManualTeamPlayers);
+saveManualSquadDraft();
 renderManualSquadBuilderUI();
 showToast('تم توزيع الباقي بالتساوي', 'success', 1500);
 }
@@ -7539,12 +7778,19 @@ manualSquadPool.push(...t);
 });
 manualSquadTeams = Array.from({ length: manualSquadTeamCount }, () => []);
 manualActiveTeamIdx = 0;
+clearManualSquadDraft();
 renderManualSquadBuilderUI();
 }
-function saveManualSquadToResults() {
+function saveManualSquadToResults(forceSave = false) {
 const nonEmptyTeams = manualSquadTeams.filter(t => t.length > 0).map(t => sortManualTeamPlayers(t).map(snapshotPlayer));
 if (nonEmptyTeams.length < 2) {
 showToast('وزّع لاعبين على فريقين على الأقل', 'warn', 1800);
+return;
+}
+if (!forceSave && manualSquadPool.length > 0) {
+const rem = manualSquadPool.length;
+const remLabel = rem === 1 ? 'لاعب واحد غير موزّع' : (rem === 2 ? 'لاعبين غير موزّعين' : `${rem} لاعبين غير موزّعين`);
+showConfirm(`ما زال يوجد ${remLabel}، هل تريد حفظ التشكيلة بدونهم؟`, () => saveManualSquadToResults(true), 'warn', 'لاعبين غير موزّعين');
 return;
 }
 if (nonEmptyTeams.length !== teamCount) {
@@ -7558,6 +7804,7 @@ popNavLayer('swapMode');
 allGeneratedDraws = [nonEmptyTeams];
 allGeneratedDrawConstraints = [[]];
 selectedDrawIdx = null;
+clearManualSquadDraft();
 saveGeneratedDrawsState();
 closeManualSquadModal();
 renderAllResults(true, 0);
@@ -7668,6 +7915,18 @@ g++;
 const finalScale = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / Math.max(1, m.textW)));
 if (finalScale < 0.995) {
 inner.style.transform = `scaleX(${finalScale.toFixed(3)})`;
+}
+if (m.textW * finalScale > safeW + 0.5) {
+let trimmed = raw;
+let tGuard = 0;
+while (trimmed.length > 2 && m.textW * finalScale > safeW + 0.5 && tGuard < 40) {
+trimmed = trimmed.slice(0, -1).trimEnd();
+inner.textContent = `${trimmed}…`;
+m = measureEl(el, inner);
+tGuard++;
+}
+const adjScale = Math.max(HARD_MIN_SCALE, Math.min(1, safeW / Math.max(1, m.textW)));
+inner.style.transform = adjScale < 0.995 ? `scaleX(${adjScale.toFixed(3)})` : '';
 }
 el.style.color = '#ffffff';
 }
@@ -7884,7 +8143,7 @@ const lines = [];
 lines.push(customTitle ? `⚽ *${customTitle}*` : (isMulti ? `⚽ *التقسيمة ${drawIdx + 1}*` : `⚽ *تقسيمة المجموعات*`));
 teams.forEach((team, idx) => {
 const dot = teamDots[idx % teamDots.length];
-const title = teamNames[idx] || `الفريق ${idx + 1}`;
+const title = getDrawTeamHeaderTitle(team, idx);
 lines.push('');
 lines.push(`${dot} *${title}*`);
 team.forEach((p, i) => {
@@ -8295,7 +8554,7 @@ const cardAnimStyle = animate ? `style="animation-delay: ${cardDelay}ms;"` : '';
 return `
 <div class="${cardAnimClass} min-w-0 rounded-[13px] bg-[#0f172a]/95 border ${isSwapActive ? 'border-amber-400/50' : (isApprovedHere ? 'border-emerald-400/50' : 'border-slate-700/75')} overflow-hidden flex flex-col shadow-lg" ${cardAnimStyle}>
 <div class="team-header-${idx % 4} py-1 px-1 text-center">
-<h3 class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white whitespace-nowrap truncate">${teamNames[idx] || `الفريق ${idx + 1}`}</h3>
+<h3 title="${escapeHtml(getDrawTeamHeaderTitle(team, idx))}" class="${isThreeCol ? 'text-[11px]' : 'text-xs'} font-black text-white whitespace-nowrap truncate">${escapeHtml(getDrawTeamHeaderTitle(team, idx))}</h3>
 </div>
 <div class="${isThreeCol ? 'p-0.5 space-y-1' : 'p-1.5 space-y-1'} flex-1">
 ${team.map((p, i) => {
@@ -8794,8 +9053,8 @@ ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
 ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
 ctx.fillRect(card.x, card.y + teamHeaderH - 1, card.w, 1);
 ctx.restore();
-const teamTitleFont = card.isThreeCol ? '900 20px Cairo, sans-serif' : '900 22px Cairo, sans-serif';
-drawCanvasOpticalText(ctx, teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2, teamTitleFont, '#ffffff', 'center', 'الفريق الأول');
+const teamTitleBasePx = card.isThreeCol ? 20 : 22;
+drawCanvasTeamHeaderTitle(ctx, getDrawTeamHeaderTitle(card.team, card.teamIdx), card.x + card.w / 2, card.y + teamHeaderH / 2, card.w - 20, teamTitleBasePx);
 card.team.forEach((p, idx) => {
 const rowTop = card.y + teamHeaderH + cardPadTop + idx * playerRowStep;
 const rowMidY = rowTop + playerRowH / 2;
@@ -9621,6 +9880,7 @@ return { player, idx: pIdx, startMs: pStart };
 });
 cards.push({
 teamIdx,
+team,
 x: cardX,
 y: rowY,
 w: cardW,
@@ -9813,10 +10073,8 @@ ctx.fillRect(card.x, card.y, card.w, teamHeaderH);
 ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
 ctx.fillRect(card.x, card.y + teamHeaderH - 1, card.w, 1);
 ctx.restore();
-const teamTitleFont = card.isThreeCol
-? (isCompactThree ? '900 18px Cairo, sans-serif' : '900 19.5px Cairo, sans-serif')
-: '900 21px Cairo, sans-serif';
-drawCanvasOpticalText(ctx, teamNames[card.teamIdx] || `الفريق ${card.teamIdx + 1}`, card.x + card.w / 2, card.y + teamHeaderH / 2, teamTitleFont, '#ffffff', 'center', 'الفريق الأول');
+const teamTitleBasePx = card.isThreeCol ? (isCompactThree ? 18 : 19.5) : 21;
+drawCanvasTeamHeaderTitle(ctx, getDrawTeamHeaderTitle(card.team, card.teamIdx), card.x + card.w / 2, card.y + teamHeaderH / 2, card.w - 20, teamTitleBasePx);
 for (const pt of card.playersTiming) {
 if (elapsed < pt.startMs) continue;
 const pT = Math.min(1, (elapsed - pt.startMs) / 200);
@@ -10709,7 +10967,8 @@ applyColor(hexColor);
 }
 function isDarkBackdropModalOpen() {
 const m1 = document.getElementById('approvedDrawModal');
-return Boolean(m1 && !m1.classList.contains('hidden'));
+const m2 = document.getElementById('manualSquadModal');
+return Boolean((m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')));
 }
 function syncSystemStatusBarColor(forceRefresh = true) {
 const targetColor = powerSaverActive
@@ -12343,8 +12602,15 @@ const addM = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, parseIn
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
 liveUrgentExtraDismissed = false;
-adjustTimerMinutes(addM, true);
-showToast(`تمت إضافة +${addM}د للوقت`, 'clock', 1500);
+const addedSec = adjustTimerMinutes(addM, true);
+if (!addedSec || addedSec <= 0) {
+updateMatchTimerUI(true);
+updatePowerSaverUI(false);
+showToast('تم الوصول للحد الأقصى للوقت (90 دقيقة)', 'warn', 1700);
+return;
+}
+const actualAddedMins = Math.max(1, Math.round(addedSec / 60));
+showToast(`تمت إضافة +${actualAddedMins}د للوقت`, 'clock', 1500);
 }
 function togglePowerSaverExtraBar() {
 const canLive = timerHasStarted && !matchEnded;
@@ -13222,12 +13488,13 @@ liveMetaText.className = 'text-[11px] font-bold text-slate-400 truncate';
 }
 }
 function adjustTimerMinutes(deltaMin, silent = false) {
-if (matchEnded) return;
+if (matchEnded) return 0;
 const isLive = timerRunning || timerHasStarted;
 if (!isLive) {
 const currentMins = Math.round(timerDurationSec / 60);
 const nextMins = Math.min(90, Math.max(1, currentMins + deltaMin));
-if (nextMins === currentMins) return;
+if (nextMins === currentMins) return 0;
+const diffSec = (nextMins - currentMins) * 60;
 timerDurationSec = nextMins * 60;
 timerRemainingSec = timerDurationSec;
 twoMinAlertPlayed = timerRemainingSec <= 120;
@@ -13235,14 +13502,14 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
-return;
+return diffSec;
 }
 if (timerRunning) {
 timerRemainingSec = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
 }
 if (deltaMin > 0) {
 const addedSec = Math.min(60 * deltaMin, (90 * 60) - timerRemainingSec);
-if (addedSec <= 0) return;
+if (addedSec <= 0) return 0;
 timerRemainingSec += addedSec;
 if (matchInExtraTime) {
 if (timerRemainingSec > extraTimeTotalSec) extraTimeTotalSec = timerRemainingSec;
@@ -13257,8 +13524,9 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
+return addedSec;
 } else if (deltaMin < 0) {
-if (timerRemainingSec <= 60) return;
+if (timerRemainingSec <= 60) return 0;
 const subSec = Math.min(60 * Math.abs(deltaMin), timerRemainingSec - 1);
 timerRemainingSec = Math.max(1, timerRemainingSec - subSec);
 if (timerRunning) {
@@ -13269,7 +13537,9 @@ timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
+return -subSec;
 }
+return 0;
 }
 function syncRunningTimerTick() {
 if (!timerRunning) return;
@@ -13830,6 +14100,7 @@ window.addEventListener('focus', () => syncSystemStatusBarColor(false));
 } catch (err) {}
 loadSavedSquadFromStorage();
 loadMatchRulesFromStorage();
+loadShowCaptainTitlesPref();
 loadPowerSaverPref();
 loadMatchSessionStatsFromSession();
 restoreSessionRosterIfPresent();
@@ -13842,6 +14113,7 @@ updateRoleButtons();
 selectSkill(1);
 renderMatchRulesUI();
 renderPlayers();
+updateManualDraftBadgeUI();
 if (restoredDraws) {
 renderAllResults(false, -2);
 } else {
