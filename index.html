@@ -1482,18 +1482,18 @@ justify-content: space-between;
 gap: 8px;
 padding: 8px 10px;
 border-radius: 14px;
-background-color: #0e2226;
-border: 1px solid rgba(16, 185, 129, 0.35);
-box-shadow: 0 2px 5px -2px rgba(0, 0, 0, 0.14);
+background: linear-gradient(135deg, #0d2624 0%, #0e2226 100%);
+border: 1px solid rgba(16, 185, 129, 0.38);
+box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.18);
 cursor: pointer;
 }
 .approved-quick-bar.hidden {
 display: none;
 }
 .approved-quick-icon {
-width: 22px;
-height: 22px;
-border-radius: 7px;
+width: 24px;
+height: 24px;
+border-radius: 8px;
 background-color: #0d352d;
 border: 1px solid #1c6b57;
 color: #a7f3d0;
@@ -1504,6 +1504,89 @@ justify-content: center;
 .draw-floating-pill-approved {
 background-color: rgba(6, 78, 59, 0.85);
 border-color: rgba(52, 211, 153, 0.72);
+}
+@keyframes approvedModalBackdropIn {
+0% { opacity: 0; }
+100% { opacity: 1; }
+}
+@keyframes approvedModalCardIn {
+0% { opacity: 0; transform: translateY(10px) scale(0.975); }
+100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes qBtnSpin {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+#approvedDrawModal.is-opening {
+animation: approvedModalBackdropIn 0.18s ease-out forwards;
+}
+#approvedDrawModal.is-opening #approvedDrawModalCard {
+animation: approvedModalCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.q-btn-spinner {
+animation: qBtnSpin 0.75s linear infinite;
+}
+.approved-toggle-btn {
+background-color: #131c31;
+border-color: #334155;
+color: #cbd5e1;
+}
+.approved-toggle-btn .approved-toggle-dot {
+background-color: #475569;
+}
+.approved-toggle-btn.is-active {
+background-color: #362812;
+border-color: #855c1c;
+color: #fde68a;
+}
+.approved-toggle-btn.is-active .approved-toggle-dot {
+background-color: #fbbf24;
+box-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
+}
+.approved-action-save {
+background-color: #10b981;
+border-color: #34d399;
+color: #020617;
+}
+.approved-action-save.is-busy {
+background-color: #0d352d;
+border-color: #1c6b57;
+color: #a7f3d0;
+}
+.approved-action-save.is-done {
+background-color: #059669;
+border-color: #6ee7b7;
+color: #ffffff;
+}
+.approved-action-share {
+background-color: #0e2c42;
+border-color: #1f628c;
+color: #bae6fd;
+}
+.approved-action-share.is-busy {
+background-color: #0b2234;
+border-color: #2b7db0;
+color: #7dd3fc;
+}
+.approved-action-copy {
+background-color: #0d352d;
+border-color: #1c6b57;
+color: #a7f3d0;
+}
+.approved-action-copy.is-done {
+background-color: #10b981;
+border-color: #6ee7b7;
+color: #020617;
+}
+.approved-unapprove-btn {
+background-color: rgba(43, 20, 29, 0.55);
+border-color: rgba(109, 40, 61, 0.55);
+color: #d89aa8;
+}
+.approved-unapprove-btn.is-confirming {
+background-color: #3b1523;
+border-color: #882d46;
+color: #fecdd3;
 }
 </style>
 </head>
@@ -1579,9 +1662,9 @@ border-color: rgba(52, 211, 153, 0.72);
 <section id="approvedDrawQuickBar" onclick="openApprovedDrawModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openApprovedDrawModal();}" class="hidden approved-quick-bar select-none active:scale-[0.99] transition">
 <div class="flex items-center gap-2 min-w-0 flex-1">
 <span class="approved-quick-icon shrink-0" aria-hidden="true">
-<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/><path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/></svg>
 </span>
-<span class="text-xs font-extrabold text-emerald-200 truncate">التشكيلة المعتمدة</span>
+<span class="text-xs font-black text-emerald-100 truncate">تقسيمة اللعب</span>
 </div>
 <span class="badge-stable px-3 py-1 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-extrabold shrink-0 whitespace-nowrap">عرض</span>
 </section>
@@ -1995,14 +2078,17 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 <div id="resultActionBtns" class="grid grid-cols-2 gap-2">
 <button type="button" id="saveImgBtn" onclick="downloadResultImage()" class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-300/60 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-md disabled:opacity-50">
+<span id="saveImgBtnIcon" class="flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
 <circle cx="8.5" cy="8.5" r="1.5"/>
 <polyline points="21 15 16 10 5 21"/>
 </svg>
-<span>حفظ كصورة</span>
+</span>
+<span id="saveImgBtnText">حفظ كصورة</span>
 </button>
 <button type="button" id="shareImgBtn" onclick="shareResultImage()" class="py-2 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-200 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-md disabled:opacity-50">
+<span id="shareImgBtnIcon" class="flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="18" cy="5" r="3"/>
 <circle cx="6" cy="12" r="3"/>
@@ -2010,7 +2096,8 @@ border-color: rgba(52, 211, 153, 0.72);
 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
 <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
 </svg>
-<span>مشاركة صورة</span>
+</span>
+<span id="shareImgBtnText">مشاركة صورة</span>
 </button>
 <button type="button" onclick="recordDrawVideo()" class="py-2 px-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/50 text-indigo-100 font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-md disabled:opacity-50">
 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2043,53 +2130,18 @@ border-color: rgba(52, 211, 153, 0.72);
 </div>
 </div>
 <div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto" style="padding-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 2.2rem));">
-<div id="approvedDrawModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
+<div id="approvedDrawModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-2.5 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
 <div id="approvedModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90 shrink-0">
-<div class="flex items-center gap-1.5 min-w-0">
+<div class="flex items-center gap-2 min-w-0">
 <span class="approved-quick-icon shrink-0" aria-hidden="true">
-<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/><path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/></svg>
 </span>
-<h3 class="text-xs font-black text-white truncate">التشكيلة المعتمدة</h3>
+<h3 class="text-[13px] font-black text-white tracking-tight truncate">تقسيمة اللعب</h3>
 </div>
-<div class="flex items-center gap-1 shrink-0">
-<button type="button" id="approvedModalCaptainTitleBtn" onclick="toggleShowCaptainInTeamTitles()" role="switch" aria-checked="false" title="إظهار اسم الكابتن في عنوان الفريق" aria-label="إظهار اسم الكابتن في عنوان الفريق" class="badge-stable captain-title-toggle w-7 h-7 rounded-lg border flex items-center justify-center active:scale-95">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>
-</button>
-<button type="button" id="approvedModalSwapBtn" onclick="toggleApprovedModalSwap()" title="تبديل لاعب بلاعب" aria-label="تبديل لاعب بلاعب" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-95">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M16 3l4 4-4 4"/>
-<path d="M20 7H4"/>
-<path d="M8 21l-4-4 4-4"/>
-<path d="M4 17h16"/>
-</svg>
-</button>
-<button type="button" onclick="copyApprovedDrawText()" title="نسخ التشكيلة ونظام اللعب" aria-label="نسخ التشكيلة" class="badge-stable w-7 h-7 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] flex items-center justify-center active:scale-95">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-</svg>
-</button>
-<button type="button" id="approvedModalShareBtn" onclick="shareApprovedDrawImage()" title="إرسال صورة التشكيلة" aria-label="إرسال التشكيلة" class="badge-stable w-7 h-7 rounded-lg bg-[#0e2c42] border border-[#1f628c] text-[#bae6fd] flex items-center justify-center active:scale-95 disabled:opacity-45">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="18" cy="5" r="3"/>
-<circle cx="6" cy="12" r="3"/>
-<circle cx="18" cy="19" r="3"/>
-<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-<line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-</svg>
-</button>
-<button type="button" id="approvedModalSaveBtn" onclick="downloadApprovedDrawImage()" title="حفظ التشكيلة كصورة" aria-label="حفظ التشكيلة كصورة" class="badge-stable w-7 h-7 rounded-lg bg-[#1e224a] border border-[#4b52a8] text-[#c7d2fe] flex items-center justify-center active:scale-95 disabled:opacity-45">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-<polyline points="7 10 12 15 17 10"/>
-<line x1="12" y1="15" x2="12" y2="3"/>
-</svg>
-</button>
-<button type="button" onclick="closeApprovedDrawModal()" aria-label="إغلاق" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center active:scale-95">
+<button type="button" onclick="closeApprovedDrawModal()" aria-label="إغلاق" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
-</div>
 </div>
 <div id="approvedSwapHintBar" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold">
 <div class="flex items-center gap-1.5 min-w-0">
@@ -2119,6 +2171,44 @@ border-color: rgba(52, 211, 153, 0.72);
 </button>
 </div>
 <div id="approvedModalRulesDisplay" class="space-y-1 text-[11px] font-bold text-slate-200 leading-relaxed"></div>
+</div>
+<div class="space-y-1.5 pt-1 border-t border-slate-800/80 shrink-0">
+<div class="grid grid-cols-2 gap-1.5">
+<button type="button" id="approvedModalCaptainTitleBtn" onclick="toggleShowCaptainInTeamTitles()" role="switch" aria-checked="false" title="إظهار اسم الكابتن في عنوان الفريق" class="badge-stable approved-toggle-btn h-8 px-2.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
+<span class="approved-toggle-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>
+<span>اسم الكابتن</span>
+</button>
+<button type="button" id="approvedModalSwapBtn" onclick="toggleApprovedModalSwap()" aria-pressed="false" title="تبديل لاعب بلاعب" class="badge-stable approved-toggle-btn h-8 px-2.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
+<span class="approved-toggle-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+<span id="approvedModalSwapBtnText">تبديل لاعب</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-1.5">
+<button type="button" id="approvedModalSaveBtn" onclick="downloadApprovedDrawImage()" title="حفظ تقسيمة اللعب كصورة" class="badge-stable approved-action-save h-9 px-2 rounded-xl border font-black text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97] disabled:pointer-events-none shadow-sm">
+<span id="approvedModalSaveIcon" class="flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+</span>
+<span id="approvedModalSaveText">حفظ صورة</span>
+</button>
+<button type="button" id="approvedModalShareBtn" onclick="shareApprovedDrawImage()" title="إرسال صورة تقسيمة اللعب" class="badge-stable approved-action-share h-9 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97] disabled:pointer-events-none">
+<span id="approvedModalShareIcon" class="flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+</span>
+<span id="approvedModalShareText">إرسال</span>
+</button>
+<button type="button" id="approvedModalCopyBtn" onclick="copyApprovedDrawText()" title="نسخ تقسيمة اللعب ونظام اللعب" class="badge-stable approved-action-copy h-9 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97]">
+<span id="approvedModalCopyIcon" class="flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+</span>
+<span id="approvedModalCopyText">نسخ</span>
+</button>
+</div>
+<button type="button" id="approvedModalUnapproveBtn" onclick="handleUnapproveFromModalClick()" title="إلغاء اعتماد تقسيمة اللعب" class="badge-stable approved-unapprove-btn w-full h-8 px-2.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+<span id="approvedModalUnapproveText">إلغاء اعتماد التقسيمة</span>
+</button>
 </div>
 <div class="pt-1 border-t border-slate-800/70 text-center shrink-0 select-none">
 <span class="signature-font text-[11px] text-slate-400/55">تطبيق من تصميم الموجي</span>
@@ -2516,8 +2606,8 @@ border-color: rgba(52, 211, 153, 0.72);
 </svg>
 <h3 class="match-console-head-title text-xs font-extrabold text-emerald-200 tracking-tight truncate">إدارة الماتش</h3>
 </div>
-<button type="button" id="matchApprovedDrawBtn" onclick="openApprovedDrawModal()" title="عرض التشكيلة المعتمدة" class="badge-stable match-lineup-chip hidden py-0.5 px-2 rounded-md border text-[10px] font-bold items-center justify-center leading-tight shrink-0 active:scale-95">
-<span>التشكيلة</span>
+<button type="button" id="matchApprovedDrawBtn" onclick="openApprovedDrawModal()" title="عرض تقسيمة اللعب" class="badge-stable match-lineup-chip hidden py-0.5 px-2 rounded-md border text-[10px] font-bold items-center justify-center leading-tight shrink-0 active:scale-95 whitespace-nowrap">
+<span>تقسيمة اللعب</span>
 </button>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
@@ -3007,6 +3097,7 @@ let allGeneratedDrawConstraints = [];
 let selectedDrawIdx = null;
 let lastDrawMode = 'single'; // 'single' | 'multi'
 let recentDrawSignatures = new Set(); // Avoid repeating prior divisions
+let recentDrawPairsWindow = []; // Sliding window of recent draws' teammate pairs
 let recentPairCounts = new Map(); // Track teammate pairings for fresher redraws
 let redrawStrictnessLevel = 0; // Escalates optimization thoroughness on each redraw
 let swapModeDrawIdx = null; // null = swap mode OFF; number = active drawIdx
@@ -6121,6 +6212,7 @@ return teams
 }
 function resetDrawHistory() {
 recentDrawSignatures.clear();
+recentDrawPairsWindow = [];
 recentPairCounts.clear();
 redrawStrictnessLevel = 0;
 }
@@ -6131,15 +6223,30 @@ if (recentDrawSignatures.size > 40) {
 const firstKey = recentDrawSignatures.values().next().value;
 recentDrawSignatures.delete(firstKey);
 }
+const drawPairs = [];
 teams.forEach(team => {
 const ids = team.map(p => p.id).sort();
 for (let i = 0; i < ids.length; i++) {
 for (let j = i + 1; j < ids.length; j++) {
 const key = `${ids[i]}|${ids[j]}`;
+drawPairs.push(key);
 recentPairCounts.set(key, (recentPairCounts.get(key) || 0) + 1);
 }
 }
 });
+recentDrawPairsWindow.push(drawPairs);
+if (recentDrawPairsWindow.length > 12) {
+const expired = recentDrawPairsWindow.shift();
+for (let i = 0; i < expired.length; i++) {
+const key = expired[i];
+const nextVal = (recentPairCounts.get(key) || 0) - 1;
+if (nextVal > 0) {
+recentPairCounts.set(key, nextVal);
+} else {
+recentPairCounts.delete(key);
+}
+}
+}
 }
 function snapshotPlayer(p) {
 return {
@@ -6165,6 +6272,43 @@ function getPlayerEffectiveWeight(p, neutralGkWeight = 1.0) {
 if (p?.isGk) return neutralGkWeight;
 return OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(p?.skill)];
 }
+function computeAchievableShortHandedDelta(flatPlayers, nTeams, neutralGkW) {
+const total = Array.isArray(flatPlayers) ? flatPlayers.length : 0;
+if (total < 2 || nTeams < 2) return 0;
+const minSize = Math.floor(total / nTeams);
+const rem = total % nTeams;
+if (rem === 0) return 0;
+const largerCount = rem;
+const smallerCount = nTeams - rem;
+const totalGk = flatPlayers.filter(p => p && p.isGk).length;
+const totalGamed = flatPlayers.filter(p => p && !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
+const otherWeights = flatPlayers
+.filter(p => p && !p.isGk && normalizeSkillLevel(p.skill) !== 3)
+.map(p => OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(p.skill)])
+.sort((a, b) => b - a);
+const maxGkPerTeam = Math.ceil(totalGk / nTeams);
+const minGkPerTeam = Math.floor(totalGk / nTeams);
+const maxGamedPerTeam = Math.ceil(totalGamed / nTeams);
+const minGamedPerTeam = Math.floor(totalGamed / nTeams);
+const smallSlots = smallerCount * minSize;
+const smallGamed = Math.max(0, Math.min(totalGamed - largerCount * minGamedPerTeam, smallerCount * maxGamedPerTeam, smallSlots));
+const gkLow = Math.max(0, totalGk - largerCount * maxGkPerTeam);
+const gkHigh = Math.min(totalGk - largerCount * minGkPerTeam, smallerCount * maxGkPerTeam);
+let bestSmallPower = -Infinity;
+for (let smallGk = gkLow; smallGk <= gkHigh; smallGk++) {
+const remSmallSlots = smallSlots - smallGamed - smallGk;
+if (remSmallSlots < 0 || remSmallSlots > otherWeights.length) continue;
+let otherSum = 0;
+for (let i = 0; i < remSmallSlots; i++) otherSum += otherWeights[i];
+const pSmall = smallGamed * OUTFIELD_SKILL_WEIGHTS[3] + smallGk * neutralGkW + otherSum;
+if (pSmall > bestSmallPower) bestSmallPower = pSmall;
+}
+if (!Number.isFinite(bestSmallPower)) return SHORT_HANDED_COMPENSATION;
+const totalPower = flatPlayers.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0);
+const bestLargePower = totalPower - bestSmallPower;
+const maxAchievableDelta = (bestSmallPower / smallerCount) - (bestLargePower / largerCount);
+return Math.min(SHORT_HANDED_COMPENSATION, maxAchievableDelta);
+}
 function evaluateDrawBalanceSummary(teams) {
 if (!Array.isArray(teams) || teams.length < 2) {
 return { pct: 100, label: 'متعادل', tone: 'emerald', teamStats: [] };
@@ -6181,6 +6325,7 @@ const usePerPlayerRate = remainder > 0 && (
 minSize >= 5 || (minSize >= 4 && largerCount < smallerCount)
 );
 const useShortHanded = remainder > 0 && !usePerPlayerRate;
+const effectiveShortHandedComp = useShortHanded ? computeAchievableShortHandedDelta(flat, nTeams, neutralGkW) : 0;
 const totalPower = flat.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0);
 const avgPower = totalPower / nTeams;
 const avgRate = totalPower / Math.max(1, totalPlayers);
@@ -6197,8 +6342,8 @@ if (usePerPlayerRate) {
 target = size * avgRate;
 } else if (useShortHanded) {
 target += size === minSize
-? SHORT_HANDED_COMPENSATION * (largerCount / nTeams)
-: -SHORT_HANDED_COMPENSATION * (smallerCount / nTeams);
+? effectiveShortHandedComp * (largerCount / nTeams)
+: -effectiveShortHandedComp * (smallerCount / nTeams);
 }
 const rawResidual = power - target;
 const effectiveResidual = usePerPlayerRate
@@ -6265,7 +6410,8 @@ const minGkPerTeam = Math.floor(totalGks / teamCount);
 const maxGkPerTeam = Math.ceil(totalGks / teamCount);
 const gkRemainder = totalGks % teamCount;
 const maxHighGkTeams = (totalGks === 0 || gkRemainder === 0) ? teamCount : gkRemainder;
-const REPEAT_PENALTY = 550000;
+const REPEAT_PENALTY = 95000;
+const effectiveShortHandedComp = useShortHandedMode ? computeAchievableShortHandedDelta(players, teamCount, neutralGkW) : 0;
 const minOutGamedPerTeam = Math.floor(totalOutGamed / teamCount);
 const maxOutGamedPerTeam = Math.ceil(totalOutGamed / teamCount);
 const minOutLa3eebPerTeam = Math.floor(totalOutLa3eeb / teamCount);
@@ -6284,9 +6430,9 @@ if (usePerPlayerRateMode) {
 target = size * avgPowerPerPlayer;
 } else if (useShortHandedMode) {
 if (size === minTeamSize) {
-target += SHORT_HANDED_COMPENSATION * (largerTeamsCount / teamCount);
+target += effectiveShortHandedComp * (largerTeamsCount / teamCount);
 } else {
-target -= SHORT_HANDED_COMPENSATION * (smallerTeamsCount / teamCount);
+target -= effectiveShortHandedComp * (smallerTeamsCount / teamCount);
 }
 }
 return target;
@@ -7263,9 +7409,78 @@ return;
 }
 bar.classList.remove('hidden');
 }
+const APPROVED_SAVE_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+const APPROVED_SHARE_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+const APPROVED_COPY_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const BTN_SPINNER_ICON_SVG = `<svg class="w-3.5 h-3.5 q-btn-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
+let approvedSaveDoneTimer = null;
+let approvedCopyDoneTimer = null;
+let approvedUnapproveConfirming = false;
+let approvedUnapproveTimer = null;
+function resetApprovedUnapproveConfirm() {
+approvedUnapproveConfirming = false;
+if (approvedUnapproveTimer) {
+clearTimeout(approvedUnapproveTimer);
+approvedUnapproveTimer = null;
+}
+const btn = document.getElementById('approvedModalUnapproveBtn');
+const txt = document.getElementById('approvedModalUnapproveText');
+if (btn) btn.classList.remove('is-confirming');
+if (txt) txt.textContent = 'إلغاء اعتماد التقسيمة';
+}
+function handleUnapproveFromModalClick() {
+if (isDrawingBusy(true)) return;
+if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
+if (!approvedUnapproveConfirming) {
+approvedUnapproveConfirming = true;
+const btn = document.getElementById('approvedModalUnapproveBtn');
+const txt = document.getElementById('approvedModalUnapproveText');
+if (btn) btn.classList.add('is-confirming');
+if (txt) txt.textContent = 'تأكيد إلغاء الاعتماد؟';
+if (approvedUnapproveTimer) clearTimeout(approvedUnapproveTimer);
+approvedUnapproveTimer = setTimeout(() => {
+resetApprovedUnapproveConfirm();
+}, 3000);
+return;
+}
+const idxToUnapprove = selectedDrawIdx;
+resetApprovedUnapproveConfirm();
+closeApprovedDrawModal();
+toggleSelectApprovedDraw(idxToUnapprove);
+}
+function resetApprovedActionButtonsUI() {
+if (approvedSaveDoneTimer) { clearTimeout(approvedSaveDoneTimer); approvedSaveDoneTimer = null; }
+if (approvedCopyDoneTimer) { clearTimeout(approvedCopyDoneTimer); approvedCopyDoneTimer = null; }
+resetApprovedUnapproveConfirm();
+const saveBtn = document.getElementById('approvedModalSaveBtn');
+const saveIcon = document.getElementById('approvedModalSaveIcon');
+const saveText = document.getElementById('approvedModalSaveText');
+if (saveBtn) {
+saveBtn.disabled = false;
+saveBtn.classList.remove('is-busy', 'is-done');
+}
+if (saveIcon) saveIcon.innerHTML = APPROVED_SAVE_ICON_SVG;
+if (saveText) saveText.textContent = 'حفظ صورة';
+const shareBtn = document.getElementById('approvedModalShareBtn');
+const shareIcon = document.getElementById('approvedModalShareIcon');
+const shareText = document.getElementById('approvedModalShareText');
+if (shareBtn) {
+shareBtn.disabled = false;
+shareBtn.classList.remove('is-busy');
+}
+if (shareIcon) shareIcon.innerHTML = APPROVED_SHARE_ICON_SVG;
+if (shareText) shareText.textContent = 'إرسال';
+const copyBtn = document.getElementById('approvedModalCopyBtn');
+const copyIcon = document.getElementById('approvedModalCopyIcon');
+const copyText = document.getElementById('approvedModalCopyText');
+if (copyBtn) copyBtn.classList.remove('is-done');
+if (copyIcon) copyIcon.innerHTML = APPROVED_COPY_ICON_SVG;
+if (copyText) copyText.textContent = 'نسخ';
+}
 function renderApprovedDrawModalContent() {
 const grid = document.getElementById('approvedDrawModalGrid');
 const swapBtn = document.getElementById('approvedModalSwapBtn');
+const swapBtnText = document.getElementById('approvedModalSwapBtnText');
 if (!grid) return;
 if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) {
 grid.innerHTML = '';
@@ -7274,10 +7489,13 @@ return;
 const drawTeams = allGeneratedDraws[selectedDrawIdx];
 const isSwapHere = swapModeDrawIdx === selectedDrawIdx;
 if (swapBtn) {
-swapBtn.className = isSwapHere
-? 'badge-stable w-7 h-7 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-300 flex items-center justify-center active:scale-95'
-: 'badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-95';
+swapBtn.classList.toggle('is-active', isSwapHere);
+swapBtn.setAttribute('aria-pressed', isSwapHere ? 'true' : 'false');
 }
+if (swapBtnText) {
+swapBtnText.textContent = isSwapHere ? 'إنهاء التبديل' : 'تبديل لاعب';
+}
+syncCaptainTitleToggleUI();
 grid.innerHTML = buildSingleDrawGridHTML(drawTeams, false, selectedDrawIdx, true);
 renderMatchRulesUI();
 updateSwapHintBar();
@@ -7287,18 +7505,22 @@ function openApprovedDrawModal() {
 if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
 const modal = document.getElementById('approvedDrawModal');
 if (!modal) return;
-modal.classList.remove('hidden');
+resetApprovedActionButtonsUI();
+modal.classList.remove('hidden', 'is-opening');
 modal.classList.add('flex');
+void modal.offsetWidth;
+modal.classList.add('is-opening');
 pushNavLayer('approvedDrawModal');
 syncSystemStatusBarColor(true);
 renderApprovedDrawModalContent();
 }
 function closeApprovedDrawModal() {
 dismissActiveToast();
+resetApprovedActionButtonsUI();
 const modal = document.getElementById('approvedDrawModal');
 if (modal) {
 modal.classList.add('hidden');
-modal.classList.remove('flex');
+modal.classList.remove('flex', 'is-opening');
 }
 if (swapModeDrawIdx !== null) {
 swapModeDrawIdx = null;
@@ -7317,19 +7539,74 @@ function toggleApprovedModalSwap() {
 if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
 toggleSwapMode(selectedDrawIdx);
 }
-function setApprovedModalExportButtonsDisabled(disabled) {
+function setApprovedModalExportBusy(busyMode = null) {
 const saveBtn = document.getElementById('approvedModalSaveBtn');
+const saveIcon = document.getElementById('approvedModalSaveIcon');
+const saveText = document.getElementById('approvedModalSaveText');
 const shareBtn = document.getElementById('approvedModalShareBtn');
-if (saveBtn) saveBtn.disabled = disabled;
-if (shareBtn) shareBtn.disabled = disabled;
+const shareIcon = document.getElementById('approvedModalShareIcon');
+const shareText = document.getElementById('approvedModalShareText');
+const isBusy = Boolean(busyMode);
+if (approvedSaveDoneTimer && isBusy) {
+clearTimeout(approvedSaveDoneTimer);
+approvedSaveDoneTimer = null;
+}
+if (saveBtn) {
+saveBtn.disabled = isBusy;
+saveBtn.classList.toggle('is-busy', busyMode === 'save');
+if (isBusy) saveBtn.classList.remove('is-done');
+}
+if (saveIcon) saveIcon.innerHTML = busyMode === 'save' ? BTN_SPINNER_ICON_SVG : APPROVED_SAVE_ICON_SVG;
+if (saveText) saveText.textContent = busyMode === 'save' ? 'جاري الحفظ...' : 'حفظ صورة';
+if (shareBtn) {
+shareBtn.disabled = isBusy;
+shareBtn.classList.toggle('is-busy', busyMode === 'share');
+}
+if (shareIcon) shareIcon.innerHTML = busyMode === 'share' ? BTN_SPINNER_ICON_SVG : APPROVED_SHARE_ICON_SVG;
+if (shareText) shareText.textContent = busyMode === 'share' ? 'جاري التجهيز...' : 'إرسال';
+}
+function flashApprovedSaveDone() {
+const saveBtn = document.getElementById('approvedModalSaveBtn');
+const saveIcon = document.getElementById('approvedModalSaveIcon');
+const saveText = document.getElementById('approvedModalSaveText');
+if (!saveBtn) return;
+if (approvedSaveDoneTimer) clearTimeout(approvedSaveDoneTimer);
+saveBtn.classList.add('is-done');
+if (saveIcon) saveIcon.innerHTML = CHECK_ICON_SVG;
+if (saveText) saveText.textContent = 'تم الحفظ';
+approvedSaveDoneTimer = setTimeout(() => {
+approvedSaveDoneTimer = null;
+saveBtn.classList.remove('is-done');
+if (!saveBtn.classList.contains('is-busy')) {
+if (saveIcon) saveIcon.innerHTML = APPROVED_SAVE_ICON_SVG;
+if (saveText) saveText.textContent = 'حفظ صورة';
+}
+}, 1250);
+}
+function flashApprovedCopyDone() {
+const copyBtn = document.getElementById('approvedModalCopyBtn');
+const copyIcon = document.getElementById('approvedModalCopyIcon');
+const copyText = document.getElementById('approvedModalCopyText');
+if (!copyBtn) return;
+if (approvedCopyDoneTimer) clearTimeout(approvedCopyDoneTimer);
+copyBtn.classList.add('is-done');
+if (copyIcon) copyIcon.innerHTML = CHECK_ICON_SVG;
+if (copyText) copyText.textContent = 'تم النسخ';
+approvedCopyDoneTimer = setTimeout(() => {
+approvedCopyDoneTimer = null;
+copyBtn.classList.remove('is-done');
+if (copyIcon) copyIcon.innerHTML = APPROVED_COPY_ICON_SVG;
+if (copyText) copyText.textContent = 'نسخ';
+}, 1200);
 }
 async function copyApprovedDrawText() {
 if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGeneratedDraws.length) return;
 try {
-const text = buildDrawShareText(selectedDrawIdx, 'التشكيلة المعتمدة');
+const text = buildDrawShareText(selectedDrawIdx, 'تقسيمة اللعب');
 if (!text) return;
 if (await copyTextSilently(text)) {
-showToast('تم نسخ التشكيلة ونظام اللعب', '📋', 1700);
+flashApprovedCopyDone();
+showToast('تم نسخ تقسيمة اللعب ونظام اللعب', '📋', 1700);
 } else {
 showToast('تعذر النسخ', '⚠️', 1800);
 }
@@ -7343,13 +7620,16 @@ if (selectedDrawIdx === null || selectedDrawIdx < 0 || selectedDrawIdx >= allGen
 const approvedDraw = allGeneratedDraws[selectedDrawIdx];
 if (!approvedDraw || !approvedDraw.length) return;
 let canvas = null;
+let savedOk = false;
 try {
-setApprovedModalExportButtonsDisabled(true);
-canvas = await renderResultImageCanvas([approvedDraw], 'التشكيلة المعتمدة');
+setApprovedModalExportBusy('save');
+await yieldUiFrame();
+canvas = await renderResultImageCanvas([approvedDraw], 'تقسيمة اللعب');
 const blob = await canvasToPngBlob(canvas);
-const fileName = `التشكيلة-المعتمدة-${Date.now()}.png`;
+const fileName = `تقسيمة-اللعب-${Date.now()}.png`;
 triggerCanvasPngDownload(blob, canvas, fileName);
-showToast('تم حفظ صورة التشكيلة', '📸', 1800);
+savedOk = true;
+showToast('تم حفظ صورة تقسيمة اللعب', '📸', 1800);
 } catch (err) {
 console.error(err);
 showAlert('تعذر حفظ الصورة، حاول مجدداً', '⚠️');
@@ -7358,7 +7638,8 @@ if (canvas) {
 canvas.width = 0;
 canvas.height = 0;
 }
-setApprovedModalExportButtonsDisabled(false);
+setApprovedModalExportBusy(null);
+if (savedOk) flashApprovedSaveDone();
 }
 }
 async function shareApprovedDrawImage() {
@@ -7367,10 +7648,11 @@ const approvedDraw = allGeneratedDraws[selectedDrawIdx];
 if (!approvedDraw || !approvedDraw.length) return;
 let canvas = null;
 try {
-setApprovedModalExportButtonsDisabled(true);
-canvas = await renderResultImageCanvas([approvedDraw], 'التشكيلة المعتمدة');
+setApprovedModalExportBusy('share');
+await yieldUiFrame();
+canvas = await renderResultImageCanvas([approvedDraw], 'تقسيمة اللعب');
 const blob = await canvasToPngBlob(canvas);
-const fileName = `التشكيلة-المعتمدة-${Date.now()}.png`;
+const fileName = `تقسيمة-اللعب-${Date.now()}.png`;
 let shareFile = null;
 if (blob && typeof File === 'function') {
 try {
@@ -7387,7 +7669,7 @@ shareFile
 if (canNativeShareFile) {
 try {
 await navigator.share({
-title: 'التشكيلة المعتمدة ⚽',
+title: 'تقسيمة اللعب ⚽',
 files: [shareFile]
 });
 return;
@@ -7406,7 +7688,7 @@ if (canvas) {
 canvas.width = 0;
 canvas.height = 0;
 }
-setApprovedModalExportButtonsDisabled(false);
+setApprovedModalExportBusy(null);
 }
 }
 let showCaptainInTeamTitles = false;
@@ -7769,39 +8051,274 @@ if (!manualSquadPool.length) {
 showToast('كل اللاعبين موزّعين بالفعل', 'info', 1400);
 return;
 }
-const expectedCounts = getManualExpectedSlotCounts();
+const nTeams = manualSquadTeamCount;
+const pinnedTeams = manualSquadTeams.map(t => Array.isArray(t) ? t.slice() : []);
 const remaining = [...manualSquadPool];
 manualSquadPool = [];
-const caps = shuffle(remaining.filter(p => p.isCap));
-const gks = shuffle(remaining.filter(p => !p.isCap && p.isGk));
-const outfield = shuffle(remaining.filter(p => !p.isCap && !p.isGk))
-.sort((a, b) => normalizeSkillLevel(b.skill) - normalizeSkillLevel(a.skill));
-const pickBestTeam = (player) => {
-let bestIdx = 0;
-let bestScore = Infinity;
-for (let i = 0; i < manualSquadTeamCount; i++) {
-const t = manualSquadTeams[i];
-const capPenalty = (player.isCap && t.some(x => x.isCap)) ? 10000 : 0;
-const gkPenalty = (player.isGk && t.some(x => x.isGk)) ? 4000 : 0;
-const overCapPenalty = t.length >= expectedCounts[i] ? 500 * (t.length - expectedCounts[i] + 1) : 0;
-const sizeScore = t.length * 40;
-const powerScore = t.reduce((s, x) => s + (x.isGk ? 1.5 : OUTFIELD_SKILL_WEIGHTS[normalizeSkillLevel(x.skill)]), 0) * 6;
-const totalScore = capPenalty + gkPenalty + overCapPenalty + sizeScore + powerScore + Math.random();
-if (totalScore < bestScore) {
-bestScore = totalScore;
-bestIdx = i;
+const targetSizes = pinnedTeams.map(t => t.length);
+let remToFill = remaining.length;
+while (remToFill > 0) {
+let minS = Infinity;
+for (let i = 0; i < nTeams; i++) {
+if (targetSizes[i] < minS) minS = targetSizes[i];
+}
+for (let i = 0; i < nTeams && remToFill > 0; i++) {
+if (targetSizes[i] === minS) {
+targetSizes[i]++;
+remToFill--;
 }
 }
-return bestIdx;
-};
-[...caps, ...gks, ...outfield].forEach(p => {
-const target = pickBestTeam(p);
-manualSquadTeams[target].push(p);
+}
+const allPlayers = [...pinnedTeams.flat(), ...remaining];
+const totalPlayers = allPlayers.length;
+const neutralGkW = getNeutralGkWeight(allPlayers);
+const totalGks = allPlayers.filter(p => p.isGk).length;
+const maxGkPerTeam = totalGks > 0 ? Math.max(1, Math.ceil(totalGks / nTeams)) : 0;
+const minGkPerTeam = totalGks > 0 ? Math.floor(totalGks / nTeams) : 0;
+const totalOutGamed = allPlayers.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length;
+const maxOutGamed = Math.ceil(totalOutGamed / nTeams);
+const minOutGamed = Math.floor(totalOutGamed / nTeams);
+const totalPower = allPlayers.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0);
+const avgRate = totalPower / Math.max(1, totalPlayers);
+const pinnedTeamOf = new Map();
+pinnedTeams.forEach((t, ti) => {
+t.forEach(p => pinnedTeamOf.set(p.id, ti));
 });
-manualSquadTeams = manualSquadTeams.map(sortManualTeamPlayers);
+const allIdSet = new Set(allPlayers.map(p => p.id));
+const validLinks = constraints.filter(c => c.type === 'link' && allIdSet.has(c.p1) && allIdSet.has(c.p2));
+const validAvoids = constraints.filter(c => c.type === 'avoid' && allIdSet.has(c.p1) && allIdSet.has(c.p2));
+const avoidMap = new Map();
+validAvoids.forEach(av => {
+if (!avoidMap.has(av.p1)) avoidMap.set(av.p1, new Set());
+if (!avoidMap.has(av.p2)) avoidMap.set(av.p2, new Set());
+avoidMap.get(av.p1).add(av.p2);
+avoidMap.get(av.p2).add(av.p1);
+});
+const poolById = new Map(remaining.map(p => [p.id, p]));
+const visited = new Set();
+const poolUnits = [];
+for (const p of remaining) {
+if (visited.has(p.id)) continue;
+const compIds = new Set([p.id]);
+const q = [p.id];
+while (q.length) {
+const cur = q.shift();
+for (const c of validLinks) {
+const nb = c.p1 === cur ? c.p2 : (c.p2 === cur ? c.p1 : null);
+if (nb && !compIds.has(nb)) {
+compIds.add(nb);
+q.push(nb);
+}
+}
+}
+const members = [];
+const preferredTeams = new Set();
+compIds.forEach(cid => {
+if (poolById.has(cid)) {
+members.push(poolById.get(cid));
+visited.add(cid);
+}
+if (pinnedTeamOf.has(cid)) {
+preferredTeams.add(pinnedTeamOf.get(cid));
+}
+});
+const extAvoids = new Set();
+members.forEach(m => {
+const blocked = avoidMap.get(m.id);
+if (blocked) {
+blocked.forEach(bId => {
+if (!compIds.has(bId)) extAvoids.add(bId);
+});
+}
+});
+poolUnits.push({
+members,
+ids: new Set(members.map(m => m.id)),
+preferredTeams,
+extAvoids,
+size: members.length,
+capCount: members.filter(m => m.isCap).length,
+gkCount: members.filter(m => m.isGk).length,
+outGamed: members.filter(m => !m.isGk && normalizeSkillLevel(m.skill) === 3).length,
+outLa3eeb: members.filter(m => !m.isGk && normalizeSkillLevel(m.skill) === 2).length,
+power: members.reduce((s, m) => s + getPlayerEffectiveWeight(m, neutralGkW), 0)
+});
+}
+const pinnedStats = pinnedTeams.map(t => ({
+ids: new Set(t.map(p => p.id)),
+size: t.length,
+capCount: t.filter(p => p.isCap).length,
+gkCount: t.filter(p => p.isGk).length,
+outGamed: t.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 3).length,
+outLa3eeb: t.filter(p => !p.isGk && normalizeSkillLevel(p.skill) === 2).length,
+power: t.reduce((s, p) => s + getPlayerEffectiveWeight(p, neutralGkW), 0)
+}));
+const evalAssign = (unitTeams) => {
+let score = 0;
+let constraintHits = 0;
+let minRes = Infinity, maxRes = -Infinity;
+let minOg = Infinity, maxOg = -Infinity;
+let minLa = Infinity, maxLa = -Infinity;
+let resVar = 0;
+for (let ti = 0; ti < nTeams; ti++) {
+const ps = pinnedStats[ti];
+const units = unitTeams[ti];
+let size = ps.size, caps = ps.capCount, gks = ps.gkCount;
+let og = ps.outGamed, la = ps.outLa3eeb, pwr = ps.power;
+const ids = new Set(ps.ids);
+for (let k = 0; k < units.length; k++) {
+const u = units[k];
+size += u.size;
+caps += u.capCount;
+gks += u.gkCount;
+og += u.outGamed;
+la += u.outLa3eeb;
+pwr += u.power;
+u.ids.forEach(id => ids.add(id));
+if (u.preferredTeams.size > 0 && !u.preferredTeams.has(ti)) {
+score += 8000000;
+constraintHits++;
+}
+}
+for (let k = 0; k < units.length; k++) {
+const u = units[k];
+u.extAvoids.forEach(bId => {
+if (ids.has(bId)) {
+score += 10000000;
+constraintHits++;
+}
+});
+}
+if (caps > 1) score += 6000000 * (caps - 1) * caps;
+if (totalGks > 0) {
+if (gks > maxGkPerTeam) score += 4000000 * (gks - maxGkPerTeam) * (gks - maxGkPerTeam + 1);
+else if (gks < minGkPerTeam) score += 4000000 * (minGkPerTeam - gks);
+}
+if (size !== targetSizes[ti]) score += 2000000 * Math.abs(size - targetSizes[ti]);
+if (og > maxOutGamed) score += 120000 * (og - maxOutGamed);
+else if (og < minOutGamed) score += 120000 * (minOutGamed - og);
+if (og < minOg) minOg = og;
+if (og > maxOg) maxOg = og;
+if (la < minLa) minLa = la;
+if (la > maxLa) maxLa = la;
+const res = pwr - targetSizes[ti] * avgRate;
+if (res < minRes) minRes = res;
+if (res > maxRes) maxRes = res;
+resVar += res * res;
+}
+score += (maxOg - minOg) * 25000 + (maxRes - minRes) * 40000 + resVar * 15000 + (maxLa - minLa) * 1200;
+return { score, constraintHits };
+};
+let bestUnitTeams = null;
+let bestEval = { score: Infinity, constraintHits: 0 };
+const attempts = Math.min(48, Math.max(16, poolUnits.length * 4));
+for (let attempt = 0; attempt < attempts; attempt++) {
+const ut = Array.from({ length: nTeams }, () => []);
+const ordered = shuffle(poolUnits).sort((a, b) =>
+((b.preferredTeams.size > 0 ? 1 : 0) - (a.preferredTeams.size > 0 ? 1 : 0)) ||
+(b.capCount - a.capCount) ||
+(b.gkCount - a.gkCount) ||
+(b.size - a.size) ||
+(b.extAvoids.size - a.extAvoids.size) ||
+(b.power - a.power)
+);
+const curSizes = pinnedStats.map(ps => ps.size);
+const curCaps = pinnedStats.map(ps => ps.capCount);
+const curGks = pinnedStats.map(ps => ps.gkCount);
+const curPwr = pinnedStats.map(ps => ps.power);
+const curIds = pinnedStats.map(ps => new Set(ps.ids));
+for (const u of ordered) {
+let bestTi = 0;
+let bestCost = Infinity;
+for (let ti = 0; ti < nTeams; ti++) {
+let cost = 0;
+if (u.preferredTeams.size > 0 && !u.preferredTeams.has(ti)) cost += 8000000;
+u.extAvoids.forEach(bId => { if (curIds[ti].has(bId)) cost += 10000000; });
+if (u.capCount > 0 && curCaps[ti] > 0) cost += 6000000 * curCaps[ti];
+if (u.gkCount > 0) {
+const nextGk = curGks[ti] + u.gkCount;
+if (nextGk > maxGkPerTeam) cost += 4000000 * (nextGk - maxGkPerTeam);
+else if (curGks[ti] > 0) cost += 80000 * curGks[ti];
+}
+const nextSize = curSizes[ti] + u.size;
+if (nextSize > targetSizes[ti]) cost += 2000000 * (nextSize - targetSizes[ti]);
+cost += (curPwr[ti] + u.power - targetSizes[ti] * avgRate) * 2500;
+cost += curSizes[ti] * 800 + Math.random() * 600;
+if (cost < bestCost) {
+bestCost = cost;
+bestTi = ti;
+}
+}
+ut[bestTi].push(u);
+curSizes[bestTi] += u.size;
+curCaps[bestTi] += u.capCount;
+curGks[bestTi] += u.gkCount;
+curPwr[bestTi] += u.power;
+u.ids.forEach(id => curIds[bestTi].add(id));
+}
+const ev = evalAssign(ut);
+if (ev.score < bestEval.score) {
+bestEval = ev;
+bestUnitTeams = ut;
+}
+}
+if (bestUnitTeams) {
+for (let pass = 0; pass < 24; pass++) {
+let improved = false;
+for (let i = 0; i < nTeams; i++) {
+for (let j = i + 1; j < nTeams; j++) {
+for (let a = 0; a < bestUnitTeams[i].length; a++) {
+for (let b = 0; b < bestUnitTeams[j].length; b++) {
+const tmp = bestUnitTeams[i][a];
+bestUnitTeams[i][a] = bestUnitTeams[j][b];
+bestUnitTeams[j][b] = tmp;
+const cand = evalAssign(bestUnitTeams);
+if (cand.score + 1e-6 < bestEval.score) {
+bestEval = cand;
+improved = true;
+} else {
+bestUnitTeams[j][b] = bestUnitTeams[i][a];
+bestUnitTeams[i][a] = tmp;
+}
+}
+}
+}
+}
+for (let i = 0; i < nTeams; i++) {
+for (let a = bestUnitTeams[i].length - 1; a >= 0; a--) {
+const u = bestUnitTeams[i][a];
+let moved = false;
+for (let j = 0; j < nTeams; j++) {
+if (i === j) continue;
+bestUnitTeams[i].splice(a, 1);
+bestUnitTeams[j].push(u);
+const cand = evalAssign(bestUnitTeams);
+if (cand.score + 1e-6 < bestEval.score) {
+bestEval = cand;
+improved = true;
+moved = true;
+break;
+} else {
+bestUnitTeams[j].pop();
+bestUnitTeams[i].splice(a, 0, u);
+}
+}
+if (moved) break;
+}
+}
+if (!improved) break;
+}
+manualSquadTeams = pinnedTeams.map((t, ti) =>
+sortManualTeamPlayers([...t, ...bestUnitTeams[ti].flatMap(u => u.members)])
+);
+}
 saveManualSquadDraft();
 renderManualSquadBuilderUI();
-showToast('تم توزيع الباقي بالتساوي', 'success', 1500);
+if (bestEval.constraintHits > 0) {
+showToast('تم توزيع الباقي (مع تعارض شرط بسبب التثبيت اليدوي)', 'warn', 2400);
+} else {
+showToast('تم توزيع الباقي بعدل', 'success', 1500);
+}
 }
 function clearManualSquadAssignments() {
 const assignedCount = manualSquadTeams.reduce((s, t) => s + t.length, 0);
@@ -7827,6 +8344,41 @@ showConfirm(`ما زال يوجد ${remLabel}، هل تريد حفظ التشك�
 return;
 }
 if (nonEmptyTeams.length !== teamCount) {
+const savedIds = new Set(nonEmptyTeams.flat().map(p => p.id));
+const currentCaps = players.filter(p => p.isCap);
+if (currentCaps.length > nonEmptyTeams.length) {
+let excess = currentCaps.length - nonEmptyTeams.length;
+const unassignedCaps = currentCaps.filter(p => !savedIds.has(p.id));
+for (let i = unassignedCaps.length - 1; i >= 0 && excess > 0; i--) {
+const demoted = unassignedCaps[i];
+demoted.isCap = false;
+if (demoted.prevSkillBeforeCap != null) {
+demoted.skill = normalizeSkillLevel(demoted.prevSkillBeforeCap);
+delete demoted.prevSkillBeforeCap;
+}
+excess--;
+}
+if (excess > 0) {
+const remainingCaps = players.filter(p => p.isCap);
+for (let i = remainingCaps.length - 1; i >= 0 && excess > 0; i--) {
+const demoted = remainingCaps[i];
+demoted.isCap = false;
+if (demoted.prevSkillBeforeCap != null) {
+demoted.skill = normalizeSkillLevel(demoted.prevSkillBeforeCap);
+delete demoted.prevSkillBeforeCap;
+}
+excess--;
+}
+}
+const liveCapIds = new Set(players.filter(p => p.isCap).map(p => p.id));
+nonEmptyTeams.forEach(t => {
+t.forEach(p => {
+if (p.isCap && !liveCapIds.has(p.id)) p.isCap = false;
+});
+});
+saveData();
+renderPlayers(true);
+}
 setTeamCount(nonEmptyTeams.length, true);
 }
 lastDrawMode = 'single';
@@ -8315,15 +8867,20 @@ return { ok: false, reason: 'ممنوع: شرط استبعاد' };
 }
 }
 }
-if (newTeam1.filter(p => p.isCap).length > 1 || newTeam2.filter(p => p.isCap).length > 1) {
+const oldCaps1 = draw[t1].filter(p => p.isCap).length;
+const oldCaps2 = draw[t2].filter(p => p.isCap).length;
+const newCaps1 = newTeam1.filter(p => p.isCap).length;
+const newCaps2 = newTeam2.filter(p => p.isCap).length;
+if ((newCaps1 > 1 && newCaps1 > oldCaps1) || (newCaps2 > 1 && newCaps2 > oldCaps2)) {
 return { ok: false, reason: 'ممنوع: كابتنين في فريق واحد' };
 }
 const totalGks = draw.flat().filter(p => p.isGk).length;
 const maxGkAllowed = Math.ceil(totalGks / draw.length);
 const minGkAllowed = Math.floor(totalGks / draw.length);
-const gk1 = newTeam1.filter(p => p.isGk).length;
-const gk2 = newTeam2.filter(p => p.isGk).length;
-if (gk1 > maxGkAllowed || gk2 > maxGkAllowed || gk1 < minGkAllowed || gk2 < minGkAllowed) {
+const gkViol = (g) => (g > maxGkAllowed ? g - maxGkAllowed : (g < minGkAllowed ? minGkAllowed - g : 0));
+const oldGkViol = gkViol(draw[t1].filter(p => p.isGk).length) + gkViol(draw[t2].filter(p => p.isGk).length);
+const newGkViol = gkViol(newTeam1.filter(p => p.isGk).length) + gkViol(newTeam2.filter(p => p.isGk).length);
+if (newGkViol > oldGkViol) {
 return { ok: false, reason: 'ممنوع: يخلّ بتوزيع الحراس' };
 }
 return { ok: true };
@@ -8376,6 +8933,9 @@ swapSelection = null;
 updateSwapHintBar();
 saveGeneratedDrawsState();
 if (firstPlayer.isCap || clickedPlayer.isCap) {
+if (drawIdx === selectedDrawIdx) {
+syncMatchTeamsFromApprovedDraw(true);
+}
 renderMatchTeamsInputs();
 }
 renderAllResults(false, -2);
@@ -9180,11 +9740,20 @@ saveFromUrl(URL.createObjectURL(blob), true);
 saveFromUrl(canvas.toDataURL('image/png'));
 }
 }
-function setResultImageButtonsDisabled(disabled) {
+const RESULT_IMG_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+function setResultImageButtonsDisabled(disabled, busyMode = null) {
 const saveBtn = document.getElementById('saveImgBtn');
+const saveIcon = document.getElementById('saveImgBtnIcon');
+const saveText = document.getElementById('saveImgBtnText');
 const shareBtn = document.getElementById('shareImgBtn');
+const shareIcon = document.getElementById('shareImgBtnIcon');
+const shareText = document.getElementById('shareImgBtnText');
 if (saveBtn) saveBtn.disabled = disabled;
 if (shareBtn) shareBtn.disabled = disabled;
+if (saveIcon) saveIcon.innerHTML = busyMode === 'save' ? BTN_SPINNER_ICON_SVG : RESULT_IMG_ICON_SVG;
+if (saveText) saveText.textContent = busyMode === 'save' ? 'جاري الحفظ...' : 'حفظ كصورة';
+if (shareIcon) shareIcon.innerHTML = busyMode === 'share' ? BTN_SPINNER_ICON_SVG : APPROVED_SHARE_ICON_SVG;
+if (shareText) shareText.textContent = busyMode === 'share' ? 'جاري التجهيز...' : 'مشاركة صورة';
 }
 async function downloadResultImage() {
 const draws = allGeneratedDraws;
@@ -9194,7 +9763,8 @@ return;
 }
 let canvas = null;
 try {
-setResultImageButtonsDisabled(true);
+setResultImageButtonsDisabled(true, 'save');
+await yieldUiFrame();
 canvas = await renderResultImageCanvas(draws);
 const blob = await canvasToPngBlob(canvas);
 const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
@@ -9219,7 +9789,8 @@ return;
 }
 let canvas = null;
 try {
-setResultImageButtonsDisabled(true);
+setResultImageButtonsDisabled(true, 'share');
+await yieldUiFrame();
 canvas = await renderResultImageCanvas(draws);
 const blob = await canvasToPngBlob(canvas);
 const fileName = `تقسيمة-الفرق-${Date.now()}.png`;
