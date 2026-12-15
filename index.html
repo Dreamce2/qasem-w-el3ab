@@ -1491,8 +1491,8 @@ cursor: pointer;
 display: none;
 }
 .approved-quick-icon {
-width: 24px;
-height: 24px;
+width: 26px;
+height: 26px;
 border-radius: 8px;
 background-color: #0d352d;
 border: 1px solid #1c6b57;
@@ -1500,6 +1500,29 @@ color: #a7f3d0;
 display: flex;
 align-items: center;
 justify-content: center;
+}
+.approved-modal-card {
+background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.13) 0%, rgba(16, 185, 129, 0) 42%), linear-gradient(180deg, #0d1526 0%, #0f172a 100%);
+border: 1px solid rgba(52, 211, 153, 0.34);
+border-radius: 18px;
+}
+.approved-modal-icon {
+width: 30px;
+height: 30px;
+border-radius: 10px;
+background-color: #0d352d;
+border: 1px solid rgba(52, 211, 153, 0.42);
+color: #a7f3d0;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.approved-modal-title {
+font-size: 16.5px;
+font-weight: 900;
+line-height: 1.25;
+letter-spacing: -0.02em;
+color: #ffffff;
 }
 .draw-floating-pill-approved {
 background-color: rgba(6, 78, 59, 0.85);
@@ -1526,10 +1549,27 @@ animation: approvedModalCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 .q-btn-spinner {
 animation: qBtnSpin 0.75s linear infinite;
 }
+.approved-action-dock {
+background-color: rgba(2, 6, 23, 0.56);
+border: 1px solid rgba(51, 65, 85, 0.55);
+border-radius: 14px;
+padding: 6px;
+}
+.approved-export-grid {
+display: grid;
+grid-template-columns: 1.22fr 1fr 0.92fr;
+gap: 6px;
+}
+.approved-toggle-strip {
+background-color: rgba(15, 23, 42, 0.92);
+border: 1px solid rgba(51, 65, 85, 0.65);
+border-radius: 10px;
+padding: 2px;
+}
 .approved-toggle-btn {
-background-color: #131c31;
-border-color: #334155;
-color: #cbd5e1;
+background-color: transparent;
+border-color: transparent;
+color: #94a3b8;
 }
 .approved-toggle-btn .approved-toggle-dot {
 background-color: #475569;
@@ -1544,44 +1584,44 @@ background-color: #fbbf24;
 box-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
 }
 .approved-action-save {
-background-color: #10b981;
+background: linear-gradient(135deg, #10b981 0%, #059669 100%);
 border-color: #34d399;
 color: #020617;
 }
 .approved-action-save.is-busy {
-background-color: #0d352d;
+background: #0d352d;
 border-color: #1c6b57;
 color: #a7f3d0;
 }
 .approved-action-save.is-done {
-background-color: #059669;
+background: #059669;
 border-color: #6ee7b7;
 color: #ffffff;
 }
 .approved-action-share {
-background-color: #0e2c42;
-border-color: #1f628c;
+background-color: #10253a;
+border-color: #1e4b70;
 color: #bae6fd;
 }
 .approved-action-share.is-busy {
-background-color: #0b2234;
+background-color: #0b1c2d;
 border-color: #2b7db0;
 color: #7dd3fc;
 }
 .approved-action-copy {
+background-color: #151f33;
+border-color: #2c3c56;
+color: #e2e8f0;
+}
+.approved-action-copy.is-done {
 background-color: #0d352d;
 border-color: #1c6b57;
 color: #a7f3d0;
 }
-.approved-action-copy.is-done {
-background-color: #10b981;
-border-color: #6ee7b7;
-color: #020617;
-}
 .approved-unapprove-btn {
-background-color: rgba(43, 20, 29, 0.55);
-border-color: rgba(109, 40, 61, 0.55);
-color: #d89aa8;
+background-color: transparent;
+border-color: transparent;
+color: #b8808e;
 }
 .approved-unapprove-btn.is-confirming {
 background-color: #3b1523;
@@ -1664,7 +1704,7 @@ color: #fecdd3;
 <span class="approved-quick-icon shrink-0" aria-hidden="true">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/><path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/></svg>
 </span>
-<span class="text-xs font-black text-emerald-100 truncate">تقسيمة اللعب</span>
+<span class="text-sm font-black text-emerald-100 truncate">تقسيمة اللعب</span>
 </div>
 <span class="badge-stable px-3 py-1 rounded-lg bg-[#0d352d] border border-[#1c6b57] text-[#a7f3d0] text-[11px] font-extrabold shrink-0 whitespace-nowrap">عرض</span>
 </section>
@@ -2130,16 +2170,16 @@ color: #fecdd3;
 </div>
 </div>
 <div id="approvedDrawModal" onclick="if(event.target===this) closeApprovedDrawModal()" class="scroll-isolated fixed inset-0 bg-[#050914] hidden items-start sm:items-center justify-center z-50 p-2 overflow-y-auto" style="padding-top: max(2.65rem, calc(env(safe-area-inset-top, 0px) + 2.2rem));">
-<div id="approvedDrawModalCard" class="relative bg-slate-900 border border-emerald-500/40 rounded-2xl p-2.5 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
+<div id="approvedDrawModalCard" class="approved-modal-card relative p-3 max-w-md w-full my-auto flex flex-col shadow-2xl space-y-2.5">
 <div id="approvedModalToastSlot" class="modal-top-toast-slot hidden" aria-live="polite"></div>
-<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90 shrink-0">
+<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80 shrink-0">
 <div class="flex items-center gap-2 min-w-0">
-<span class="approved-quick-icon shrink-0" aria-hidden="true">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/><path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/></svg>
+<span class="approved-modal-icon shrink-0" aria-hidden="true">
+<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12,7.8 15.6,10.4 14.2,14.6 9.8,14.6 8.4,10.4" fill="currentColor" stroke="none"/><path d="M12 7.8V3.2M15.6 10.4l4.3-1.4M14.2 14.6l2.8 3.9M9.8 14.6l-2.8 3.9M8.4 10.4L4.1 9"/></svg>
 </span>
-<h3 class="text-[13px] font-black text-white tracking-tight truncate">تقسيمة اللعب</h3>
+<h3 class="approved-modal-title truncate">تقسيمة اللعب</h3>
 </div>
-<button type="button" onclick="closeApprovedDrawModal()" aria-label="إغلاق" class="badge-stable w-7 h-7 rounded-lg bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
+<button type="button" onclick="closeApprovedDrawModal()" aria-label="إغلاق" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#cbd5e1] flex items-center justify-center shrink-0 active:scale-95">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
@@ -2156,8 +2196,8 @@ color: #fecdd3;
 <button type="button" onclick="cancelPlayerSwap()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[10px] font-bold shrink-0 transition active:scale-95">إنهاء</button>
 </div>
 <div id="approvedDrawModalGrid"></div>
-<div class="rounded-xl bg-slate-950/80 border border-slate-700/65 p-2.5 space-y-1.5">
-<div class="flex items-center justify-between pb-1 border-b border-slate-800/90">
+<div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-2.5 space-y-1.5">
+<div class="flex items-center justify-between pb-1 border-b border-slate-800/80">
 <div class="flex items-center gap-1.5">
 <span class="w-1 h-3.5 rounded-full bg-emerald-400"></span>
 <span class="text-[11px] font-black text-emerald-300">نظام اللعب</span>
@@ -2172,21 +2212,9 @@ color: #fecdd3;
 </div>
 <div id="approvedModalRulesDisplay" class="space-y-1 text-[11px] font-bold text-slate-200 leading-relaxed"></div>
 </div>
-<div class="space-y-1.5 pt-1 border-t border-slate-800/80 shrink-0">
-<div class="grid grid-cols-2 gap-1.5">
-<button type="button" id="approvedModalCaptainTitleBtn" onclick="toggleShowCaptainInTeamTitles()" role="switch" aria-checked="false" title="إظهار اسم الكابتن في عنوان الفريق" class="badge-stable approved-toggle-btn h-8 px-2.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
-<span class="approved-toggle-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
-<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>
-<span>اسم الكابتن</span>
-</button>
-<button type="button" id="approvedModalSwapBtn" onclick="toggleApprovedModalSwap()" aria-pressed="false" title="تبديل لاعب بلاعب" class="badge-stable approved-toggle-btn h-8 px-2.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
-<span class="approved-toggle-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
-<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
-<span id="approvedModalSwapBtnText">تبديل لاعب</span>
-</button>
-</div>
-<div class="grid grid-cols-3 gap-1.5">
-<button type="button" id="approvedModalSaveBtn" onclick="downloadApprovedDrawImage()" title="حفظ تقسيمة اللعب كصورة" class="badge-stable approved-action-save h-9 px-2 rounded-xl border font-black text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97] disabled:pointer-events-none shadow-sm">
+<div class="approved-action-dock space-y-1.5 shrink-0">
+<div class="approved-export-grid">
+<button type="button" id="approvedModalSaveBtn" onclick="downloadApprovedDrawImage()" title="حفظ تقسيمة اللعب كصورة" class="badge-stable approved-action-save h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.97] disabled:pointer-events-none shadow-sm">
 <span id="approvedModalSaveIcon" class="flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
 </span>
@@ -2205,13 +2233,25 @@ color: #fecdd3;
 <span id="approvedModalCopyText">نسخ</span>
 </button>
 </div>
-<button type="button" id="approvedModalUnapproveBtn" onclick="handleUnapproveFromModalClick()" title="إلغاء اعتماد تقسيمة اللعب" class="badge-stable approved-unapprove-btn w-full h-8 px-2.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
-<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-<span id="approvedModalUnapproveText">إلغاء اعتماد التقسيمة</span>
+<div class="approved-toggle-strip grid grid-cols-2 gap-1">
+<button type="button" id="approvedModalCaptainTitleBtn" onclick="toggleShowCaptainInTeamTitles()" role="switch" aria-checked="false" title="إظهار اسم الكابتن في عنوان الفريق" class="badge-stable approved-toggle-btn h-7 px-2 rounded-lg border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
+<span class="approved-toggle-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M14.8 9.4A3.4 3.4 0 1 0 14.8 14.6"/></svg>
+<span>اسم الكابتن</span>
+</button>
+<button type="button" id="approvedModalSwapBtn" onclick="toggleApprovedModalSwap()" aria-pressed="false" title="تبديل لاعب بلاعب" class="badge-stable approved-toggle-btn h-7 px-2 rounded-lg border text-[11px] font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]">
+<span class="approved-toggle-dot w-1.5 h-1.5 rounded-full shrink-0" aria-hidden="true"></span>
+<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+<span id="approvedModalSwapBtnText">تبديل لاعب</span>
 </button>
 </div>
-<div class="pt-1 border-t border-slate-800/70 text-center shrink-0 select-none">
-<span class="signature-font text-[11px] text-slate-400/55">تطبيق من تصميم الموجي</span>
+</div>
+<div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/70 shrink-0 select-none">
+<button type="button" id="approvedModalUnapproveBtn" onclick="handleUnapproveFromModalClick()" title="إلغاء اعتماد تقسيمة اللعب" class="badge-stable approved-unapprove-btn h-6 px-2 rounded-lg border text-[10.5px] font-extrabold flex items-center gap-1 whitespace-nowrap active:scale-95">
+<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+<span id="approvedModalUnapproveText">إلغاء الاعتماد</span>
+</button>
+<span class="signature-font text-[10.5px] text-slate-400/55 whitespace-nowrap">تطبيق من تصميم الموجي</span>
 </div>
 </div>
 </div>
@@ -7426,7 +7466,7 @@ approvedUnapproveTimer = null;
 const btn = document.getElementById('approvedModalUnapproveBtn');
 const txt = document.getElementById('approvedModalUnapproveText');
 if (btn) btn.classList.remove('is-confirming');
-if (txt) txt.textContent = 'إلغاء اعتماد التقسيمة';
+if (txt) txt.textContent = 'إلغاء الاعتماد';
 }
 function handleUnapproveFromModalClick() {
 if (isDrawingBusy(true)) return;
@@ -7436,7 +7476,7 @@ approvedUnapproveConfirming = true;
 const btn = document.getElementById('approvedModalUnapproveBtn');
 const txt = document.getElementById('approvedModalUnapproveText');
 if (btn) btn.classList.add('is-confirming');
-if (txt) txt.textContent = 'تأكيد إلغاء الاعتماد؟';
+if (txt) txt.textContent = 'تأكيد الإلغاء؟';
 if (approvedUnapproveTimer) clearTimeout(approvedUnapproveTimer);
 approvedUnapproveTimer = setTimeout(() => {
 resetApprovedUnapproveConfirm();
