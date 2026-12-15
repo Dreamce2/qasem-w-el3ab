@@ -776,6 +776,9 @@ color: #fde68a;
 border-color: rgba(217, 119, 6, 0.8);
 color: #fde68a;
 }
+#matchPowerSaverOverlay.ps-bright #powerSaverExtraVal {
+color: #fde68a;
+}
 #matchPowerSaverOverlay.ps-bright #powerSaverClock.ps-clock-red {
 color: #fb7185;
 }
@@ -1227,11 +1230,6 @@ color: #ffffff;
 }
 #matchPowerSaverOverlay.ps-bright .ps-extra-close-btn {
 color: #a3a3a3;
-}
-.manual-trigger-btn {
-background-color: #131c31;
-border-color: rgba(71, 85, 105, 0.78);
-color: #e2e8f0;
 }
 .manual-draft-badge {
 background-color: #0d352d;
@@ -2073,8 +2071,8 @@ background-color: #1c6b57;
 <button type="button" id="btnIncTeam" onclick="changeTeamCount(1)" aria-label="زيادة عدد الفرق" class="badge-stable mini-step-btn active:scale-90 disabled:opacity-35 disabled:pointer-events-none"><svg class="w-2.5 h-2.5" aria-hidden="true"><use href="#ico-plus"/></svg></button>
 </div>
 </div>
-<button type="button" id="btnDrawOnce" onclick="generateTeams()" class="badge-stable approved-action-save col-span-5 h-9 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-50">
-<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<button type="button" id="btnDrawOnce" onclick="generateTeams()" class="badge-stable col-span-5 h-9 px-2 rounded-xl bg-[#0f172a] border border-[#334155] text-slate-200 font-extrabold text-[11px] flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-50">
+<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polyline points="16 3 21 3 21 8"/>
 <line x1="4" y1="20" x2="21" y2="3"/>
 <polyline points="21 16 21 21 16 21"/>
@@ -2100,8 +2098,8 @@ background-color: #1c6b57;
 <button type="button" id="btnIncMulti" onclick="changeMultiDrawCount(1)" aria-label="زيادة عدد المرات" class="badge-stable mini-step-btn active:scale-90 disabled:opacity-35 disabled:pointer-events-none"><svg class="w-2.5 h-2.5" aria-hidden="true"><use href="#ico-plus"/></svg></button>
 </div>
 </div>
-<button type="button" id="btnManualSquad" onclick="openManualSquadModal()" class="badge-stable manual-trigger-btn col-span-5 h-9 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1 active:scale-[0.98] disabled:opacity-50">
-<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<button type="button" id="btnManualSquad" onclick="openManualSquadModal()" class="badge-stable col-span-5 h-9 px-2 rounded-xl bg-[#0f172a] border border-[#334155] text-slate-200 font-extrabold text-[11px] flex items-center justify-center gap-1 active:scale-[0.98] disabled:opacity-50">
+<svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
 <circle cx="9" cy="7" r="4"/>
 <path d="M19 8v6"/>
@@ -2640,8 +2638,9 @@ background-color: #1c6b57;
 </button>
 <div class="flex-1 min-w-0 flex flex-col items-center justify-center">
 <div id="timerExtraBanner" class="hidden mb-1 items-center gap-1.5 px-2.5 py-0.5 rounded-full header-btn-calm-amber border text-[10px] font-black leading-none select-none">
-<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
 <span>وقت إضافي</span>
+<span id="timerExtraAddedSep" class="opacity-55">·</span>
+<span id="timerExtraAddedVal" class="tabular-nums text-amber-200">3 دقائق</span>
 </div>
 <div id="timerDisplay" class="font-black text-white tabular-nums whitespace-nowrap text-center">15:00</div>
 </div>
@@ -2933,8 +2932,9 @@ background-color: #1c6b57;
 <div id="powerSaverMainContent" class="relative z-20 flex-1 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-2 py-2">
 <div class="text-center space-y-1.5 w-full flex flex-col items-center">
 <div id="powerSaverExtraPill" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black border border-amber-900/80 text-[10.5px] font-black text-[#c4a166] leading-tight select-none">
-<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
 <span>وقت إضافي</span>
+<span id="powerSaverExtraSep" class="opacity-55">·</span>
+<span id="powerSaverExtraVal" class="tabular-nums text-[#d4b072]">3 دقائق</span>
 </div>
 <div id="powerSaverClock" class="font-black text-[#8fa69c] tabular-nums whitespace-nowrap">15:00</div>
 <div id="powerSaverStatusLine" class="text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2">أهداف الفوز: 3 أهداف</div>
@@ -11037,6 +11037,15 @@ let timerWasRunningBeforeGoalEnd = false;
 let matchWinnerSide = null; // null | 'A' | 'B' | 'draw'
 let matchInExtraTime = false;
 let extraTimeTotalSec = 0;
+let extraTimeAddedSec = 0;
+function formatExtraTimeDurationLabel(sec) {
+const mins = Math.max(0, Math.round((Number(sec) || 0) / 60));
+if (mins <= 0) return '';
+if (mins === 1) return 'دقيقة';
+if (mins === 2) return 'دقيقتين';
+if (mins <= 10) return `${mins} دقائق`;
+return `${mins} دقيقة`;
+}
 let isExtraTimePickerOpen = false;
 let extraTimeDraftMins = 3;
 let liveExtraDraftMins = 2;
@@ -11086,6 +11095,7 @@ matchEnded: null,
 winnerSide: null,
 endReason: null,
 inExtraTime: null,
+extraAddedSec: null,
 extraTimePickerOpen: null,
 soundEnabled: null,
 durationSec: null,
@@ -11548,6 +11558,14 @@ if (psExtraPill) {
 const showPsExtraPill = matchInExtraTime && !isMatchEnded;
 psExtraPill.classList.toggle('hidden', !showPsExtraPill);
 psExtraPill.classList.toggle('inline-flex', showPsExtraPill);
+const psAddedLbl = formatExtraTimeDurationLabel(extraTimeAddedSec);
+const psExtraSep = document.getElementById('powerSaverExtraSep');
+const psExtraVal = document.getElementById('powerSaverExtraVal');
+if (psExtraSep) psExtraSep.classList.toggle('hidden', !psAddedLbl);
+if (psExtraVal) {
+psExtraVal.classList.toggle('hidden', !psAddedLbl);
+if (psAddedLbl && psExtraVal.textContent !== psAddedLbl) psExtraVal.textContent = psAddedLbl;
+}
 }
 if (statusEl) {
 if (isMatchEnded) {
@@ -11802,6 +11820,7 @@ matchEndReason,
 matchWinnerSide,
 matchInExtraTime,
 extraTimeTotalSec,
+extraTimeAddedSec,
 lastRecordedMatchId,
 timerWasRunningBeforeGoalEnd,
 scoreTeamAIdx,
@@ -11875,6 +11894,8 @@ return false;
 timerDurationSec = Math.min(90 * 60, Math.max(60, parseInt(parsed.timerDurationSec, 10) || 15 * 60));
 matchInExtraTime = Boolean(parsed.matchInExtraTime);
 extraTimeTotalSec = matchInExtraTime ? Math.min(90 * 60, Math.max(60, parseInt(parsed.extraTimeTotalSec, 10) || 3 * 60)) : 0;
+const parsedAddedExtra = parseInt(parsed.extraTimeAddedSec, 10);
+extraTimeAddedSec = matchInExtraTime ? Math.min(90 * 60, Math.max(60, Number.isNaN(parsedAddedExtra) ? extraTimeTotalSec : parsedAddedExtra)) : 0;
 const parsedProgressBase = parseInt(parsed.matchProgressBaseSec, 10);
 matchProgressBaseSec = Math.min(90 * 60, Math.max(timerDurationSec, Number.isNaN(parsedProgressBase) ? timerDurationSec : parsedProgressBase));
 isExtraTimePickerOpen = false;
@@ -12493,6 +12514,7 @@ matchEndReason = null;
 matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
+extraTimeAddedSec = 0;
 isExtraTimePickerOpen = false;
 lastRecordedMatchId = null;
 timerWasRunningBeforeGoalEnd = false;
@@ -12935,6 +12957,7 @@ matchEndReason = null;
 matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
+extraTimeAddedSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
@@ -13374,6 +13397,7 @@ matchWinnerSide = null;
 timerWasRunningBeforeGoalEnd = false;
 matchInExtraTime = true;
 extraTimeTotalSec = mins * 60;
+extraTimeAddedSec += mins * 60;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
@@ -13652,6 +13676,7 @@ matchEndReason = null;
 matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
+extraTimeAddedSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
@@ -13854,6 +13879,7 @@ matchEndReason = null;
 matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
+extraTimeAddedSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
@@ -14010,6 +14036,7 @@ const redChanged = forceFull
 || timerUiCache.isRed !== isRed
 || timerUiCache.running !== timerRunning
 || timerUiCache.inExtraTime !== matchInExtraTime
+|| timerUiCache.extraAddedSec !== extraTimeAddedSec
 || timerUiCache.matchEnded !== matchEnded;
 if (textChanged || redChanged) {
 const displayEl = document.getElementById('timerDisplay');
@@ -14025,6 +14052,14 @@ const extraBanner = document.getElementById('timerExtraBanner');
 if (extraBanner) {
 extraBanner.classList.toggle('hidden', !isExtraActive);
 extraBanner.classList.toggle('inline-flex', isExtraActive);
+const addedLbl = formatExtraTimeDurationLabel(extraTimeAddedSec);
+const extraSep = document.getElementById('timerExtraAddedSep');
+const extraVal = document.getElementById('timerExtraAddedVal');
+if (extraSep) extraSep.classList.toggle('hidden', !addedLbl);
+if (extraVal) {
+extraVal.classList.toggle('hidden', !addedLbl);
+if (addedLbl && extraVal.textContent !== addedLbl) extraVal.textContent = addedLbl;
+}
 }
 }
 const pctChanged = forceFull || timerUiCache.pct !== pct;
@@ -14050,6 +14085,7 @@ const controlsChanged = forceFull
 || timerUiCache.winnerSide !== matchWinnerSide
 || timerUiCache.endReason !== matchEndReason
 || timerUiCache.inExtraTime !== matchInExtraTime
+|| timerUiCache.extraAddedSec !== extraTimeAddedSec
 || timerUiCache.extraTimePickerOpen !== isExtraTimePickerOpen
 || timerUiCache.canDecLiveMin !== canDecLiveMin;
 if (textChanged || controlsChanged || pctChanged || redChanged || scoreChanged) {
@@ -14114,6 +14150,7 @@ timerUiCache.matchEnded = matchEnded;
 timerUiCache.winnerSide = matchWinnerSide;
 timerUiCache.endReason = matchEndReason;
 timerUiCache.inExtraTime = matchInExtraTime;
+timerUiCache.extraAddedSec = extraTimeAddedSec;
 timerUiCache.extraTimePickerOpen = isExtraTimePickerOpen;
 timerUiCache.soundEnabled = timerSoundEnabled;
 timerUiCache.durationSec = timerDurationSec;
@@ -14254,6 +14291,7 @@ if (markAsExtraTime || (timerDurationSec > 120 && prevRem <= 120)) {
 matchInExtraTime = true;
 }
 if (matchInExtraTime) {
+extraTimeAddedSec += addedSec;
 if (timerRemainingSec > extraTimeTotalSec) extraTimeTotalSec = timerRemainingSec;
 } else if (timerRemainingSec > matchProgressBaseSec) {
 matchProgressBaseSec = timerRemainingSec;
@@ -14271,6 +14309,13 @@ return addedSec;
 if (timerRemainingSec <= 60) return 0;
 const subSec = Math.min(60 * Math.abs(deltaMin), timerRemainingSec - 1);
 timerRemainingSec = Math.max(1, timerRemainingSec - subSec);
+if (matchInExtraTime && extraTimeAddedSec > 0) {
+extraTimeAddedSec = Math.max(0, extraTimeAddedSec - subSec);
+if (extraTimeAddedSec === 0) {
+matchInExtraTime = false;
+extraTimeTotalSec = 0;
+}
+}
 if (timerRunning) {
 timerEndTimestamp = Math.max(Date.now() + 1000, timerEndTimestamp - subSec * 1000);
 }
@@ -14368,6 +14413,7 @@ matchEndReason = null;
 matchWinnerSide = null;
 matchInExtraTime = false;
 extraTimeTotalSec = 0;
+extraTimeAddedSec = 0;
 isExtraTimePickerOpen = false;
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
