@@ -137,6 +137,9 @@ transition: width 0.3s ease;
 .header-timer-progress.is-urgent {
 background: linear-gradient(to left, #f43f5e, #fbbf24);
 }
+.header-timer-progress.is-extra {
+background: linear-gradient(to left, #d97706, #fbbf24);
+}
 .header-timer-progress.is-paused {
 background: linear-gradient(to left, #d97706, #fbbf24);
 opacity: 0.78;
@@ -760,8 +763,18 @@ background: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.68) 0%, rgba(
 animation: powerSaverRedVeil 0.75s ease-in-out infinite !important;
 }
 /* OLED Power Saver: Calm Dim vs High-Contrast Bright Mode & Touch Lock */
-#matchPowerSaverOverlay.ps-bright #powerSaverClock:not(.ps-clock-red) {
+#matchPowerSaverOverlay.ps-bright #powerSaverClock:not(.ps-clock-red):not(.ps-clock-extra) {
 color: #ffffff;
+}
+#powerSaverClock.ps-clock-extra {
+color: #d4b072;
+}
+#matchPowerSaverOverlay.ps-bright #powerSaverClock.ps-clock-extra {
+color: #fde68a;
+}
+#matchPowerSaverOverlay.ps-bright #powerSaverExtraPill {
+border-color: rgba(217, 119, 6, 0.8);
+color: #fde68a;
 }
 #matchPowerSaverOverlay.ps-bright #powerSaverClock.ps-clock-red {
 color: #fb7185;
@@ -1045,7 +1058,7 @@ transition: transform 0.22s ease;
 transform: rotate(180deg);
 }
 .match-timer-clock-zone {
-height: clamp(104px, 27vw, 122px);
+min-height: clamp(104px, 27vw, 122px);
 display: flex;
 align-items: center;
 justify-content: space-between;
@@ -1083,6 +1096,10 @@ animation: timerUrgentPulse 1.15s ease-in-out infinite;
 #timerDisplay.is-urgent-paused {
 color: #fb7185;
 text-shadow: 0 0 10px rgba(244, 63, 94, 0.28);
+}
+#timerDisplay.is-extra-time {
+color: #fde68a;
+text-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
 }
 @keyframes psClockUrgentGlow {
 0%, 100% {
@@ -2068,9 +2085,9 @@ background-color: #1c6b57;
 </button>
 </div>
 <div class="grid grid-cols-12 gap-1.5">
-<div class="badge-stable col-span-7 h-9 px-2 rounded-xl bg-[#1e224a] border border-[#4b52a8] flex items-center justify-between gap-1 select-none">
-<button type="button" id="btnDrawMulti" onclick="generateTeamsMultiple()" class="badge-stable flex-1 h-full text-[#c7d2fe] font-extrabold text-[11px] flex items-center justify-start gap-1.5 active:scale-[0.98] disabled:opacity-50 min-w-0">
-<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<div class="badge-stable col-span-7 h-9 px-2 rounded-xl bg-[#0f172a] border border-[#334155] flex items-center justify-between gap-1 select-none">
+<button type="button" id="btnDrawMulti" onclick="generateTeamsMultiple()" class="badge-stable flex-1 h-full text-slate-200 font-extrabold text-[11px] flex items-center justify-start gap-1.5 active:scale-[0.98] disabled:opacity-50 min-w-0">
+<svg class="w-3.5 h-3.5 shrink-0 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polygon points="12 2 2 7 12 12 22 7 12 2"/>
 <polyline points="2 12 12 17 22 12"/>
 <polyline points="2 17 12 22 22 17"/>
@@ -2621,7 +2638,13 @@ background-color: #1c6b57;
 <button type="button" id="btnIncTimerMin" onclick="onTimerMinBtnClick(1)" onpointerdown="startTimerMinHold(1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="زيادة دقيقة (اضغط مطولاً للتسريع)" aria-label="زيادة دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-4 h-4" aria-hidden="true"><use href="#ico-plus"/></svg>
 </button>
-<div id="timerDisplay" class="font-black text-white tabular-nums whitespace-nowrap flex-1 text-center">15:00</div>
+<div class="flex-1 min-w-0 flex flex-col items-center justify-center">
+<div id="timerExtraBanner" class="hidden mb-1 items-center gap-1.5 px-2.5 py-0.5 rounded-full header-btn-calm-amber border text-[10px] font-black leading-none select-none">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+<span>وقت إضافي</span>
+</div>
+<div id="timerDisplay" class="font-black text-white tabular-nums whitespace-nowrap text-center">15:00</div>
+</div>
 <button type="button" id="btnDecTimerMin" onclick="onTimerMinBtnClick(-1)" onpointerdown="startTimerMinHold(-1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="تقليل دقيقة (اضغط مطولاً للتسريع)" aria-label="تقليل دقيقة" class="badge-stable w-8 h-8 rounded-xl bg-[#1e293b] border border-[#334155] text-[#e2e8f0] flex items-center justify-center active:scale-90 shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-4 h-4" aria-hidden="true"><use href="#ico-minus"/></svg>
 </button>
@@ -2644,7 +2667,6 @@ background-color: #1c6b57;
 </div>
 </div>
 <div id="timerLiveMetaRow" class="hidden w-full h-8 items-center justify-center gap-2">
-<span id="timerExtraTimeBadge" class="hidden px-2 py-0.5 rounded-md header-btn-calm-amber border text-[10px] font-black whitespace-nowrap leading-tight">وقت إضافي</span>
 <span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
 </div>
 <div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar-urgent w-full h-8 items-center justify-between gap-2 px-2.5 rounded-lg">
@@ -2909,7 +2931,11 @@ background-color: #1c6b57;
 </div>
 </div>
 <div id="powerSaverMainContent" class="relative z-20 flex-1 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-2 py-2">
-<div class="text-center space-y-1.5 w-full">
+<div class="text-center space-y-1.5 w-full flex flex-col items-center">
+<div id="powerSaverExtraPill" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black border border-amber-900/80 text-[10.5px] font-black text-[#c4a166] leading-tight select-none">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+<span>وقت إضافي</span>
+</div>
 <div id="powerSaverClock" class="font-black text-[#8fa69c] tabular-nums whitespace-nowrap">15:00</div>
 <div id="powerSaverStatusLine" class="text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2">أهداف الفوز: 3 أهداف</div>
 </div>
@@ -11489,6 +11515,7 @@ const pickTeamsBtn = document.getElementById('powerSaverPickTeamsBtn');
 const formatted = formatClockTime(timerRemainingSec);
 const isRed = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
 if (!isRed) psUrgentExtraDismissed = false;
+const isPsExtra = matchInExtraTime && !matchEnded;
 const crossedUrgent = psClockLastIsRed !== isRed;
 if (clockEl) {
 if (clockEl.textContent !== formatted) clockEl.textContent = formatted;
@@ -11496,7 +11523,9 @@ if (!clockOnly || crossedUrgent) {
 const psPausedCls = (isRed && !timerRunning) ? ' is-paused' : '';
 clockEl.className = isRed
 ? `ps-clock-red${psPausedCls} font-black text-[#cf7a7a] tabular-nums whitespace-nowrap`
-: 'font-black text-[#8fa69c] tabular-nums whitespace-nowrap';
+: (isPsExtra
+? 'ps-clock-extra font-black tabular-nums whitespace-nowrap'
+: 'font-black text-[#8fa69c] tabular-nums whitespace-nowrap');
 psClockLastIsRed = isRed;
 }
 }
@@ -11514,24 +11543,28 @@ nameBEl.textContent = labelB;
 nameBEl.style.fontSize = getDynamicTeamFontSize(labelB, 'power');
 }
 const isMatchEnded = matchEnded || Boolean(matchWinnerSide) || (!timerRunning && timerRemainingSec <= 0);
+const psExtraPill = document.getElementById('powerSaverExtraPill');
+if (psExtraPill) {
+const showPsExtraPill = matchInExtraTime && !isMatchEnded;
+psExtraPill.classList.toggle('hidden', !showPsExtraPill);
+psExtraPill.classList.toggle('inline-flex', showPsExtraPill);
+}
 if (statusEl) {
 if (isMatchEnded) {
 const summary = getMatchEndSummary();
 statusEl.textContent = summary.fullText;
 statusEl.className = 'text-xs font-extrabold text-[#c7a96b] min-h-[18px] text-center leading-snug px-2';
-} else if (matchInExtraTime) {
-const goalsTxt = matchTargetGoals > 0 ? `أهداف الفوز: ${formatTargetGoalsLabel(matchTargetGoals)}` : 'أهداف الفوز: مفتوح';
-statusEl.textContent = `وقت إضافي • ${goalsTxt}`;
-statusEl.className = 'text-xs font-extrabold text-[#c4a166] min-h-[18px] text-center leading-snug px-2';
 } else {
 statusEl.textContent = matchTargetGoals > 0
 ? `أهداف الفوز: ${formatTargetGoalsLabel(matchTargetGoals)}`
 : 'أهداف الفوز: مفتوح';
-statusEl.className = 'text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2';
+statusEl.className = matchInExtraTime
+? 'text-xs font-extrabold text-[#c4a166] min-h-[18px] text-center leading-snug px-2'
+: 'text-xs font-bold text-neutral-500 min-h-[18px] text-center leading-snug px-2';
 }
 }
 if (dotEl) {
-dotEl.className = timerRunning
+dotEl.className = (timerRunning && !matchInExtraTime)
 ? 'w-2 h-2 rounded-full bg-emerald-700'
 : 'w-2 h-2 rounded-full bg-amber-800';
 }
@@ -13293,7 +13326,7 @@ const addM = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, parseIn
 isOledExtraBarOpen = false;
 psUrgentExtraDismissed = false;
 liveUrgentExtraDismissed = false;
-const addedSec = adjustTimerMinutes(addM);
+const addedSec = adjustTimerMinutes(addM, true);
 if (!addedSec || addedSec <= 0) {
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
@@ -13301,7 +13334,7 @@ showToast('تم الوصول للحد الأقصى للوقت (90 دقيقة)', 
 return;
 }
 const actualAddedMins = Math.max(1, Math.round(addedSec / 60));
-showToast(`تمت إضافة +${actualAddedMins}د للوقت`, 'clock', 1500);
+showToast(`تمت إضافة +${actualAddedMins}د وقت إضافي`, 'clock', 1600);
 }
 function togglePowerSaverExtraBar() {
 const canLive = timerHasStarted && !matchEnded;
@@ -13876,9 +13909,10 @@ const showActiveClock = timerRunning || (timerHasStarted && (matchInExtraTime ||
 const isPaused = !timerRunning && timerHasStarted && !matchEnded && (matchInExtraTime || timerRemainingSec !== timerDurationSec);
 const hasScore = matchScoreA > 0 || matchScoreB > 0;
 if (headerLabel) {
+const displayClock = (matchInExtraTime && !matchEnded) ? `+${formatted}` : formatted;
 const nextLabel = matchDrawerOpen
 ? 'الماتش'
-: (matchEnded ? 'انتهى' : (showActiveClock ? formatted : 'الماتش'));
+: (matchEnded ? 'انتهى' : (showActiveClock ? displayClock : 'الماتش'));
 if (headerLabel.textContent !== nextLabel) headerLabel.textContent = nextLabel;
 }
 if (headerScore) {
@@ -13898,10 +13932,13 @@ if (matchEnded) {
 nextTitle = 'انتهى الماتش • اضغط لاختيار الماتش القادم';
 toneCls = 'header-btn-calm-amber';
 } else if (isRed && showActiveClock) {
-nextTitle = isPaused ? 'آخر 30 ثانية (موقوف مؤقتاً)' : 'آخر 30 ثانية في الماتش!';
+nextTitle = isPaused ? 'آخر 30 ثانية (موقوف مؤقتاً)' : (matchInExtraTime ? 'آخر 30 ثانية في الوقت الإضافي!' : 'آخر 30 ثانية في الماتش!');
 toneCls = 'header-btn-calm-rose';
 } else if (isPaused) {
-nextTitle = 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
+nextTitle = matchInExtraTime ? 'الوقت الإضافي موقوف مؤقتاً • اضغط للاستكمال' : 'الماتش موقوف مؤقتاً • اضغط للاستكمال';
+toneCls = 'header-btn-calm-amber';
+} else if (matchInExtraTime && showActiveClock) {
+nextTitle = 'وقت إضافي جاري الآن • اضغط للفتح';
 toneCls = 'header-btn-calm-amber';
 } else if (matchDrawerOpen || isMatchActiveInBg) {
 toneCls = 'header-btn-calm-emerald';
@@ -13925,10 +13962,10 @@ if (resetBtn.className !== nextResetCls) resetBtn.className = nextResetCls;
 if (headerDot) {
 let nextDotCls = 'hidden w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
 if (!matchDrawerOpen) {
-if (matchEnded || isPaused) {
-nextDotCls = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
-} else if (timerRunning && isRed) {
+if (timerRunning && isRed) {
 nextDotCls = 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
+} else if (matchEnded || isPaused || (matchInExtraTime && showActiveClock)) {
+nextDotCls = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
 } else if (timerRunning || hasScore) {
 nextDotCls = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
 }
@@ -13950,7 +13987,7 @@ nextProgCls = 'header-timer-progress is-ended';
 nextW = `${pct}%`;
 nextProgCls = isRed
 ? 'header-timer-progress is-urgent'
-: (isPaused ? 'header-timer-progress is-paused' : 'header-timer-progress');
+: (isPaused ? 'header-timer-progress is-paused' : (matchInExtraTime ? 'header-timer-progress is-extra' : 'header-timer-progress'));
 }
 }
 if (headerProgress.style.width !== nextW) headerProgress.style.width = nextW;
@@ -13967,17 +14004,27 @@ const activeBaseSec = (matchInExtraTime && extraTimeTotalSec > 0) ? extraTimeTot
 const pct = activeBaseSec > 0 ? Math.max(0, Math.min(100, Math.round((timerRemainingSec / activeBaseSec) * 100))) : 0;
 const isRed = timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0;
 const remainingPositive = timerRemainingSec > 0;
+const isExtraActive = matchInExtraTime && !matchEnded;
 const textChanged = forceFull || timerUiCache.formatted !== formatted;
-const redChanged = forceFull || timerUiCache.isRed !== isRed || timerUiCache.running !== timerRunning;
+const redChanged = forceFull
+|| timerUiCache.isRed !== isRed
+|| timerUiCache.running !== timerRunning
+|| timerUiCache.inExtraTime !== matchInExtraTime
+|| timerUiCache.matchEnded !== matchEnded;
 if (textChanged || redChanged) {
 const displayEl = document.getElementById('timerDisplay');
 if (displayEl) {
 if (textChanged) displayEl.textContent = formatted;
 if (redChanged) {
-const urgentCls = isRed ? (timerRunning ? ' is-urgent-glow' : ' is-urgent-paused') : '';
-const colorCls = isRed ? 'text-rose-400' : 'text-white';
-displayEl.className = `font-black ${colorCls} tabular-nums whitespace-nowrap flex-1 text-center${urgentCls}`;
+const urgentCls = isRed ? (timerRunning ? ' is-urgent-glow' : ' is-urgent-paused') : (isExtraActive ? ' is-extra-time' : '');
+const colorCls = isRed ? 'text-rose-400' : (isExtraActive ? 'text-amber-200' : 'text-white');
+displayEl.className = `font-black ${colorCls} tabular-nums whitespace-nowrap text-center${urgentCls}`;
 }
+}
+const extraBanner = document.getElementById('timerExtraBanner');
+if (extraBanner) {
+extraBanner.classList.toggle('hidden', !isExtraActive);
+extraBanner.classList.toggle('inline-flex', isExtraActive);
 }
 }
 const pctChanged = forceFull || timerUiCache.pct !== pct;
@@ -14143,7 +14190,6 @@ const presetsRow = document.getElementById('timerPresetsRow');
 const liveMetaRow = document.getElementById('timerLiveMetaRow');
 const urgentAddRow = document.getElementById('timerLiveUrgentAddRow');
 const extraPicker = document.getElementById('timerExtraTimePicker');
-const extraBadge = document.getElementById('timerExtraTimeBadge');
 const liveMetaText = document.getElementById('timerLiveMetaText');
 const canShowExtraPicker = matchEnded && matchEndReason === 'time' && isExtraTimePickerOpen;
 const isPreMatch = !timerHasStarted && !matchEnded;
@@ -14165,9 +14211,6 @@ setFlexVisible(liveMetaRow, showLiveMeta);
 if (showExtra || showUrgentAdd) {
 syncExtraTimeDraftUI();
 }
-if (extraBadge) {
-extraBadge.classList.toggle('hidden', !matchInExtraTime || matchEnded);
-}
 if (liveMetaText) {
 if (matchEnded) {
 liveMetaText.textContent = getMatchEndSummary().fullText;
@@ -14180,7 +14223,7 @@ liveMetaText.className = 'text-[11px] font-bold text-slate-400 truncate';
 }
 }
 }
-function adjustTimerMinutes(deltaMin) {
+function adjustTimerMinutes(deltaMin, markAsExtraTime = false) {
 if (matchEnded) return 0;
 const isLive = timerRunning || timerHasStarted;
 if (!isLive) {
@@ -14203,9 +14246,13 @@ if (timerRunning) {
 timerRemainingSec = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
 }
 if (deltaMin > 0) {
+const prevRem = timerRemainingSec;
 const addedSec = Math.min(60 * deltaMin, (90 * 60) - timerRemainingSec);
 if (addedSec <= 0) return 0;
 timerRemainingSec += addedSec;
+if (markAsExtraTime || (timerDurationSec > 120 && prevRem <= 120)) {
+matchInExtraTime = true;
+}
 if (matchInExtraTime) {
 if (timerRemainingSec > extraTimeTotalSec) extraTimeTotalSec = timerRemainingSec;
 } else if (timerRemainingSec > matchProgressBaseSec) {
