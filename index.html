@@ -166,44 +166,29 @@ border-color: #1e293b !important;
 color: #475569 !important;
 box-shadow: none !important;
 }
-#rosterFilterBtn-cap.is-filter-active {
-background-color: #261d13;
-border-color: #b47c2b;
-color: #f3d79b;
-box-shadow: 0 0 0 1px rgba(180, 124, 43, 0.35);
-}
-#rosterFilterBtn-gk.is-filter-active {
-background-color: #0b2235;
-border-color: #2b7db0;
-color: #bae6fd;
-box-shadow: 0 0 0 1px rgba(43, 125, 176, 0.35);
-}
-#rosterFilterBtn-pro.is-filter-active {
-background-color: #1f1633;
-border-color: #7c56bd;
-color: #ddd6fe;
-box-shadow: 0 0 0 1px rgba(124, 86, 189, 0.35);
-}
-#rosterFilterBtn-la3eeb.is-filter-active {
-background-color: #0b2620;
-border-color: #248a6f;
-color: #a7f3d0;
-box-shadow: 0 0 0 1px rgba(36, 138, 111, 0.35);
-}
 .roster-tool-btn {
 background-color: #0f172a;
 border-color: #334155;
 color: #e2e8f0;
+}
+.roster-tool-btn:active,
+.roster-tool-btn.is-tool-pressed {
+background-color: #070d1a;
+border-color: #1e293b;
+color: #cbd5e1;
+box-shadow: inset 0 0 0 1.5px #1e293b;
 }
 .roster-tool-btn-danger {
 background-color: #21121a;
 border-color: #5a2638;
 color: #e8a5b3;
 }
-.roster-tool-muted {
-background-color: #0c1322 !important;
-border-color: #1e293b !important;
-color: #475569 !important;
+.roster-tool-btn-danger:active,
+.roster-tool-btn-danger.is-tool-pressed {
+background-color: #14090f;
+border-color: #3b1724;
+color: #cf8a99;
+box-shadow: inset 0 0 0 1.5px #3b1724;
 }
 .app-shell {
 position: fixed;
@@ -2049,11 +2034,11 @@ background-color: #1c6b57;
 </div>
 <div id="playersListBody" class="p-2.5 space-y-2">
 <div class="grid grid-cols-5 gap-1.5 pb-1.5 border-b border-slate-800/80">
-<button type="button" onclick="openSavedSquadModal()" title="اللاعبين المحفوظين" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap active:scale-95">محفوظين</button>
-<button type="button" onclick="openRandomNamesModal()" title="توليد أسماء عشوائية" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap active:scale-95">عشوائي</button>
-<button type="button" id="rosterClearAllBtn" onclick="clearAllPlayers(true)" title="مسح القائمة" class="badge-stable roster-tool-btn-danger h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap active:scale-95">مسح</button>
-<button type="button" id="rosterCopyBtn" onclick="copyRosterNames()" title="نسخ أسماء اللاعبين" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap active:scale-95">نسخ</button>
-<button type="button" onclick="pasteRosterNames()" title="لصق أسماء من الحافظة" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap active:scale-95">لصق</button>
+<button type="button" onclick="pulseRosterToolBtn(this); openSavedSquadModal()" title="اللاعبين المحفوظين" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap">محفوظين</button>
+<button type="button" onclick="pulseRosterToolBtn(this); openRandomNamesModal()" title="توليد أسماء عشوائية" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap">عشوائي</button>
+<button type="button" id="rosterCopyBtn" onclick="pulseRosterToolBtn(this); copyRosterNames()" title="نسخ أسماء اللاعبين" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap">نسخ</button>
+<button type="button" onclick="pulseRosterToolBtn(this); pasteRosterNames()" title="لصق أسماء من الحافظة" class="badge-stable roster-tool-btn h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap">لصق</button>
+<button type="button" id="rosterClearAllBtn" onclick="pulseRosterToolBtn(this); clearAllPlayers(true)" title="مسح القائمة" class="badge-stable roster-tool-btn-danger h-8 px-1 rounded-xl border text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap">مسح</button>
 </div>
 <div id="playersContainer" class="scroll-in-page space-y-1 max-h-56 overflow-y-auto pr-0.5">
 <p class="text-center text-xs text-slate-500 py-5">لا يوجد لاعبين .. قم بإضافة لاعبين</p>
@@ -5023,9 +5008,7 @@ renderMatchTeamsInputs();
 document.getElementById('resultWrapper')?.classList.add('hidden');
 saveData();
 renderPlayers();
-if (instant) {
-flashActionButton('rosterClearAllBtn', 900);
-} else {
+if (!instant) {
 flashActionButton('headerClearAllBtn', 720, 'rose');
 }
 showToast('تم مسح القائمة', 'trash', 1600);
@@ -6183,12 +6166,17 @@ textClass: 'text-emerald-200'
 }
 return null;
 }
-function updateRosterToolbarButtonsUI() {
-const clearBtn = document.getElementById('rosterClearAllBtn');
-const copyBtn = document.getElementById('rosterCopyBtn');
-const hasClearable = players.length > 0 || constraints.length > 0 || allGeneratedDraws.length > 0;
-if (clearBtn) clearBtn.classList.toggle('roster-tool-muted', !hasClearable);
-if (copyBtn) copyBtn.classList.toggle('roster-tool-muted', players.length === 0);
+const rosterToolPulseTimers = new WeakMap();
+function pulseRosterToolBtn(btn) {
+if (!btn) return;
+const prev = rosterToolPulseTimers.get(btn);
+if (prev) clearTimeout(prev);
+btn.classList.add('is-tool-pressed');
+const t = setTimeout(() => {
+btn.classList.remove('is-tool-pressed');
+rosterToolPulseTimers.delete(btn);
+}, 180);
+rosterToolPulseTimers.set(btn, t);
 }
 function updateRosterFilterBadgesUI() {
 const counts = {
@@ -6204,11 +6192,9 @@ const btn = document.getElementById(`rosterFilterBtn-${key}`);
 if (!btn) return;
 const isActive = isFiltering && activeRosterFilter === key;
 const isMuted = isFiltering ? !isActive : counts[key] === 0;
-btn.classList.toggle('is-filter-active', isActive);
 btn.classList.toggle('is-filter-dim', isMuted);
 btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
 });
-updateRosterToolbarButtonsUI();
 }
 function toggleRosterFilter(filterKey) {
 if (filterKey === 'all') {
@@ -7435,7 +7421,6 @@ return (Array.isArray(allGeneratedDraws[0]) && allGeneratedDraws[0].length > 0)
 : null;
 }
 function saveGeneratedDrawsState() {
-updateRosterToolbarButtonsUI();
 try {
 if (!allGeneratedDraws.length) {
 localStorage.removeItem(SAVED_DRAWS_STORAGE_KEY);
