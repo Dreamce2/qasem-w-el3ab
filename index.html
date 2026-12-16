@@ -1239,6 +1239,18 @@ border-color: #134a3c;
 color: #8ad1b6;
 box-shadow: inset 0 0 0 1.5px #134a3c;
 }
+.match-icon-btn-muted {
+background-color: #0c1322;
+border-color: #1e293b;
+color: #64748b;
+}
+.match-icon-btn-muted:active,
+.match-icon-btn-muted.is-tool-pressed {
+background-color: #070d1a;
+border-color: #172033;
+color: #475569;
+box-shadow: inset 0 0 0 1.5px #172033;
+}
 .match-teams-mini-btn,
 .match-lineup-chip {
 background-color: #0f172a;
@@ -1907,6 +1919,7 @@ background-color: #1c6b57;
 <symbol id="ico-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></g></symbol>
 <symbol id="ico-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></g></symbol>
 <symbol id="ico-whistle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></g></symbol>
+<symbol id="ico-whistle-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></g><line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <symbol id="ico-battery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M10 10l-2 2h3l-1 2"/></g></symbol>
 <symbol id="ico-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></g></symbol>
 <symbol id="ico-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g></symbol>
@@ -2718,7 +2731,7 @@ background-color: #1c6b57;
 <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
 </svg>
 </button>
-<button type="button" onclick="pulseRosterToolBtn(this); playRefereeWhistle(false, true)" title="صفارة حكم يدوية" class="badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center">
+<button type="button" id="timerWhistleBtn" onclick="pulseRosterToolBtn(this); playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center">
 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-whistle"/></svg>
 </button>
 </div>
@@ -3074,7 +3087,7 @@ background-color: #1c6b57;
 <button type="button" id="powerSaverExtraTimeBtn" onclick="togglePowerSaverExtraBar()" class="badge-stable ps-extra-trigger-btn hidden py-3 px-3 rounded-xl border font-extrabold text-xs items-center justify-center gap-1 whitespace-nowrap shrink-0 active:opacity-75">
 <span>وقت إضافي</span>
 </button>
-<button type="button" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="badge-stable w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
+<button type="button" id="powerSaverWhistleBtn" onclick="playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="badge-stable w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0">
 <svg class="w-4 h-4" aria-hidden="true"><use href="#ico-whistle"/></svg>
 </button>
 </div>
@@ -3374,6 +3387,10 @@ const PLAY_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use
 const PAUSE_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#ico-pause"/></svg>`;
 const SOUND_ON_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
 const SOUND_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+const WHISTLE_ON_ICON_SVG = `<svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-whistle"/></svg>`;
+const WHISTLE_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-whistle-off"/></svg>`;
+const PS_WHISTLE_ON_ICON_SVG = `<svg class="w-4 h-4" aria-hidden="true"><use href="#ico-whistle"/></svg>`;
+const PS_WHISTLE_OFF_ICON_SVG = `<svg class="w-4 h-4" aria-hidden="true"><use href="#ico-whistle-off"/></svg>`;
 function normalizeSkillLevel(skill) {
 const val = parseInt(skill, 10);
 if (val === 3) return 3;
@@ -11701,6 +11718,15 @@ dotEl.className = (timerRunning && !matchInExtraTime)
 }
 syncPowerSaverLockHintText();
 syncMatchLockControls();
+const psWhistleBtn = document.getElementById('powerSaverWhistleBtn');
+if (psWhistleBtn) {
+psWhistleBtn.innerHTML = timerSoundEnabled ? PS_WHISTLE_ON_ICON_SVG : PS_WHISTLE_OFF_ICON_SVG;
+psWhistleBtn.setAttribute('aria-disabled', timerSoundEnabled ? 'false' : 'true');
+psWhistleBtn.title = timerSoundEnabled ? 'صفارة حكم يدوية' : 'الصفارة مكتومة • فعّل الصوت أولاً';
+psWhistleBtn.className = timerSoundEnabled
+? 'badge-stable w-12 py-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 active:text-neutral-300 flex items-center justify-center shrink-0'
+: 'badge-stable w-12 py-3 rounded-xl bg-black border border-neutral-900 text-neutral-700 flex items-center justify-center shrink-0';
+}
 const psExtraBtn = document.getElementById('powerSaverExtraTimeBtn');
 const psExtraBar = document.getElementById('powerSaverExtraTimeBar');
 const psExtraLabel = document.getElementById('powerSaverExtraTimeLabel');
@@ -14219,6 +14245,15 @@ soundBtn.innerHTML = timerSoundEnabled ? SOUND_ON_ICON_SVG : SOUND_OFF_ICON_SVG;
 soundBtn.className = timerSoundEnabled
 ? 'badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center'
 : 'badge-stable roster-tool-btn-danger w-7 h-7 rounded-lg border flex items-center justify-center';
+}
+const whistleBtn = document.getElementById('timerWhistleBtn');
+if (whistleBtn) {
+whistleBtn.innerHTML = timerSoundEnabled ? WHISTLE_ON_ICON_SVG : WHISTLE_OFF_ICON_SVG;
+whistleBtn.setAttribute('aria-disabled', timerSoundEnabled ? 'false' : 'true');
+whistleBtn.title = timerSoundEnabled ? 'صفارة حكم يدوية' : 'الصفارة مكتومة • فعّل الصوت أولاً';
+whistleBtn.className = timerSoundEnabled
+? 'badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center'
+: 'badge-stable match-icon-btn-muted w-7 h-7 rounded-lg border flex items-center justify-center';
 }
 }
 const isLiveExtraWindow = timerHasStarted && !matchEnded && timerRemainingSec <= LIVE_EXTRA_WINDOW_SEC && timerRemainingSec > 0;
