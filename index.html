@@ -2805,22 +2805,22 @@ background-color: #1c6b57;
 </div>
 </div>
 </div>
-<div class="flex items-center gap-1.5 h-9">
+<div id="timerActionsRow" class="flex items-center gap-1.5 h-9">
 <button type="button" id="timerStartPauseBtn" onclick="pulseRosterToolBtn(this); toggleMatchTimer()" class="badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap">
 <span id="timerStartPauseIcon" class="flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-play"/></svg>
 </span>
 <span id="timerStartPauseText" class="whitespace-nowrap">ابدأ الماتش</span>
 </button>
-<button type="button" id="timerExtraTimeBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable timer-extra-trigger-btn hidden h-9 px-2 rounded-xl border font-extrabold text-[11px] items-center justify-center whitespace-nowrap shrink-0">
-<span id="timerExtraTimeBtnText">إضافي</span>
+<button type="button" id="timerExtraTimeBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable timer-extra-trigger-btn hidden h-9 px-2 rounded-xl border font-extrabold text-[10.5px] items-center justify-center whitespace-nowrap shrink-0">
+<span>وقت إضافي</span>
 </button>
-<button type="button" id="timerResetBtn" onclick="pulseRosterToolBtn(this); resetMatchTimer()" title="إعادة الماتش" class="badge-stable roster-tool-btn hidden h-9 px-2 rounded-xl border font-extrabold text-[11px] items-center justify-center whitespace-nowrap shrink-0 disabled:opacity-35 disabled:pointer-events-none">
+<button type="button" id="timerResetBtn" onclick="pulseRosterToolBtn(this); resetMatchTimer()" title="إعادة الماتش" class="badge-stable roster-tool-btn hidden h-9 px-2 rounded-xl border font-extrabold text-[10.5px] items-center justify-center whitespace-nowrap shrink-0 disabled:opacity-35 disabled:pointer-events-none">
 <span id="timerResetBtnText">إعادة</span>
 </button>
-<button type="button" id="timerEnterPowerSaverBtn" onclick="pulseRosterToolBtn(this); enterPowerSaverMode()" title="الدخول للوضع الموفّر (الشاشة السوداء)" class="badge-stable roster-tool-btn h-9 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
+<button type="button" id="timerEnterPowerSaverBtn" onclick="pulseRosterToolBtn(this); enterPowerSaverMode()" title="الدخول لوضع توفير الطاقة (الشاشة السوداء)" class="badge-stable roster-tool-btn h-9 px-3 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
 <svg class="w-3 h-3 shrink-0" aria-hidden="true"><use href="#ico-battery"/></svg>
-<span>وضع موفّر</span>
+<span id="timerEnterPowerSaverText">توفير الطاقة</span>
 </button>
 </div>
 </div>
@@ -14264,18 +14264,33 @@ startPauseBtn.className = awaitingPenalties
 } else if (timerRunning) {
 if (startPauseIcon) startPauseIcon.innerHTML = PAUSE_ICON_SVG;
 startPauseText.textContent = 'إيقاف مؤقت';
-startPauseBtn.className = 'badge-stable match-cta-amber flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap';
+startPauseBtn.className = 'badge-stable match-cta-amber flex-1 min-w-0 h-9 px-1.5 rounded-xl border font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap';
 } else {
+const isPausedLive = timerHasStarted && remainingPositive;
 if (startPauseIcon) startPauseIcon.innerHTML = PLAY_ICON_SVG;
-startPauseText.textContent = (timerHasStarted && remainingPositive) ? 'استكمال' : 'ابدأ الماتش';
-startPauseBtn.className = 'badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap';
+startPauseText.textContent = isPausedLive ? 'استكمال' : 'ابدأ الماتش';
+startPauseBtn.className = isPausedLive
+? 'badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-1.5 rounded-xl border font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap'
+: 'badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap';
 }
+}
+const isLiveFourRow = timerHasStarted && !matchEnded;
+const actionsRow = document.getElementById('timerActionsRow');
+if (actionsRow) {
+actionsRow.classList.toggle('gap-1', isLiveFourRow);
+actionsRow.classList.toggle('gap-1.5', !isLiveFourRow);
 }
 const enterPsBtn = document.getElementById('timerEnterPowerSaverBtn');
+const enterPsText = document.getElementById('timerEnterPowerSaverText');
 if (enterPsBtn) {
 const showEnterPs = !matchEnded;
 enterPsBtn.classList.toggle('hidden', !showEnterPs);
 enterPsBtn.classList.toggle('flex', showEnterPs);
+enterPsBtn.classList.toggle('px-2', isLiveFourRow);
+enterPsBtn.classList.toggle('px-3', !isLiveFourRow);
+enterPsBtn.classList.toggle('text-[10.5px]', isLiveFourRow);
+enterPsBtn.classList.toggle('text-[11px]', !isLiveFourRow);
+if (enterPsText) enterPsText.textContent = isLiveFourRow ? 'توفير' : 'توفير الطاقة';
 }
 const extraBtn = document.getElementById('timerExtraTimeBtn');
 if (extraBtn) {
@@ -14287,8 +14302,17 @@ const isExtraOpenNow = (showLiveExtraBtn && (isLiveExtraBarOpen || (isLiveExtraW
 extraBtn.classList.toggle('hidden', !showExtraBtn);
 extraBtn.classList.toggle('flex', showExtraBtn);
 extraBtn.classList.toggle('is-open', isExtraOpenNow);
-const extraBtnText = document.getElementById('timerExtraTimeBtnText');
-if (extraBtnText) extraBtnText.textContent = showLiveExtraBtn ? 'إضافي' : 'وقت إضافي';
+extraBtn.classList.toggle('px-2', showLiveExtraBtn);
+extraBtn.classList.toggle('px-2.5', !showLiveExtraBtn);
+extraBtn.classList.toggle('text-[10.5px]', showLiveExtraBtn);
+extraBtn.classList.toggle('text-[11px]', !showLiveExtraBtn);
+}
+const resetBtnSizing = document.getElementById('timerResetBtn');
+if (resetBtnSizing) {
+resetBtnSizing.classList.toggle('px-2', isLiveFourRow);
+resetBtnSizing.classList.toggle('px-2.5', !isLiveFourRow);
+resetBtnSizing.classList.toggle('text-[10.5px]', isLiveFourRow);
+resetBtnSizing.classList.toggle('text-[11px]', !isLiveFourRow);
 }
 syncTimerMiddleSlotUI();
 syncMatchLockControls();
