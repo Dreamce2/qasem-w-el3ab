@@ -1108,6 +1108,15 @@ justify-content: space-between;
 gap: 0.25rem;
 flex-shrink: 0;
 }
+.match-timer-specs-row {
+height: 24px;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 0.5rem;
+margin-top: 2px;
+margin-bottom: 4px;
+}
 .match-timer-mid-slot {
 height: 32px;
 display: flex;
@@ -1261,39 +1270,36 @@ color: #94a3b8;
 box-shadow: inset 0 0 0 1.5px #1e293b;
 }
 .timer-extra-bar {
-background-color: #0f172a;
-border: 1px solid #334155;
+background-color: #0c1b2b;
+border: 1px solid #1f5175;
+}
+.timer-live-extra-btn {
+background-color: #0c2336;
+border-color: #1f5175;
+color: #bae6fd;
+}
+.timer-live-extra-btn:active,
+.timer-live-extra-btn.is-tool-pressed {
+background-color: #071724;
+border-color: #153a54;
+color: #7dd3fc;
+box-shadow: inset 0 0 0 1.5px #153a54;
 }
 .timer-live-extra-btn.is-urgent {
-background-color: #1c160c;
-border-color: #6e4f20;
-color: #ebd39b;
+background-color: #10304a;
+border-color: #2c6d9c;
+color: #e0f2fe;
 }
 .timer-live-extra-btn.is-urgent:active,
 .timer-live-extra-btn.is-urgent.is-tool-pressed {
-background-color: #140f08;
-border-color: #4f3815;
-color: #d4b87a;
-box-shadow: inset 0 0 0 1.5px #4f3815;
-}
-.timer-extra-choices-bar {
-background-color: #0b1120;
-border: 1px solid #6e4f20;
-}
-.timer-extra-quick-btn {
-background-color: #161d2e;
-border: 1px solid #263248;
-color: #ebd39b;
-}
-.timer-extra-quick-btn:active,
-.timer-extra-quick-btn.is-tool-pressed {
-background-color: #2b2010;
-border-color: #6e4f20;
-color: #fde68a;
+background-color: #091d2e;
+border-color: #1c4c70;
+color: #bae6fd;
+box-shadow: inset 0 0 0 1.5px #1c4c70;
 }
 .timer-extra-stepper {
-background-color: #0b1120;
-border: 1px solid #1e293b;
+background-color: #07111e;
+border: 1px solid #1c3852;
 }
 .timer-extra-step-btn {
 background-color: transparent;
@@ -1301,16 +1307,16 @@ border: none;
 color: #cbd5e1;
 }
 .timer-extra-action-btn {
-background-color: #0f172a;
-border: 1px solid #334155;
-color: #e2e8f0;
+background-color: #0d352d;
+border: 1px solid #1c6b57;
+color: #a7f3d0;
 }
 .timer-extra-action-btn:active,
 .timer-extra-action-btn.is-tool-pressed {
-background-color: #070d1a;
-border-color: #1e293b;
-color: #cbd5e1;
-box-shadow: inset 0 0 0 1.5px #1e293b;
+background-color: #07211c;
+border-color: #134a3c;
+color: #8ad1b6;
+box-shadow: inset 0 0 0 1.5px #134a3c;
 }
 .timer-extra-close-btn {
 background-color: transparent;
@@ -2758,6 +2764,11 @@ background-color: #1c6b57;
 <svg class="w-4 h-4" aria-hidden="true"><use href="#ico-minus"/></svg>
 </button>
 </div>
+<div id="timerSpecsRow" class="match-timer-specs-row w-full text-[11px] font-bold text-slate-400 select-none">
+<span id="timerSpecDurationText" class="whitespace-nowrap">الوقت: 15 دقيقة</span>
+<span class="text-slate-500 font-black" aria-hidden="true">·</span>
+<span id="timerSpecGoalsText" class="whitespace-nowrap">أهداف الفوز: 3 أهداف</span>
+</div>
 </div>
 <div id="timerMiddleSlot" class="match-timer-mid-slot w-full">
 <div id="timerPresetsRow" class="w-full h-8 flex items-center gap-1.5">
@@ -2777,18 +2788,18 @@ background-color: #1c6b57;
 </div>
 </div>
 <div id="timerLiveToolsRow" class="hidden w-full h-8 grid-cols-3 gap-1.5">
-<button type="button" id="timerLiveExtraTriggerBtn" onclick="pulseRosterToolBtn(this); toggleLiveExtraChoices(true)" title="إضافة وقت إضافي" class="badge-stable roster-tool-btn timer-live-extra-btn col-span-2 min-w-0 h-8 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap">
+<button type="button" id="timerLiveExtraTriggerBtn" onclick="pulseRosterToolBtn(this); toggleLiveExtraChoices(true)" title="إضافة وقت إضافي" class="badge-stable timer-live-extra-btn col-span-2 min-w-0 h-8 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap">
 <svg class="w-3 h-3 shrink-0" aria-hidden="true"><use href="#ico-plus"/></svg>
 <span>وقت إضافي</span>
 </button>
-<div id="timerLiveExtraChoices" class="hidden timer-extra-choices-bar col-span-2 min-w-0 h-8 p-0.5 rounded-xl items-center gap-0.5">
-<div class="flex-1 min-w-0 grid grid-cols-4 gap-0.5 h-full">
-<button type="button" onclick="pulseRosterToolBtn(this); addLiveExtraMinutes(1)" aria-label="إضافة دقيقة" class="badge-stable timer-extra-quick-btn h-full rounded-lg text-[11px] font-black leading-none flex items-center justify-center tabular-nums"><span dir="ltr">+1</span></button>
-<button type="button" onclick="pulseRosterToolBtn(this); addLiveExtraMinutes(2)" aria-label="إضافة دقيقتين" class="badge-stable timer-extra-quick-btn h-full rounded-lg text-[11px] font-black leading-none flex items-center justify-center tabular-nums"><span dir="ltr">+2</span></button>
-<button type="button" onclick="pulseRosterToolBtn(this); addLiveExtraMinutes(3)" aria-label="إضافة 3 دقائق" class="badge-stable timer-extra-quick-btn h-full rounded-lg text-[11px] font-black leading-none flex items-center justify-center tabular-nums"><span dir="ltr">+3</span></button>
-<button type="button" onclick="pulseRosterToolBtn(this); addLiveExtraMinutes(5)" aria-label="إضافة 5 دقائق" class="badge-stable timer-extra-quick-btn h-full rounded-lg text-[11px] font-black leading-none flex items-center justify-center tabular-nums"><span dir="ltr">+5</span></button>
+<div id="timerLiveExtraChoices" class="hidden timer-extra-bar col-span-2 min-w-0 h-8 px-1 rounded-xl items-center justify-between gap-1">
+<div dir="ltr" class="timer-extra-stepper h-6 px-0.5 rounded-lg flex items-center shrink-0">
+<button type="button" id="btnDecLiveExtra" onclick="changeLiveExtraDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-5 flex items-center justify-center active:opacity-70 disabled:opacity-25 disabled:pointer-events-none"><svg class="w-3 h-3" aria-hidden="true"><use href="#ico-minus"/></svg></button>
+<span id="liveExtraDraftLabel" dir="rtl" class="min-w-[34px] text-center text-[11px] font-black leading-none text-sky-200 tabular-nums select-none whitespace-nowrap">+1د</span>
+<button type="button" id="btnIncLiveExtra" onclick="changeLiveExtraDraft(1)" aria-label="زيادة الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-5 flex items-center justify-center active:opacity-70 disabled:opacity-25 disabled:pointer-events-none"><svg class="w-3 h-3" aria-hidden="true"><use href="#ico-plus"/></svg></button>
 </div>
-<button type="button" onclick="toggleLiveExtraChoices(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable timer-extra-close-btn w-6 h-full rounded-lg flex items-center justify-center shrink-0 active:opacity-75">
+<button type="button" onclick="pulseRosterToolBtn(this); applyLiveExtraDraft()" class="badge-stable timer-extra-action-btn flex-1 min-w-0 h-6 px-2 rounded-lg text-[10.5px] font-extrabold whitespace-nowrap flex items-center justify-center">إضافة</button>
+<button type="button" onclick="toggleLiveExtraChoices(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable timer-extra-close-btn w-5 h-6 flex items-center justify-center shrink-0 active:opacity-75">
 <svg class="w-3 h-3" aria-hidden="true"><use href="#ico-x"/></svg>
 </button>
 </div>
@@ -2798,7 +2809,7 @@ background-color: #1c6b57;
 </div>
 <div id="timerEndTimeRow" class="hidden w-full h-8 grid-cols-3 gap-1.5 items-center">
 <span id="timerEndTimeSummary" class="col-span-2 text-[11px] font-extrabold timer-live-meta-ended truncate text-center px-1"></span>
-<button type="button" id="timerEndExtraBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable roster-tool-btn col-span-1 h-8 px-1.5 rounded-xl border font-extrabold text-[10.5px] flex items-center justify-center whitespace-nowrap">
+<button type="button" id="timerEndExtraBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable timer-live-extra-btn col-span-1 h-8 px-1.5 rounded-xl border font-extrabold text-[10.5px] flex items-center justify-center whitespace-nowrap">
 <span>وقت إضافي</span>
 </button>
 </div>
@@ -2806,14 +2817,14 @@ background-color: #1c6b57;
 <span id="timerLiveMetaText" class="text-[11px] font-extrabold timer-live-meta-ended truncate"></span>
 </div>
 <div id="timerExtraTimePicker" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-2 px-2.5 rounded-xl">
-<span class="text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">وقت إضافي</span>
-<div dir="ltr" class="timer-extra-stepper h-6 px-0.5 rounded-md flex items-center shrink-0">
+<span class="text-[10.5px] font-bold text-sky-200 whitespace-nowrap shrink-0">وقت إضافي</span>
+<div dir="ltr" class="timer-extra-stepper h-6 px-0.5 rounded-lg flex items-center shrink-0">
 <button type="button" id="btnDecExtraTime" onclick="changeExtraTimeDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-5 flex items-center justify-center active:opacity-70 disabled:opacity-25 disabled:pointer-events-none"><svg class="w-3 h-3" aria-hidden="true"><use href="#ico-minus"/></svg></button>
-<span id="extraTimeDraftLabel" dir="ltr" class="min-w-[34px] text-center text-[11px] font-black leading-none text-amber-200 tabular-nums select-none whitespace-nowrap">+1</span>
+<span id="extraTimeDraftLabel" dir="rtl" class="min-w-[34px] text-center text-[11px] font-black leading-none text-sky-200 tabular-nums select-none whitespace-nowrap">+1د</span>
 <button type="button" id="btnIncExtraTime" onclick="changeExtraTimeDraft(1)" aria-label="زيادة الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-5 flex items-center justify-center active:opacity-70 disabled:opacity-25 disabled:pointer-events-none"><svg class="w-3 h-3" aria-hidden="true"><use href="#ico-plus"/></svg></button>
 </div>
 <div class="flex items-center gap-1 shrink-0">
-<button type="button" onclick="pulseRosterToolBtn(this); applyExtraTimeDraft()" class="badge-stable timer-extra-action-btn h-6 px-2.5 rounded-md text-[10.5px] font-bold whitespace-nowrap">ابدأ</button>
+<button type="button" onclick="pulseRosterToolBtn(this); applyExtraTimeDraft()" class="badge-stable timer-extra-action-btn h-6 px-2.5 rounded-lg text-[10.5px] font-extrabold whitespace-nowrap">ابدأ</button>
 <button type="button" onclick="toggleExtraTimePicker(false)" aria-label="إغلاق الوقت الإضافي" class="badge-stable timer-extra-close-btn w-5 h-6 flex items-center justify-center shrink-0 active:opacity-75">
 <svg class="w-3 h-3" aria-hidden="true"><use href="#ico-x"/></svg>
 </button>
@@ -13426,16 +13437,22 @@ requestAnimationFrame(resizeVisibleMatchNameFields);
 }
 }
 const EXTRA_TIME_MIN_MINS = 1;
-const EXTRA_TIME_MAX_MINS = 5;
+const EXTRA_TIME_MAX_MINS = 30;
 function syncExtraTimeDraftUI() {
 extraTimeDraftMins = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, extraTimeDraftMins));
 liveExtraDraftMins = Math.min(EXTRA_TIME_MAX_MINS, Math.max(EXTRA_TIME_MIN_MINS, liveExtraDraftMins));
 const extraLbl = document.getElementById('extraTimeDraftLabel');
 const decExtra = document.getElementById('btnDecExtraTime');
 const incExtra = document.getElementById('btnIncExtraTime');
-if (extraLbl) extraLbl.textContent = `+${extraTimeDraftMins}`;
+if (extraLbl) extraLbl.textContent = `+${extraTimeDraftMins}د`;
 if (decExtra) decExtra.disabled = extraTimeDraftMins <= EXTRA_TIME_MIN_MINS;
 if (incExtra) incExtra.disabled = extraTimeDraftMins >= EXTRA_TIME_MAX_MINS;
+const liveLbl = document.getElementById('liveExtraDraftLabel');
+const decLive = document.getElementById('btnDecLiveExtra');
+const incLive = document.getElementById('btnIncLiveExtra');
+if (liveLbl) liveLbl.textContent = `+${liveExtraDraftMins}د`;
+if (decLive) decLive.disabled = liveExtraDraftMins <= EXTRA_TIME_MIN_MINS;
+if (incLive) incLive.disabled = liveExtraDraftMins >= EXTRA_TIME_MAX_MINS;
 const isPostEndOled = matchEnded && matchEndReason === 'time';
 const activeOledMins = isPostEndOled ? extraTimeDraftMins : liveExtraDraftMins;
 const psLbl = document.getElementById('psExtraDraftLabel');
@@ -13456,6 +13473,9 @@ syncExtraTimeDraftUI();
 function applyExtraTimeDraft() {
 startExtraTime(extraTimeDraftMins, false);
 }
+function applyLiveExtraDraft() {
+addLiveExtraMinutes(liveExtraDraftMins);
+}
 function toggleLiveExtraChoices(forceState = null) {
 if (!(timerHasStarted && !matchEnded)) {
 isLiveExtraChoicesOpen = false;
@@ -13465,8 +13485,10 @@ return;
 const nextOpen = forceState === null ? !isLiveExtraChoicesOpen : Boolean(forceState);
 if (nextOpen) {
 resetTimerResetConfirmState();
+liveExtraDraftMins = 1;
 }
 isLiveExtraChoicesOpen = nextOpen;
+syncExtraTimeDraftUI();
 syncTimerMiddleSlotUI();
 }
 function changeOledExtraDraft(delta) {
@@ -14389,6 +14411,17 @@ setDisplayVisible(liveToolsRow, showLiveTools, 'grid');
 setDisplayVisible(endTimeRow, showEndTimeRow, 'grid');
 setDisplayVisible(extraPicker, showExtra, 'flex');
 setDisplayVisible(liveMetaRow, showLiveMeta, 'flex');
+const specDurEl = document.getElementById('timerSpecDurationText');
+const specGoalsEl = document.getElementById('timerSpecGoalsText');
+if (specDurEl) {
+const baseMins = Math.max(1, Math.round(timerDurationSec / 60));
+specDurEl.textContent = `الوقت: ${formatArabicMinutesLabel(baseMins)}`;
+}
+if (specGoalsEl) {
+specGoalsEl.textContent = matchTargetGoals > 0
+? `أهداف الفوز: ${formatTargetGoalsLabel(matchTargetGoals)}`
+: 'أهداف الفوز: مفتوح';
+}
 if (showLiveTools) {
 const choicesOpen = Boolean(isLiveExtraChoicesOpen);
 setDisplayVisible(liveExtraTriggerBtn, !choicesOpen, 'flex');
@@ -14397,7 +14430,7 @@ if (liveExtraTriggerBtn) {
 liveExtraTriggerBtn.classList.toggle('is-urgent', !choicesOpen && isLiveExtraWindow);
 }
 }
-if (showExtra) {
+if (showExtra || (showLiveTools && isLiveExtraChoicesOpen)) {
 syncExtraTimeDraftUI();
 }
 if (matchEnded) {
