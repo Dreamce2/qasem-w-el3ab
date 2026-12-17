@@ -1289,30 +1289,6 @@ box-shadow: inset 0 0 0 1.5px #1e293b;
 background-color: transparent;
 color: #94a3b8;
 }
-.timer-extra-trigger-btn {
-background-color: #0f172a;
-border-color: #334155;
-color: #e2e8f0;
-}
-.timer-extra-trigger-btn:active,
-.timer-extra-trigger-btn.is-tool-pressed {
-background-color: #070d1a;
-border-color: #1e293b;
-color: #cbd5e1;
-box-shadow: inset 0 0 0 1.5px #1e293b;
-}
-.timer-extra-trigger-btn.is-open {
-background-color: #2b2010;
-border-color: #6e4f20;
-color: #ebd39b;
-}
-.timer-extra-trigger-btn.is-open:active,
-.timer-extra-trigger-btn.is-open.is-tool-pressed {
-background-color: #1c1409;
-border-color: #4f3815;
-color: #d4b87a;
-box-shadow: inset 0 0 0 1.5px #4f3815;
-}
 .target-goals-step-btn {
 width: 26px;
 height: 26px;
@@ -2773,8 +2749,22 @@ background-color: #1c6b57;
 </button>
 </div>
 </div>
+<div id="timerLiveToolsRow" class="hidden w-full h-8 grid-cols-2 gap-1.5">
+<button type="button" id="timerExtraTimeBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable roster-tool-btn h-8 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center whitespace-nowrap">
+<span>وقت إضافي</span>
+</button>
+<button type="button" id="timerResetBtn" onclick="pulseRosterToolBtn(this); resetMatchTimer()" title="إعادة الماتش" class="badge-stable roster-tool-btn h-8 px-2 rounded-xl border font-extrabold text-[11px] flex items-center justify-center whitespace-nowrap">
+<span id="timerResetBtnText">إعادة</span>
+</button>
+</div>
+<div id="timerEndTimeRow" class="hidden w-full h-8 grid-cols-3 gap-1.5 items-center">
+<span id="timerEndTimeSummary" class="col-span-2 text-[11px] font-extrabold timer-live-meta-ended truncate text-center px-1"></span>
+<button type="button" id="timerEndExtraBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable roster-tool-btn col-span-1 h-8 px-1.5 rounded-xl border font-extrabold text-[10.5px] flex items-center justify-center whitespace-nowrap">
+<span>وقت إضافي</span>
+</button>
+</div>
 <div id="timerLiveMetaRow" class="hidden w-full h-8 items-center justify-center gap-2">
-<span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
+<span id="timerLiveMetaText" class="text-[11px] font-extrabold timer-live-meta-ended truncate"></span>
 </div>
 <div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-2 px-2.5 rounded-xl">
 <span class="text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">وقت إضافي</span>
@@ -2805,22 +2795,19 @@ background-color: #1c6b57;
 </div>
 </div>
 </div>
-<div id="timerActionsRow" class="flex items-center gap-1.5 h-9">
-<button type="button" id="timerStartPauseBtn" onclick="pulseRosterToolBtn(this); toggleMatchTimer()" class="badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap">
+<div id="timerActionsRow" class="grid grid-cols-3 gap-1.5 h-9">
+<button type="button" id="timerStartPauseBtn" onclick="pulseRosterToolBtn(this); toggleMatchTimer()" class="badge-stable match-cta-emerald col-span-2 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap">
 <span id="timerStartPauseIcon" class="flex items-center justify-center shrink-0">
 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-play"/></svg>
 </span>
 <span id="timerStartPauseText" class="whitespace-nowrap">ابدأ الماتش</span>
 </button>
-<button type="button" id="timerExtraTimeBtn" onclick="pulseRosterToolBtn(this); toggleExtraTimePicker()" title="إضافة وقت إضافي" class="badge-stable timer-extra-trigger-btn hidden h-9 px-2 rounded-xl border font-extrabold text-[10.5px] items-center justify-center whitespace-nowrap shrink-0">
-<span>وقت إضافي</span>
-</button>
-<button type="button" id="timerResetBtn" onclick="pulseRosterToolBtn(this); resetMatchTimer()" title="إعادة الماتش" class="badge-stable roster-tool-btn hidden h-9 px-2 rounded-xl border font-extrabold text-[10.5px] items-center justify-center whitespace-nowrap shrink-0 disabled:opacity-35 disabled:pointer-events-none">
-<span id="timerResetBtnText">إعادة</span>
-</button>
-<button type="button" id="timerEnterPowerSaverBtn" onclick="pulseRosterToolBtn(this); enterPowerSaverMode()" title="الدخول لوضع توفير الطاقة (الشاشة السوداء)" class="badge-stable roster-tool-btn h-9 px-3 rounded-xl border font-extrabold text-[11px] flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
+<button type="button" id="timerEnterPowerSaverBtn" onclick="pulseRosterToolBtn(this); enterPowerSaverMode()" title="الدخول لوضع توفير الطاقة (الشاشة السوداء)" class="badge-stable roster-tool-btn col-span-1 min-w-0 h-9 px-1.5 rounded-xl border font-extrabold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap">
 <svg class="w-3 h-3 shrink-0" aria-hidden="true"><use href="#ico-battery"/></svg>
-<span id="timerEnterPowerSaverText">توفير الطاقة</span>
+<span>توفير الطاقة</span>
+</button>
+<button type="button" id="timerEndResetBtn" onclick="pulseRosterToolBtn(this); resetMatchTimer()" title="إعادة الماتش" class="badge-stable roster-tool-btn hidden col-span-1 min-w-0 h-9 px-1.5 rounded-xl border font-extrabold text-[11px] items-center justify-center whitespace-nowrap">
+<span>إعادة</span>
 </button>
 </div>
 </div>
@@ -11429,13 +11416,7 @@ iconEl.classList.toggle('flex', !teamSwitchLocked);
 const nameEl = document.getElementById(nameId);
 if (nameEl) fitScoreTeamNameInput(nameEl);
 });
-const resetBtn = document.getElementById('timerResetBtn');
-if (resetBtn) {
-const showResetBtn = timerRunning || timerHasStarted || matchEnded || matchScoreA > 0 || matchScoreB > 0 || timerRemainingSec !== timerDurationSec;
-resetBtn.classList.toggle('hidden', !showResetBtn);
-resetBtn.classList.toggle('flex', showResetBtn);
-resetBtn.disabled = !showResetBtn;
-}
+
 const modalCard = document.getElementById('matchTimerModalCard');
 const flashOverlay = document.getElementById('matchEndFlashOverlay');
 const powerOverlay = document.getElementById('matchPowerSaverOverlay');
@@ -13499,6 +13480,7 @@ const isUrgentNow = timerRemainingSec <= LIVE_EXTRA_WINDOW_SEC && timerRemaining
 const currentlyVisible = isLiveExtraBarOpen || (isUrgentNow && !liveUrgentExtraDismissed);
 const nextOpen = forceState === null ? !currentlyVisible : Boolean(forceState);
 if (nextOpen) {
+resetTimerResetConfirmState();
 liveExtraDraftMins = 1;
 isLiveExtraBarOpen = true;
 liveUrgentExtraDismissed = false;
@@ -14259,60 +14241,27 @@ if (startPauseIcon) startPauseIcon.innerHTML = PLAY_ICON_SVG;
 const awaitingPenalties = matchWinnerSide === 'draw';
 startPauseText.textContent = awaitingPenalties ? 'حسم ضربات الجزاء' : 'الماتش القادم';
 startPauseBtn.className = awaitingPenalties
-? 'badge-stable match-cta-amber flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap'
-: 'badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap';
+? 'badge-stable match-cta-amber col-span-2 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap'
+: 'badge-stable match-cta-emerald col-span-2 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap';
 } else if (timerRunning) {
 if (startPauseIcon) startPauseIcon.innerHTML = PAUSE_ICON_SVG;
 startPauseText.textContent = 'إيقاف مؤقت';
-startPauseBtn.className = 'badge-stable match-cta-amber flex-1 min-w-0 h-9 px-1.5 rounded-xl border font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap';
+startPauseBtn.className = 'badge-stable match-cta-amber col-span-2 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap';
 } else {
-const isPausedLive = timerHasStarted && remainingPositive;
 if (startPauseIcon) startPauseIcon.innerHTML = PLAY_ICON_SVG;
-startPauseText.textContent = isPausedLive ? 'استكمال' : 'ابدأ الماتش';
-startPauseBtn.className = isPausedLive
-? 'badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-1.5 rounded-xl border font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap'
-: 'badge-stable match-cta-emerald flex-1 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1 whitespace-nowrap';
+startPauseText.textContent = (timerHasStarted && remainingPositive) ? 'استكمال' : 'ابدأ الماتش';
+startPauseBtn.className = 'badge-stable match-cta-emerald col-span-2 min-w-0 h-9 px-2 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 whitespace-nowrap';
 }
-}
-const isLiveFourRow = timerHasStarted && !matchEnded;
-const actionsRow = document.getElementById('timerActionsRow');
-if (actionsRow) {
-actionsRow.classList.toggle('gap-1', isLiveFourRow);
-actionsRow.classList.toggle('gap-1.5', !isLiveFourRow);
 }
 const enterPsBtn = document.getElementById('timerEnterPowerSaverBtn');
-const enterPsText = document.getElementById('timerEnterPowerSaverText');
 if (enterPsBtn) {
-const showEnterPs = !matchEnded;
-enterPsBtn.classList.toggle('hidden', !showEnterPs);
-enterPsBtn.classList.toggle('flex', showEnterPs);
-enterPsBtn.classList.toggle('px-2', isLiveFourRow);
-enterPsBtn.classList.toggle('px-3', !isLiveFourRow);
-enterPsBtn.classList.toggle('text-[10.5px]', isLiveFourRow);
-enterPsBtn.classList.toggle('text-[11px]', !isLiveFourRow);
-if (enterPsText) enterPsText.textContent = isLiveFourRow ? 'توفير' : 'توفير الطاقة';
+enterPsBtn.classList.toggle('hidden', matchEnded);
+enterPsBtn.classList.toggle('flex', !matchEnded);
 }
-const extraBtn = document.getElementById('timerExtraTimeBtn');
-if (extraBtn) {
-const showLiveExtraBtn = timerHasStarted && !matchEnded;
-const showEndExtraBtn = matchEnded && matchEndReason === 'time';
-const showExtraBtn = showLiveExtraBtn || showEndExtraBtn;
-const isExtraOpenNow = (showLiveExtraBtn && (isLiveExtraBarOpen || (isLiveExtraWindow && !liveUrgentExtraDismissed)))
-|| (showEndExtraBtn && isExtraTimePickerOpen);
-extraBtn.classList.toggle('hidden', !showExtraBtn);
-extraBtn.classList.toggle('flex', showExtraBtn);
-extraBtn.classList.toggle('is-open', isExtraOpenNow);
-extraBtn.classList.toggle('px-2', showLiveExtraBtn);
-extraBtn.classList.toggle('px-2.5', !showLiveExtraBtn);
-extraBtn.classList.toggle('text-[10.5px]', showLiveExtraBtn);
-extraBtn.classList.toggle('text-[11px]', !showLiveExtraBtn);
-}
-const resetBtnSizing = document.getElementById('timerResetBtn');
-if (resetBtnSizing) {
-resetBtnSizing.classList.toggle('px-2', isLiveFourRow);
-resetBtnSizing.classList.toggle('px-2.5', !isLiveFourRow);
-resetBtnSizing.classList.toggle('text-[10.5px]', isLiveFourRow);
-resetBtnSizing.classList.toggle('text-[11px]', !isLiveFourRow);
+const endResetBtn = document.getElementById('timerEndResetBtn');
+if (endResetBtn) {
+endResetBtn.classList.toggle('hidden', !matchEnded);
+endResetBtn.classList.toggle('flex', matchEnded);
 }
 syncTimerMiddleSlotUI();
 syncMatchLockControls();
@@ -14413,43 +14362,45 @@ adjustTimerMinutes(deltaMin);
 }
 function syncTimerMiddleSlotUI() {
 const presetsRow = document.getElementById('timerPresetsRow');
+const liveToolsRow = document.getElementById('timerLiveToolsRow');
+const endTimeRow = document.getElementById('timerEndTimeRow');
+const endTimeSummary = document.getElementById('timerEndTimeSummary');
 const liveMetaRow = document.getElementById('timerLiveMetaRow');
 const urgentAddRow = document.getElementById('timerLiveUrgentAddRow');
 const extraPicker = document.getElementById('timerExtraTimePicker');
 const liveMetaText = document.getElementById('timerLiveMetaText');
-const canShowExtraPicker = matchEnded && matchEndReason === 'time' && isExtraTimePickerOpen;
 const isPreMatch = !timerHasStarted && !matchEnded;
-const isLiveExtraWindow = timerHasStarted && !matchEnded && timerRemainingSec <= LIVE_EXTRA_WINDOW_SEC && timerRemainingSec > 0;
+const isLive = timerHasStarted && !matchEnded;
+const isEndByTime = matchEnded && matchEndReason === 'time';
+const isLiveExtraWindow = isLive && timerRemainingSec <= LIVE_EXTRA_WINDOW_SEC && timerRemainingSec > 0;
 if (!isLiveExtraWindow) {
 liveUrgentExtraDismissed = false;
 if (!isLiveExtraBarOpen) liveExtraDraftMins = 1;
 }
 const showPresets = isPreMatch;
-const showExtra = canShowExtraPicker;
-const showUrgentAdd = !isPreMatch && !showExtra && (isLiveExtraBarOpen || (isLiveExtraWindow && !liveUrgentExtraDismissed));
-const showLiveMeta = !isPreMatch && !showExtra && !showUrgentAdd;
-const setFlexVisible = (el, vis) => {
+const showExtra = isEndByTime && isExtraTimePickerOpen;
+const showEndTimeRow = isEndByTime && !showExtra;
+const showUrgentAdd = isLive && (isLiveExtraBarOpen || (isLiveExtraWindow && !liveUrgentExtraDismissed));
+const showLiveTools = isLive && !showUrgentAdd;
+const showLiveMeta = matchEnded && !isEndByTime;
+const setDisplayVisible = (el, vis, displayCls) => {
 if (!el) return;
 el.classList.toggle('hidden', !vis);
-el.classList.toggle('flex', vis);
+el.classList.toggle(displayCls, vis);
 };
-setFlexVisible(presetsRow, showPresets);
-setFlexVisible(extraPicker, showExtra);
-setFlexVisible(urgentAddRow, showUrgentAdd);
-setFlexVisible(liveMetaRow, showLiveMeta);
+setDisplayVisible(presetsRow, showPresets, 'flex');
+setDisplayVisible(liveToolsRow, showLiveTools, 'grid');
+setDisplayVisible(endTimeRow, showEndTimeRow, 'grid');
+setDisplayVisible(extraPicker, showExtra, 'flex');
+setDisplayVisible(urgentAddRow, showUrgentAdd, 'flex');
+setDisplayVisible(liveMetaRow, showLiveMeta, 'flex');
 if (showExtra || showUrgentAdd) {
 syncExtraTimeDraftUI();
 }
-if (liveMetaText) {
 if (matchEnded) {
-liveMetaText.textContent = getMatchEndSummary().fullText;
-liveMetaText.className = 'text-[11px] font-extrabold timer-live-meta-ended truncate';
-} else {
-liveMetaText.textContent = matchTargetGoals > 0
-? `أهداف الفوز: ${formatTargetGoalsLabel(matchTargetGoals)}`
-: 'أهداف الفوز: مفتوح';
-liveMetaText.className = 'text-[11px] font-bold text-slate-400 truncate';
-}
+const summaryText = getMatchEndSummary().fullText;
+if (endTimeSummary) endTimeSummary.textContent = summaryText;
+if (liveMetaText) liveMetaText.textContent = summaryText;
 }
 }
 function adjustTimerMinutes(deltaMin, markAsExtraTime = false) {
