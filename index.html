@@ -960,13 +960,7 @@ opacity: 0.45;
 opacity: 0;
 pointer-events: none;
 }
-/* 1-second Flat Color-Only Confirm Feedback for Reset / Clear Buttons (v79) */
-.btn-action-flash {
-background-color: #0d352d !important;
-border-color: #1c6b57 !important;
-color: #a7f3d0 !important;
-opacity: 1 !important;
-}
+/* Rose Confirm Feedback for Header Reset Button */
 @keyframes btnTrashRedPulse {
 0% {
 background-color: #5c1328;
@@ -1266,8 +1260,7 @@ border-color: #1e293b;
 color: #94a3b8;
 box-shadow: inset 0 0 0 1.5px #1e293b;
 }
-.timer-extra-bar,
-.timer-extra-bar-urgent {
+.timer-extra-bar {
 background-color: #0f172a;
 border: 1px solid #334155;
 }
@@ -2776,7 +2769,7 @@ background-color: #1c6b57;
 <div id="timerLiveMetaRow" class="hidden w-full h-8 items-center justify-center gap-2">
 <span id="timerLiveMetaText" class="text-[11px] font-bold text-slate-400 truncate">أهداف الفوز: 3 أهداف</span>
 </div>
-<div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar-urgent w-full h-8 items-center justify-between gap-2 px-2.5 rounded-xl">
+<div id="timerLiveUrgentAddRow" class="hidden timer-extra-bar w-full h-8 items-center justify-between gap-2 px-2.5 rounded-xl">
 <span class="text-[10.5px] font-bold text-slate-300 whitespace-nowrap shrink-0">وقت إضافي</span>
 <div dir="ltr" class="timer-extra-stepper h-6 px-0.5 rounded-md flex items-center shrink-0">
 <button type="button" id="btnDecLiveExtra" onclick="changeLiveExtraDraft(-1)" aria-label="تقليل الوقت الإضافي" class="badge-stable timer-extra-step-btn w-6 h-5 flex items-center justify-center active:opacity-70 disabled:opacity-25 disabled:pointer-events-none"><svg class="w-3 h-3" aria-hidden="true"><use href="#ico-minus"/></svg></button>
@@ -4640,19 +4633,18 @@ slot.style.width = `${Math.round(rect.width)}px`;
 }
 }
 const actionBtnFlashTimers = new WeakMap();
-function flashActionButton(elOrId, durationMs = 900, tone = 'emerald') {
+function flashActionButton(elOrId, durationMs = 720) {
 const btn = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
 if (!btn) return;
-const flashCls = tone === 'rose' ? 'btn-action-flash-rose' : 'btn-action-flash';
 const prevTimer = actionBtnFlashTimers.get(btn);
 if (prevTimer) {
 clearTimeout(prevTimer);
-btn.classList.remove('btn-action-flash', 'btn-action-flash-rose');
+btn.classList.remove('btn-action-flash-rose');
 }
 void btn.offsetWidth;
-btn.classList.add(flashCls);
+btn.classList.add('btn-action-flash-rose');
 const timer = setTimeout(() => {
-btn.classList.remove('btn-action-flash', 'btn-action-flash-rose');
+btn.classList.remove('btn-action-flash-rose');
 actionBtnFlashTimers.delete(btn);
 }, durationMs);
 actionBtnFlashTimers.set(btn, timer);
@@ -5083,7 +5075,7 @@ document.getElementById('resultWrapper')?.classList.add('hidden');
 saveData();
 renderPlayers();
 if (!instant) {
-flashActionButton('headerClearAllBtn', 720, 'rose');
+flashActionButton('headerClearAllBtn', 720);
 }
 showToast('تم مسح القائمة', 'trash', 1600);
 };
@@ -11151,6 +11143,7 @@ let timerRemainingSec = 15 * 60;
 let timerRunning = false;
 let timerHasStarted = false;
 let twoMinAlertPlayed = false;
+let oneMinAlertPlayed = false;
 let timerEndTimestamp = 0;
 let timerIntervalId = null;
 let timerLastRenderedSec = -1;
@@ -11323,7 +11316,9 @@ if (!matchEnded) return;
 const matchModal = document.getElementById('matchTimerModal');
 const isModalVisible = matchModal && !matchModal.classList.contains('hidden');
 if (powerSaverActive) {
+if (!powerSaverLocked) {
 openPowerSaverNextPicker(true);
+}
 } else if (isModalVisible) {
 openNextMatchTeamsModal();
 }
@@ -11460,8 +11455,8 @@ const headerAutoBtn = document.getElementById('btnPowerSaverAutoHeader');
 if (btn) {
 btn.setAttribute('aria-checked', powerSaverAuto ? 'true' : 'false');
 btn.className = powerSaverAuto
-? 'ps-lockable-top h-8 px-2 rounded-xl bg-black border border-emerald-800/80 text-[#8ad1b6] text-[11px] font-extrabold flex items-center gap-1 active:opacity-75'
-: 'ps-lockable-top h-8 px-2 rounded-xl bg-black border border-neutral-800 text-neutral-500 text-[11px] font-extrabold flex items-center gap-1 active:opacity-75';
+? 'badge-stable ps-lockable-top h-8 px-2 rounded-xl bg-black border border-emerald-800/80 text-[#8ad1b6] text-[11px] font-extrabold flex items-center gap-1 active:opacity-75'
+: 'badge-stable ps-lockable-top h-8 px-2 rounded-xl bg-black border border-neutral-800 text-neutral-500 text-[11px] font-extrabold flex items-center gap-1 active:opacity-75';
 }
 if (indicator) {
 indicator.className = powerSaverAuto
@@ -11488,8 +11483,8 @@ document.body.classList.toggle('power-saver-bright', powerSaverBright);
 if (btn) {
 btn.innerHTML = powerSaverBright ? PS_SUN_BRIGHT_SVG : PS_SUN_DIM_SVG;
 btn.className = powerSaverBright
-? 'ps-lockable-top w-8 h-8 rounded-xl bg-black border border-amber-700/80 text-amber-200 flex items-center justify-center active:opacity-75'
-: 'ps-lockable-top w-8 h-8 rounded-xl bg-black border border-neutral-800 text-neutral-500 flex items-center justify-center active:opacity-75';
+? 'badge-stable ps-lockable-top w-8 h-8 rounded-xl bg-black border border-amber-700/80 text-amber-200 flex items-center justify-center active:opacity-75'
+: 'badge-stable ps-lockable-top w-8 h-8 rounded-xl bg-black border border-neutral-800 text-neutral-500 flex items-center justify-center active:opacity-75';
 }
 }
 function togglePowerSaverBrightness() {
@@ -11764,8 +11759,8 @@ if (pickLabel) {
 pickLabel.textContent = awaitingPenalties ? 'حسم ضربات الجزاء' : 'الماتش القادم';
 }
 pickTeamsBtn.className = awaitingPenalties
-? 'flex-1 py-3 rounded-xl bg-black border border-amber-700/90 text-[#d4b072] font-black text-xs flex items-center justify-center gap-2 active:opacity-75'
-: 'flex-1 py-3 rounded-xl bg-black border border-emerald-800/90 text-[#8ad1b6] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+? 'badge-stable flex-1 py-3 rounded-xl bg-black border border-amber-700/90 text-[#d4b072] font-black text-xs flex items-center justify-center gap-2 active:opacity-75'
+: 'badge-stable flex-1 py-3 rounded-xl bg-black border border-emerald-800/90 text-[#8ad1b6] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
 } else {
 pickTeamsBtn.classList.add('hidden');
 pickTeamsBtn.classList.remove('flex');
@@ -11775,11 +11770,11 @@ if (playText) {
 if (timerRunning) {
 if (playIcon) playIcon.innerHTML = PAUSE_ICON_SVG;
 playText.textContent = 'إيقاف مؤقت';
-playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-amber-900/80 text-[#c4a166] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+playBtn.className = 'badge-stable flex-1 py-3 rounded-xl bg-black border border-amber-900/80 text-[#c4a166] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
 } else {
 if (playIcon) playIcon.innerHTML = PLAY_ICON_SVG;
 playText.textContent = (timerHasStarted && timerRemainingSec > 0) ? 'استكمال' : 'ابدأ الماتش';
-playBtn.className = 'flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
+playBtn.className = 'badge-stable flex-1 py-3 rounded-xl bg-black border border-emerald-900/80 text-[#7fb8a0] font-black text-xs flex items-center justify-center gap-2 active:opacity-75';
 }
 }
 }
@@ -11951,6 +11946,7 @@ timerRemainingSec,
 timerRunning,
 timerHasStarted,
 twoMinAlertPlayed,
+oneMinAlertPlayed,
 timerEndTimestamp,
 matchScoreA,
 matchScoreB,
@@ -12047,6 +12043,9 @@ matchProgressBaseSec = timerRemainingSec;
 }
 timerHasStarted = Boolean(parsed.timerHasStarted);
 twoMinAlertPlayed = Boolean(parsed.twoMinAlertPlayed);
+oneMinAlertPlayed = parsed.oneMinAlertPlayed !== undefined
+? Boolean(parsed.oneMinAlertPlayed)
+: timerRemainingSec <= 60;
 timerEndTimestamp = Number(parsed.timerEndTimestamp) || 0;
 matchScoreA = Math.max(0, parseInt(parsed.matchScoreA, 10) || 0);
 matchScoreB = Math.max(0, parseInt(parsed.matchScoreB, 10) || 0);
@@ -12589,29 +12588,44 @@ renderMatchTeamsInputs();
 syncIdleScoreboardWithTeamInputs();
 updateScoreboardUI();
 }
-function performAutofillMatchTeams(rosterCaps, resetActiveMatch = false, fromApprovedDraw = false) {
-const primaryDraw = getPrimaryDraw();
-const baseCount = primaryDraw ? primaryDraw.length : teamCount;
-const targetLen = Math.max(2, Math.min(8, Math.max(rosterCaps.length, baseCount)));
-matchTeamInputs = Array.from({ length: targetLen }, (_, idx) => rosterCaps[idx] || '');
-if (resetActiveMatch) {
+function resetMatchRuntimeState(resetScores = true) {
 clearMatchEndFlashTimer();
 closeNextMatchTeamsModal();
 closePowerSaverNextPicker();
 stopTimerTicker();
+resetTimerResetConfirmState();
 timerRunning = false;
 timerHasStarted = false;
 timerWasRunningBeforeGoalEnd = false;
 matchEnded = false;
 matchEndReason = null;
 matchWinnerSide = null;
+matchInExtraTime = false;
+extraTimeTotalSec = 0;
+extraTimeAddedSec = 0;
+isExtraTimePickerOpen = false;
+isOledExtraBarOpen = false;
+psUrgentExtraDismissed = false;
+liveUrgentExtraDismissed = false;
 lastRecordedMatchId = null;
+if (resetScores) {
 matchScoreA = 0;
 matchScoreB = 0;
+}
 matchProgressBaseSec = timerDurationSec;
 timerRemainingSec = timerDurationSec;
 twoMinAlertPlayed = timerRemainingSec <= 120;
+oneMinAlertPlayed = timerRemainingSec <= 60;
+timerEndTimestamp = 0;
 timerLastRenderedSec = -1;
+}
+function performAutofillMatchTeams(rosterCaps, resetActiveMatch = false, fromApprovedDraw = false) {
+const primaryDraw = getPrimaryDraw();
+const baseCount = primaryDraw ? primaryDraw.length : teamCount;
+const targetLen = Math.max(2, Math.min(8, Math.max(rosterCaps.length, baseCount)));
+matchTeamInputs = Array.from({ length: targetLen }, (_, idx) => rosterCaps[idx] || '');
+if (resetActiveMatch) {
+resetMatchRuntimeState(true);
 scoreTeamAIdx = 0;
 scoreTeamBIdx = 1;
 if (!powerSaverActive) releaseMatchWakeLock();
@@ -12639,25 +12653,7 @@ performAutofillMatchTeams(rosterCaps, matchEnded, isFromApproved);
 }
 function applyTeamsToScoreboard(teamA, teamB, waitingList = [], toastMsg = '', toastIcon = 'success') {
 if (!teamA || !teamB) return;
-clearMatchEndFlashTimer();
-stopTimerTicker();
-timerRunning = false;
-timerHasStarted = false;
-matchProgressBaseSec = timerDurationSec;
-timerRemainingSec = timerDurationSec;
-twoMinAlertPlayed = timerRemainingSec <= 120;
-timerLastRenderedSec = -1;
-matchScoreA = 0;
-matchScoreB = 0;
-matchEnded = false;
-matchEndReason = null;
-matchWinnerSide = null;
-matchInExtraTime = false;
-extraTimeTotalSec = 0;
-extraTimeAddedSec = 0;
-isExtraTimePickerOpen = false;
-lastRecordedMatchId = null;
-timerWasRunningBeforeGoalEnd = false;
+resetMatchRuntimeState(true);
 if (!powerSaverActive) {
 releaseMatchWakeLock();
 }
@@ -12977,8 +12973,8 @@ const selB = nextMatchPenaltySelection === 'B';
 if (isPowerSaver) {
 const stateA = selA ? 'ps-penalty-win-a' : (selB ? 'ps-penalty-pick-loser' : 'ps-penalty-idle-a');
 const stateB = selB ? 'ps-penalty-win-b' : (selA ? 'ps-penalty-pick-loser' : 'ps-penalty-idle-b');
-if (penBtnA) penBtnA.className = `${stateA} h-11 px-2 rounded-xl border font-black text-xs flex items-center justify-center text-center active:opacity-75`;
-if (penBtnB) penBtnB.className = `${stateB} h-11 px-2 rounded-xl border font-black text-xs flex items-center justify-center text-center active:opacity-75`;
+if (penBtnA) penBtnA.className = `badge-stable ${stateA} h-11 px-2 rounded-xl border font-black text-xs flex items-center justify-center text-center active:opacity-75`;
+if (penBtnB) penBtnB.className = `badge-stable ${stateB} h-11 px-2 rounded-xl border font-black text-xs flex items-center justify-center text-center active:opacity-75`;
 } else {
 const stateA = selA ? 'penalty-pick-win-a' : (selB ? 'penalty-pick-loser' : 'penalty-pick-idle-a');
 const stateB = selB ? 'penalty-pick-win-b' : (selA ? 'penalty-pick-loser' : 'penalty-pick-idle-b');
@@ -12995,8 +12991,8 @@ const ready = Boolean(teamA && teamB && hasPickedWinner);
 if (teamABtn) {
 if (isPowerSaver) {
 teamABtn.className = isWaitingForWinnerA
-? 'ps-next-slot-waiting flex-1 min-w-0 h-11 px-2 rounded-xl flex items-center justify-center'
-: 'ps-next-slot-a flex-1 min-w-0 h-11 px-2 rounded-xl border flex items-center justify-center active:opacity-75';
+? 'badge-stable ps-next-slot-waiting flex-1 min-w-0 h-11 px-2 rounded-xl flex items-center justify-center'
+: 'badge-stable ps-next-slot-a flex-1 min-w-0 h-11 px-2 rounded-xl border flex items-center justify-center active:opacity-75';
 } else {
 teamABtn.className = isWaitingForWinnerA
 ? 'badge-stable next-slot-waiting flex-1 min-w-0 h-11 px-2 rounded-xl flex items-center justify-center'
@@ -13005,7 +13001,7 @@ teamABtn.className = isWaitingForWinnerA
 }
 if (teamBBtn) {
 if (isPowerSaver) {
-teamBBtn.className = 'ps-next-slot-b flex-1 min-w-0 h-11 px-2 rounded-xl border flex items-center justify-center active:opacity-75';
+teamBBtn.className = 'badge-stable ps-next-slot-b flex-1 min-w-0 h-11 px-2 rounded-xl border flex items-center justify-center active:opacity-75';
 } else {
 teamBBtn.className = 'badge-stable next-slot-b flex-1 min-w-0 h-11 px-2 rounded-xl border flex items-center justify-center active:scale-95';
 }
@@ -13034,8 +13030,8 @@ if (startBtn) {
 startBtn.disabled = !ready;
 if (isPowerSaver) {
 startBtn.className = ready
-? 'ps-next-start-ready w-full h-10 px-3 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 active:opacity-75'
-: 'w-full h-10 px-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 font-black text-xs flex items-center justify-center gap-1.5 opacity-45 pointer-events-none';
+? 'badge-stable ps-next-start-ready w-full h-10 px-3 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5 active:opacity-75'
+: 'badge-stable w-full h-10 px-3 rounded-xl bg-black border border-neutral-800 text-neutral-500 font-black text-xs flex items-center justify-center gap-1.5 opacity-45 pointer-events-none';
 } else {
 startBtn.className = ready
 ? 'badge-stable match-cta-emerald w-full h-10 px-3 rounded-xl border font-black text-xs flex items-center justify-center gap-1.5'
@@ -13082,28 +13078,8 @@ closePowerSaverNextPicker();
 if (autoStart) {
 startNewMatch(keepPowerSaver);
 } else {
-stopTimerTicker();
-timerRunning = false;
-timerHasStarted = false;
+resetMatchRuntimeState(true);
 if (!powerSaverActive) releaseMatchWakeLock();
-matchProgressBaseSec = timerDurationSec;
-timerRemainingSec = timerDurationSec;
-twoMinAlertPlayed = timerRemainingSec <= 120;
-timerLastRenderedSec = -1;
-matchScoreA = 0;
-matchScoreB = 0;
-matchEnded = false;
-matchEndReason = null;
-matchWinnerSide = null;
-matchInExtraTime = false;
-extraTimeTotalSec = 0;
-extraTimeAddedSec = 0;
-isExtraTimePickerOpen = false;
-isOledExtraBarOpen = false;
-psUrgentExtraDismissed = false;
-liveUrgentExtraDismissed = false;
-lastRecordedMatchId = null;
-timerWasRunningBeforeGoalEnd = false;
 updateScoreboardUI();
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
@@ -13493,7 +13469,7 @@ addLiveExtraMinutes(liveExtraDraftMins);
 }
 function dismissPowerSaverExtraBar() {
 isOledExtraBarOpen = false;
-if (timerHasStarted && !matchEnded && timerRemainingSec <= 30 && timerRemainingSec > 0) {
+if (timerHasStarted && !matchEnded && timerRemainingSec <= LIVE_EXTRA_WINDOW_SEC && timerRemainingSec > 0) {
 psUrgentExtraDismissed = true;
 }
 updatePowerSaverUI(false);
@@ -13578,6 +13554,7 @@ timerRemainingSec = extraTimeTotalSec;
 timerHasStarted = true;
 timerRunning = true;
 twoMinAlertPlayed = true;
+oneMinAlertPlayed = timerRemainingSec <= 60;
 timerEndTimestamp = Date.now() + timerRemainingSec * 1000;
 timerLastRenderedSec = timerRemainingSec;
 requestMatchWakeLock();
@@ -13839,28 +13816,8 @@ showToast(summary.fullText, summary.isDraw ? 'clock' : 'trophy', 3000);
 }
 }
 function startNewMatch(keepPowerSaver = false) {
-clearMatchEndFlashTimer();
-closeNextMatchTeamsModal();
-closePowerSaverNextPicker();
-stopTimerTicker();
-matchScoreA = 0;
-matchScoreB = 0;
-matchEnded = false;
-matchEndReason = null;
-matchWinnerSide = null;
-matchInExtraTime = false;
-extraTimeTotalSec = 0;
-extraTimeAddedSec = 0;
-isExtraTimePickerOpen = false;
-isOledExtraBarOpen = false;
-psUrgentExtraDismissed = false;
-liveUrgentExtraDismissed = false;
-lastRecordedMatchId = null;
-timerWasRunningBeforeGoalEnd = false;
-matchProgressBaseSec = timerDurationSec;
-timerRemainingSec = timerDurationSec;
+resetMatchRuntimeState(true);
 timerHasStarted = true;
-twoMinAlertPlayed = timerRemainingSec <= 120;
 timerRunning = true;
 timerEndTimestamp = Date.now() + timerRemainingSec * 1000;
 timerLastRenderedSec = timerRemainingSec;
@@ -14024,10 +13981,6 @@ return;
 performResetAllMatchManager();
 }
 function performResetAllMatchManager() {
-clearMatchEndFlashTimer();
-closeNextMatchTeamsModal();
-closePowerSaverNextPicker();
-stopTimerTicker();
 if (tossTickInterval) {
 clearInterval(tossTickInterval);
 tossTickInterval = null;
@@ -14037,32 +13990,12 @@ if (powerSaverActive) {
 exitPowerSaverMode();
 }
 releaseMatchWakeLock();
-resetTimerResetConfirmState();
 timerDurationSec = 15 * 60;
-matchProgressBaseSec = timerDurationSec;
-timerRemainingSec = 15 * 60;
 matchTargetGoals = 3;
 if (!isMatchRulesCustom) renderMatchRulesUI();
-timerRunning = false;
-timerHasStarted = false;
-twoMinAlertPlayed = false;
-timerEndTimestamp = 0;
-timerLastRenderedSec = -1;
-matchScoreA = 0;
-matchScoreB = 0;
-matchEnded = false;
-matchEndReason = null;
-matchWinnerSide = null;
-matchInExtraTime = false;
-extraTimeTotalSec = 0;
-extraTimeAddedSec = 0;
-isExtraTimePickerOpen = false;
-isOledExtraBarOpen = false;
-psUrgentExtraDismissed = false;
-liveUrgentExtraDismissed = false;
+resetMatchRuntimeState(true);
 isMatchTeamsOpen = false;
 applyMatchTeamsCollapsedUI();
-timerWasRunningBeforeGoalEnd = false;
 scoreTeamAIdx = 0;
 scoreTeamBIdx = 1;
 scoreTeamAManual = false;
@@ -14086,7 +14019,7 @@ updateScoreboardUI();
 updateMatchTimerUI(true);
 renderMatchSessionStatsUI();
 requestAnimationFrame(resizeVisibleMatchNameFields);
-flashActionButton('headerClearAllBtn', 720, 'rose');
+flashActionButton('headerClearAllBtn', 720);
 showToast(restoredFromApproved ? 'تم التصفير مع الإبقاء على الكباتن' : 'تم تصفير إدارة الماتش', 'trash', 1700);
 }
 function formatClockTime(totalSec) {
@@ -14155,9 +14088,7 @@ if (headerBtn.title !== nextTitle) headerBtn.title = nextTitle;
 if (headerBtn.className !== nextBtnCls) headerBtn.className = nextBtnCls;
 }
 if (resetBtn) {
-const activeFlashCls = resetBtn.classList.contains('btn-action-flash-rose')
-? ' btn-action-flash-rose'
-: (resetBtn.classList.contains('btn-action-flash') ? ' btn-action-flash' : '');
+const activeFlashCls = resetBtn.classList.contains('btn-action-flash-rose') ? ' btn-action-flash-rose' : '';
 const baseReset = 'badge-stable w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 active:scale-95';
 const nextResetCls = `${baseReset} bg-[#131c31] border-slate-700/80 text-slate-400 hover:text-rose-300${activeFlashCls}`;
 if (resetBtn.className !== nextResetCls) resetBtn.className = nextResetCls;
@@ -14354,6 +14285,7 @@ matchProgressBaseSec = timerDurationSec;
 timerRemainingSec = timerDurationSec;
 if (!isMatchRulesCustom) renderMatchRulesUI();
 twoMinAlertPlayed = timerRemainingSec <= 120;
+oneMinAlertPlayed = timerRemainingSec <= 60;
 timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
@@ -14458,6 +14390,7 @@ matchProgressBaseSec = timerDurationSec;
 timerRemainingSec = timerDurationSec;
 if (!isMatchRulesCustom) renderMatchRulesUI();
 twoMinAlertPlayed = timerRemainingSec <= 120;
+oneMinAlertPlayed = timerRemainingSec <= 60;
 timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
@@ -14478,12 +14411,12 @@ if (timerRunning) {
 timerEndTimestamp += addedSec * 1000;
 }
 twoMinAlertPlayed = true;
+oneMinAlertPlayed = timerRemainingSec <= 60;
 timerLastRenderedSec = -1;
 updateMatchTimerUI(true);
 updatePowerSaverUI(false);
 saveActiveMatchState();
 return addedSec;
-return 0;
 }
 function syncRunningTimerTick() {
 if (!timerRunning) return;
@@ -14495,6 +14428,14 @@ if (remaining >= 105) {
 playRefereeWhistle(false);
 try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (e) {}
 showToast('تبقّى دقيقتان', 'clock', 1600);
+}
+}
+if (!oneMinAlertPlayed && remaining <= 60 && remaining > 0) {
+oneMinAlertPlayed = true;
+if (remaining >= 45) {
+playSoftMinuteChime();
+try { if (navigator.vibrate) navigator.vibrate([85, 65, 85]); } catch (e) {}
+showToast('تبقّت دقيقة واحدة', 'clock', 1500);
 }
 }
 if (remaining <= 0) {
@@ -14537,7 +14478,10 @@ timerRemainingSec = timerDurationSec;
 const isFreshKickoff = !timerHasStarted;
 timerHasStarted = true;
 timerRunning = true;
+if (isFreshKickoff) {
 twoMinAlertPlayed = timerRemainingSec <= 120;
+oneMinAlertPlayed = timerRemainingSec <= 60;
+}
 timerEndTimestamp = Date.now() + timerRemainingSec * 1000;
 timerLastRenderedSec = timerRemainingSec;
 requestMatchWakeLock();
@@ -14583,36 +14527,10 @@ resetTimerResetConfirmState();
 }, 3000);
 return;
 }
-resetTimerResetConfirmState();
 const shouldResetScores = matchEnded
 || (!timerRunning && !timerHasStarted && (matchScoreA > 0 || matchScoreB > 0))
 || (matchTargetGoals > 0 && (matchScoreA >= matchTargetGoals || matchScoreB >= matchTargetGoals));
-clearMatchEndFlashTimer();
-closeNextMatchTeamsModal();
-closePowerSaverNextPicker();
-stopTimerTicker();
-timerRunning = false;
-timerHasStarted = false;
-timerWasRunningBeforeGoalEnd = false;
-matchEnded = false;
-matchEndReason = null;
-matchWinnerSide = null;
-matchInExtraTime = false;
-extraTimeTotalSec = 0;
-extraTimeAddedSec = 0;
-isExtraTimePickerOpen = false;
-isOledExtraBarOpen = false;
-psUrgentExtraDismissed = false;
-liveUrgentExtraDismissed = false;
-lastRecordedMatchId = null;
-if (shouldResetScores) {
-matchScoreA = 0;
-matchScoreB = 0;
-}
-matchProgressBaseSec = timerDurationSec;
-timerRemainingSec = timerDurationSec;
-twoMinAlertPlayed = timerRemainingSec <= 120;
-timerLastRenderedSec = -1;
+resetMatchRuntimeState(shouldResetScores);
 if (!powerSaverActive) {
 releaseMatchWakeLock();
 }
@@ -14732,6 +14650,47 @@ scheduleBlasts();
 }
 } catch (err) {
 console.error('Whistle audio error:', err);
+}
+}
+function playSoftMinuteChime() {
+if (!timerSoundEnabled) return;
+try {
+const ctx = unlockMatchAudioContext();
+if (!ctx) return;
+if (whistleSuspendTimer) {
+clearTimeout(whistleSuspendTimer);
+whistleSuspendTimer = null;
+}
+const scheduleNotes = () => {
+const now = ctx.currentTime + 0.02;
+const notes = [
+{ freq: 880, start: 0, dur: 0.14 },
+{ freq: 1174.66, start: 0.16, dur: 0.22 }
+];
+notes.forEach(({ freq, start, dur }) => {
+const t0 = now + start;
+const t1 = t0 + dur;
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(freq, t0);
+gain.gain.setValueAtTime(0.0001, t0);
+gain.gain.exponentialRampToValueAtTime(0.13, t0 + 0.018);
+gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start(t0);
+osc.stop(t1 + 0.02);
+});
+scheduleAudioAutoSuspend(520);
+};
+if (ctx.state === 'suspended') {
+ctx.resume().then(scheduleNotes).catch(() => {});
+} else {
+scheduleNotes();
+}
+} catch (err) {
+console.error('Minute chime audio error:', err);
 }
 }
 function getOrderedWaitingTeams() {
