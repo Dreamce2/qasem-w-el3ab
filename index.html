@@ -1093,10 +1093,10 @@ justify-content: center;
 flex-shrink: 0;
 }
 .timer-console-panel {
-padding: 6px 10px 12px;
+padding: 12px 10px 14px;
 }
 .match-timer-clock-zone {
-height: clamp(80px, 21vw, 96px);
+height: clamp(94px, 24.5vw, 114px);
 display: flex;
 align-items: center;
 justify-content: space-between;
@@ -1197,7 +1197,7 @@ display: none;
 color: #e3c88d;
 }
 #timerDisplay {
-font-size: clamp(5.15rem, 23.8vw, 6.65rem);
+font-size: clamp(5.6rem, 26vw, 7.2rem);
 line-height: 0.9;
 letter-spacing: -0.035em;
 transition: color 0.15s ease;
@@ -1241,8 +1241,9 @@ font-weight: 900;
 line-height: 1.15;
 }
 .timer-dock-reset-confirming {
-background-color: rgba(64, 22, 36, 0.58) !important;
-color: #e8a5b3 !important;
+background-color: transparent !important;
+color: #fda4af !important;
+text-shadow: 0 0 10px rgba(244, 63, 94, 0.38);
 }
 @keyframes psClockUrgentGlow {
 0%, 100% {
@@ -1332,8 +1333,8 @@ align-items: stretch;
 .timer-dock-cta {
 position: relative;
 z-index: 2;
-flex: 0 0 48%;
-min-width: 142px;
+flex: 0 0 50%;
+min-width: 148px;
 height: 42px;
 padding: 0 10px;
 border-radius: 9999px;
@@ -1504,8 +1505,8 @@ color: #e2e8f0;
 }
 @media (max-width: 390px) {
 .timer-dock-cta {
-flex: 0 0 45%;
-min-width: 124px;
+flex: 0 0 47%;
+min-width: 132px;
 padding: 0 8px;
 font-size: 11.5px;
 gap: 5px;
@@ -2936,7 +2937,7 @@ background-color: #1c6b57;
 </button>
 </div>
 </div>
-<div class="timer-console-panel space-y-2.5 text-center border-b border-slate-800/80">
+<div class="timer-console-panel space-y-3 text-center border-b border-slate-800/80">
 <div class="match-timer-clock-zone">
 <button type="button" id="btnIncTimerMin" onclick="pulseRosterToolBtn(this); onTimerMinBtnClick(1)" onpointerdown="startTimerMinHold(1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="زيادة دقيقة (اضغط مطولاً للتسريع)" aria-label="زيادة دقيقة" class="badge-stable timer-clock-ghost-btn disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-plus"/></svg>
