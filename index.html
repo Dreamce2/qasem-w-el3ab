@@ -1371,27 +1371,19 @@ color: #d4b87a;
 box-shadow: inset 0 0 0 1.5px #4f3815;
 }
 .match-icon-btn-active {
-background-color: #0e4438;
-border-color: #2dd4bf;
-color: #d1fae5;
-box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.24);
+background-color: #0d352d;
+border-color: #1c6b57;
+color: #a7f3d0;
 }
 .match-icon-btn-active:active,
 .match-icon-btn-active.is-tool-pressed {
-background-color: #0b352c;
-border-color: #2dd4bf;
-color: #ecfdf5;
-box-shadow: inset 0 0 0 1.5px rgba(45, 212, 191, 0.35);
+background-color: #07211c;
+border-color: #134a3c;
+color: #8ad1b6;
 }
-.header-auto-ps-dot {
-position: absolute;
-top: 3px;
-right: 3px;
-width: 5px;
-height: 5px;
-border-radius: 9999px;
-background-color: #34d399;
-box-shadow: 0 0 6px rgba(52, 211, 153, 0.9);
+.match-head-icon {
+width: 18px;
+height: 18px;
 pointer-events: none;
 }
 .match-icon-btn-muted {
@@ -3014,27 +3006,26 @@ background-color: #1c6b57;
 <div class="match-console-head section-bar-head section-card-head py-2 px-2.5 border-b flex items-center justify-between gap-2 select-none">
 <div class="flex items-center gap-2 min-w-0">
 <div class="flex items-center gap-1.5 min-w-0">
-<svg class="match-console-head-icon w-3.5 h-3.5 shrink-0 text-emerald-300" aria-hidden="true"><use href="#ico-ball"/></svg>
-<h3 class="match-console-head-title text-xs font-extrabold text-slate-100 tracking-tight truncate">إدارة الماتش</h3>
+<svg class="match-console-head-icon w-4 h-4 shrink-0 text-emerald-300" aria-hidden="true"><use href="#ico-ball"/></svg>
+<h3 class="match-console-head-title text-sm font-black text-slate-100 tracking-tight truncate">إدارة الماتش</h3>
 </div>
 <button type="button" id="matchApprovedDrawBtn" onclick="pulseRosterToolBtn(this); openApprovedDrawModal()" title="عرض تقسيمة اللعب" class="badge-stable match-lineup-chip hidden h-6 px-2 rounded-lg border text-[10px] font-extrabold items-center justify-center leading-tight shrink-0 whitespace-nowrap">
 <span>تقسيمة اللعب</span>
 </button>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="btnPowerSaverAutoHeader" onclick="togglePowerSaverAuto(true)" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="badge-stable relative roster-tool-btn w-8 h-8 rounded-lg border flex items-center justify-center">
-<svg class="w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#ico-battery"/></svg>
-<span id="headerPowerSaverAutoDot" class="header-auto-ps-dot hidden" aria-hidden="true"></span>
+<button type="button" id="btnPowerSaverAutoHeader" onclick="togglePowerSaverAuto(true)" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="badge-stable roster-tool-btn w-8 h-8 rounded-lg border flex items-center justify-center">
+<svg class="match-head-icon" aria-hidden="true"><use href="#ico-battery"/></svg>
 </button>
 <button type="button" id="timerSoundBtn" onclick="pulseRosterToolBtn(this); toggleTimerSound()" title="تشغيل/كتم صوت الصفارة" class="badge-stable roster-tool-btn w-8 h-8 rounded-lg border flex items-center justify-center">
-<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="match-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
 <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
 </svg>
 </button>
 <button type="button" id="timerWhistleBtn" onclick="pulseRosterToolBtn(this); playRefereeWhistle(false, true)" title="صفارة حكم يدوية" aria-label="صفارة حكم يدوية" class="badge-stable roster-tool-btn w-8 h-8 rounded-lg border flex items-center justify-center">
-<svg class="w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#ico-whistle"/></svg>
+<svg class="match-head-icon" aria-hidden="true"><use href="#ico-whistle"/></svg>
 </button>
 </div>
 </div>
@@ -3705,10 +3696,10 @@ const TRASH_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><us
 const RULE_BULLET_ICON_SVG = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 mt-1.5"></span>`;
 const PLAY_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#ico-play"/></svg>`;
 const PAUSE_ICON_SVG = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#ico-pause"/></svg>`;
-const SOUND_ON_ICON_SVG = `<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
-const SOUND_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
-const WHISTLE_ON_ICON_SVG = `<svg class="w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#ico-whistle"/></svg>`;
-const WHISTLE_OFF_ICON_SVG = `<svg class="w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#ico-whistle-off"/></svg>`;
+const SOUND_ON_ICON_SVG = `<svg class="match-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const SOUND_OFF_ICON_SVG = `<svg class="match-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+const WHISTLE_ON_ICON_SVG = `<svg class="match-head-icon" aria-hidden="true"><use href="#ico-whistle"/></svg>`;
+const WHISTLE_OFF_ICON_SVG = `<svg class="match-head-icon" aria-hidden="true"><use href="#ico-whistle-off"/></svg>`;
 const PS_WHISTLE_ON_ICON_SVG = `<svg class="w-4 h-4" aria-hidden="true"><use href="#ico-whistle"/></svg>`;
 const PS_WHISTLE_OFF_ICON_SVG = `<svg class="w-4 h-4" aria-hidden="true"><use href="#ico-whistle-off"/></svg>`;
 function normalizeSkillLevel(skill) {
@@ -11865,12 +11856,8 @@ headerAutoBtn.title = powerSaverAuto
 ? 'التوفير التلقائي: مفعّل (اضغط لإيقافه)'
 : 'تفعيل توفير الطاقة تلقائياً عند بدء الماتش';
 headerAutoBtn.className = powerSaverAuto
-? 'badge-stable relative match-icon-btn-active w-8 h-8 rounded-lg border flex items-center justify-center'
-: 'badge-stable relative roster-tool-btn w-8 h-8 rounded-lg border flex items-center justify-center';
-}
-const headerAutoDot = document.getElementById('headerPowerSaverAutoDot');
-if (headerAutoDot) {
-headerAutoDot.classList.toggle('hidden', !powerSaverAuto);
+? 'badge-stable match-icon-btn-active w-8 h-8 rounded-lg border flex items-center justify-center'
+: 'badge-stable roster-tool-btn w-8 h-8 rounded-lg border flex items-center justify-center';
 }
 }
 function updatePowerSaverBrightnessUI() {
