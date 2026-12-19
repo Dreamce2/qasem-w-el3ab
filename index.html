@@ -1093,10 +1093,13 @@ justify-content: center;
 flex-shrink: 0;
 }
 .timer-console-panel {
-padding: 12px 10px 14px;
+padding: 18px 10px 18px;
+display: flex;
+flex-direction: column;
+gap: 14px;
 }
 .match-timer-clock-zone {
-height: clamp(94px, 24.5vw, 114px);
+height: clamp(106px, 27.5vw, 128px);
 display: flex;
 align-items: center;
 justify-content: space-between;
@@ -1197,7 +1200,7 @@ display: none;
 color: #e3c88d;
 }
 #timerDisplay {
-font-size: clamp(5.6rem, 26vw, 7.2rem);
+font-size: clamp(6.1rem, 28.5vw, 7.8rem);
 line-height: 0.9;
 letter-spacing: -0.035em;
 transition: color 0.15s ease;
@@ -1285,9 +1288,10 @@ color: #d4b87a;
 box-shadow: inset 0 0 0 1.5px #4f3815;
 }
 .match-icon-btn-active {
-background-color: #0d352d;
-border-color: #1c6b57;
-color: #a7f3d0;
+background-color: #0e4438;
+border-color: #2dd4bf;
+color: #d1fae5;
+box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.22);
 }
 .match-icon-btn-active:active,
 .match-icon-btn-active.is-tool-pressed {
@@ -1333,8 +1337,8 @@ align-items: stretch;
 .timer-dock-cta {
 position: relative;
 z-index: 2;
-flex: 0 0 50%;
-min-width: 148px;
+flex: 0 0 53%;
+min-width: 158px;
 height: 42px;
 padding: 0 10px;
 border-radius: 9999px;
@@ -1505,8 +1509,8 @@ color: #e2e8f0;
 }
 @media (max-width: 390px) {
 .timer-dock-cta {
-flex: 0 0 47%;
-min-width: 132px;
+flex: 0 0 50%;
+min-width: 142px;
 padding: 0 8px;
 font-size: 11.5px;
 gap: 5px;
@@ -2922,7 +2926,7 @@ background-color: #1c6b57;
 </button>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="btnPowerSaverAutoHeader" onclick="pulseRosterToolBtn(this); togglePowerSaverAuto(true)" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center">
+<button type="button" id="btnPowerSaverAutoHeader" onclick="togglePowerSaverAuto(true)" role="switch" aria-checked="false" title="تفعيل توفير الطاقة تلقائياً عند بدء الماتش" aria-label="توفير تلقائي" class="badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center">
 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-battery"/></svg>
 </button>
 <button type="button" id="timerSoundBtn" onclick="pulseRosterToolBtn(this); toggleTimerSound()" title="تشغيل/كتم صوت الصفارة" class="badge-stable roster-tool-btn w-7 h-7 rounded-lg border flex items-center justify-center">
@@ -2937,7 +2941,7 @@ background-color: #1c6b57;
 </button>
 </div>
 </div>
-<div class="timer-console-panel space-y-3 text-center border-b border-slate-800/80">
+<div class="timer-console-panel text-center border-b border-slate-800/80">
 <div class="match-timer-clock-zone">
 <button type="button" id="btnIncTimerMin" onclick="pulseRosterToolBtn(this); onTimerMinBtnClick(1)" onpointerdown="startTimerMinHold(1)" onpointerup="stopTimerMinHold()" onpointerleave="stopTimerMinHold()" onpointercancel="stopTimerMinHold()" title="زيادة دقيقة (اضغط مطولاً للتسريع)" aria-label="زيادة دقيقة" class="badge-stable timer-clock-ghost-btn disabled:opacity-35 disabled:pointer-events-none">
 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#ico-plus"/></svg>
@@ -3216,7 +3220,7 @@ background-color: #1c6b57;
 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
 </svg>
 </button>
-<button type="button" id="btnPowerSaverAuto" onclick="togglePowerSaverAuto()" role="switch" aria-checked="false" title="تشغيل توفير الطاقة تلقائياً مع بدء الماتش" class="badge-stable ps-lockable-top h-8 px-2 rounded-xl bg-black border border-neutral-800 text-neutral-500 text-[11px] font-extrabold flex items-center gap-1 active:opacity-75">
+<button type="button" id="btnPowerSaverAuto" onclick="togglePowerSaverAuto(true)" role="switch" aria-checked="false" title="تشغيل توفير الطاقة تلقائياً مع بدء الماتش" class="badge-stable ps-lockable-top h-8 px-2 rounded-xl bg-black border border-neutral-800 text-neutral-500 text-[11px] font-extrabold flex items-center gap-1 active:opacity-75">
 <span id="powerSaverAutoIndicator" class="w-1.5 h-1.5 rounded-full bg-neutral-700"></span>
 <span>تلقائي</span>
 </button>
@@ -11849,7 +11853,7 @@ const msToNextMin = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 200
 powerSaverRealClockTimer = setTimeout(startPowerSaverRealClock, Math.max(1000, msToNextMin));
 }
 function togglePowerSaverAuto(notify = false) {
-if (powerSaverLocked) return;
+if (powerSaverActive && powerSaverLocked) return;
 powerSaverAuto = !powerSaverAuto;
 try {
 localStorage.setItem(POWER_SAVER_AUTO_STORAGE_KEY, powerSaverAuto ? '1' : '0');
